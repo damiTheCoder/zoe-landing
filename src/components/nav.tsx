@@ -76,7 +76,7 @@ export function Nav() {
             <details className="group relative md:hidden">
               <summary
                 aria-label="Open menu"
-                className="flex h-10 w-10 cursor-pointer list-none items-center justify-center rounded-xl border border-white/10 bg-white/5 text-ink transition-colors hover:bg-white/10 [&::-webkit-details-marker]:hidden"
+                className="flex h-10 w-10 cursor-pointer list-none items-center justify-center rounded-xl bg-white/5 text-ink transition-colors hover:bg-white/10 [&::-webkit-details-marker]:hidden"
               >
                 <Menu className="h-5 w-5" />
               </summary>

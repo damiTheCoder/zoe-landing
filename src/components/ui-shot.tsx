@@ -17,16 +17,15 @@ export function UiShot() {
             <div className="absolute right-[12%] top-1/3 h-[38%] w-[42%] rounded-[50%] bg-accent/10 blur-[90px]" />
           </div>
 
-          <div className="rounded-[1.55rem] bg-gradient-to-b from-white/18 via-white/8 to-white/5 p-px shadow-[0_50px_140px_-40px_rgba(60,86,255,0.55)]">
-            <div className="overflow-hidden rounded-[1.5rem] bg-[#07080f]">
-              <div className="flex h-9 items-center gap-2 border-b border-white/[0.06] bg-white/[0.02] px-4">
+          <div className="overflow-hidden rounded-[1.5rem] bg-[#07080f] shadow-[0_50px_140px_-40px_rgba(60,86,255,0.55)]">
+              <div className="flex h-9 items-center gap-2 bg-white/[0.02] px-4">
                 <span className="h-2.5 w-2.5 rounded-full bg-[#ff5f57]/80" />
                 <span className="h-2.5 w-2.5 rounded-full bg-[#febc2e]/80" />
                 <span className="h-2.5 w-2.5 rounded-full bg-[#28c840]/80" />
                 <span className="ml-3 font-mono text-[10px] tracking-[0.18em] text-white/35">
                   ZOE STUDIO LITE
                 </span>
-                <span className="ml-auto hidden items-center gap-1.5 rounded-full border border-white/[0.06] bg-white/[0.03] px-2 py-0.5 text-[9px] font-medium uppercase tracking-[0.16em] text-white/35 sm:inline-flex">
+                <span className="ml-auto hidden items-center gap-1.5 rounded-full bg-white/[0.03] px-2 py-0.5 text-[9px] font-medium uppercase tracking-[0.16em] text-white/35 sm:inline-flex">
                   <span className="h-1.5 w-1.5 rounded-full bg-accent/80" />
                   Local engine
                 </span>
@@ -41,7 +40,6 @@ export function UiShot() {
                 quality={92}
                 className="block h-auto w-full select-none"
               />
-            </div>
           </div>
 
           <figcaption className="sr-only">Zoe Studio UI</figcaption>

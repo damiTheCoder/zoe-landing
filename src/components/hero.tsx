@@ -1,4 +1,4 @@
-import { ArrowDown, ShieldCheck, Sparkles, Zap } from "lucide-react";
+import { ArrowDown, Cpu, ShieldCheck, Sparkles, Zap } from "lucide-react";
 
 import { AppleLogo, WindowsLogo } from "@/components/icons";
 import { MAC_DOWNLOAD, WINDOWS_DOWNLOAD } from "@/lib/downloads";
@@ -10,7 +10,7 @@ export function Hero() {
         <div className="flex flex-col items-center text-center">
           <a
             href="#interface"
-            className="group inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.04] px-3.5 py-1.5 text-xs font-medium text-muted backdrop-blur-md transition-colors hover:border-primary/40 hover:text-ink"
+            className="group inline-flex items-center gap-2 rounded-full bg-white/[0.04] px-3.5 py-1.5 text-xs font-medium text-muted backdrop-blur-md transition-colors hover:text-ink"
           >
             <span className="relative flex h-2 w-2">
               <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-accent opacity-60" />
@@ -47,7 +47,7 @@ export function Hero() {
             <a
               href={WINDOWS_DOWNLOAD}
               download
-              className="group inline-flex w-full items-center justify-center gap-3 rounded-xl border border-white/12 bg-white/[0.06] px-6 py-3.5 text-[15px] font-semibold text-ink backdrop-blur-xl transition-all duration-300 hover:-translate-y-0.5 hover:border-white/25 hover:bg-white/[0.11] sm:w-auto"
+              className="group inline-flex w-full items-center justify-center gap-3 rounded-xl bg-white/[0.06] px-6 py-3.5 text-[15px] font-semibold text-ink backdrop-blur-xl transition-all duration-300 hover:-translate-y-0.5 hover:bg-white/[0.11] sm:w-auto"
             >
               <WindowsLogo className="h-[17px] w-[17px] transition-transform duration-300 group-hover:scale-110" />
               Download for Windows
@@ -63,6 +63,11 @@ export function Hero() {
             <span className="inline-flex items-center gap-1.5">
               <Zap className="h-3.5 w-3.5 text-accent" />
               100% offline
+            </span>
+            <span className="hidden h-3 w-px bg-white/10 sm:block" />
+            <span className="inline-flex items-center gap-1.5">
+              <Cpu className="h-3.5 w-3.5 text-accent" />
+              Universal macOS
             </span>
             <span className="hidden h-3 w-px bg-white/10 sm:block" />
             <span className="inline-flex items-center gap-1.5">

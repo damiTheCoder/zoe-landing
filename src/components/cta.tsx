@@ -7,7 +7,7 @@ export function Cta() {
   return (
     <section className="relative pb-24 pt-4 sm:pb-32">
       <div className="mx-auto w-full max-w-6xl px-4 sm:px-6">
-        <div className="relative overflow-hidden rounded-3xl border border-white/[0.09] bg-[#080a13] px-6 py-16 text-center sm:px-12 sm:py-20">
+        <div className="relative overflow-hidden rounded-3xl bg-[#080a13] px-6 py-16 text-center sm:px-12 sm:py-20">
           <div
             aria-hidden="true"
             className="pointer-events-none absolute inset-0"
@@ -18,7 +18,7 @@ export function Cta() {
           </div>
 
           <div className="relative">
-            <span className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.04] px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.22em] text-white/50">
+            <span className="inline-flex items-center gap-2 rounded-full bg-white/[0.04] px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.22em] text-white/50">
               <span className="h-1.5 w-1.5 rounded-full bg-accent" />
               Zoe Studio Lite 1.0.0
             </span>
@@ -42,7 +42,7 @@ export function Cta() {
               <a
                 href={WINDOWS_DOWNLOAD}
                 download
-                className="inline-flex w-full items-center justify-center gap-2.5 rounded-xl border border-white/12 bg-white/[0.06] px-5 py-3 text-sm font-semibold text-ink backdrop-blur-xl transition-all duration-300 hover:-translate-y-0.5 hover:border-white/25 hover:bg-white/[0.11] sm:w-auto"
+                className="inline-flex w-full items-center justify-center gap-2.5 rounded-xl bg-white/[0.06] px-5 py-3 text-sm font-semibold text-ink backdrop-blur-xl transition-all duration-300 hover:-translate-y-0.5 hover:bg-white/[0.11] sm:w-auto"
               >
                 <WindowsLogo className="h-4 w-4" />
                 Download for Windows
