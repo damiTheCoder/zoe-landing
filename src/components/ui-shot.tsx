@@ -2,7 +2,10 @@ import Image from "next/image";
 
 export function UiShot() {
   return (
-    <section id="interface" className="relative scroll-mt-28 pt-14 sm:pt-20">
+    <section
+      id="interface"
+      className="relative scroll-mt-28 overflow-x-clip pt-14 sm:pt-20"
+    >
       <div className="mx-auto w-full max-w-6xl px-4 sm:px-6">
         <figure aria-label="Zoe Studio UI" className="relative">
           {/* Ambient glow behind the app frame */}

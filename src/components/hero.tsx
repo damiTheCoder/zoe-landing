@@ -34,7 +34,7 @@ export function Hero() {
 
           <div
             id="downloads"
-            className="mt-9 flex w-full flex-col items-center justify-center gap-3 sm:w-auto sm:flex-row"
+            className="mt-9 flex w-full scroll-mt-32 flex-col items-center justify-center gap-3 sm:w-auto sm:flex-row"
           >
             <a
               href={MAC_DOWNLOAD}

@@ -28,7 +28,9 @@ export const metadata: Metadata = {
     "Zoe Room",
     "sermon notes",
   ],
-  authors: [{ name: "Zoe Room", url: "https://github.com/damiTheCoder/ZoeRoom" }],
+  authors: [
+    { name: "Zoe Room", url: "https://github.com/damiTheCoder/zoe-landing" },
+  ],
   openGraph: {
     title: "Zoe Studio Lite — The AI Presentation Engine for Churches",
     description:

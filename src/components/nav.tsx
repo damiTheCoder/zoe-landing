@@ -2,6 +2,7 @@ import Image from "next/image";
 import { ArrowUpRight, Download, Menu } from "lucide-react";
 
 import { GitHubLogo } from "@/components/icons";
+import { GITHUB_REPO } from "@/lib/downloads";
 
 const navLinks = [
   { label: "Features", href: "#features" },
@@ -52,7 +53,7 @@ export function Nav() {
               </a>
             ))}
             <a
-              href="https://github.com/damiTheCoder/ZoeRoom"
+              href={GITHUB_REPO}
               target="_blank"
               rel="noreferrer noopener"
               className="ml-1 inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium text-muted transition-colors hover:bg-white/5 hover:text-ink"
@@ -90,7 +91,7 @@ export function Nav() {
                   </a>
                 ))}
                 <a
-                  href="https://github.com/damiTheCoder/ZoeRoom"
+                  href={GITHUB_REPO}
                   target="_blank"
                   rel="noreferrer noopener"
                   className="flex items-center gap-2 rounded-lg px-3 py-2.5 text-sm font-medium text-muted transition-colors hover:bg-white/5 hover:text-ink"
