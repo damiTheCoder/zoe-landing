@@ -51,10 +51,6 @@ export const metadata: Metadata = {
       "Detects Bible verses instantly. Runs 100% locally. No internet required.",
     images: ["/images/zoe-ui.png"],
   },
-  icons: {
-    icon: "/images/zoe-room-logo.png",
-    apple: "/images/zoe-room-logo.png",
-  },
 };
 
 export const viewport: Viewport = {
