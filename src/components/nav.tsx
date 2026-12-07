@@ -1,4 +1,7 @@
+"use client";
+
 import Image from "next/image";
+import { useEffect, useState } from "react";
 import { ArrowUpRight, Download, Menu } from "lucide-react";
 
 import { GitHubLogo } from "@/components/icons";
@@ -11,12 +14,25 @@ const navLinks = [
 ];
 
 export function Nav() {
+  const [scrolled, setScrolled] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 16);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
   return (
     <header className="fixed inset-x-0 top-0 z-50">
       <div className="mx-auto w-full max-w-6xl px-4 sm:px-6">
         <nav
           aria-label="Main navigation"
-          className="glass-strong mt-3 flex items-center justify-between gap-4 rounded-2xl px-3 py-2.5 sm:mt-4 sm:px-4 sm:py-3"
+          className={`mt-3 flex items-center justify-between gap-4 rounded-2xl bg-bg-4/85 px-3 backdrop-blur-xl transition-all duration-500 sm:mt-4 sm:px-4 ${
+            scrolled
+              ? "py-2 shadow-[0_18px_50px_-30px_rgba(0,0,0,0.95)] sm:py-2"
+              : "py-2.5 sm:py-3"
+          }`}
         >
           <a
             href="#top"
@@ -80,7 +96,7 @@ export function Nav() {
               >
                 <Menu className="h-5 w-5" />
               </summary>
-              <div className="glass-strong absolute right-0 mt-2 w-56 rounded-xl p-2 shadow-2xl shadow-black/60">
+              <div className="absolute right-0 mt-2 w-56 rounded-xl bg-bg-4/95 p-2 shadow-2xl shadow-black/60 backdrop-blur-xl">
                 {navLinks.map((link) => (
                   <a
                     key={link.href}

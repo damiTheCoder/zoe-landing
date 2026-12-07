@@ -1,5 +1,7 @@
 import Image from "next/image";
 
+import { Reveal } from "@/components/reveal";
+
 export function UiShot() {
   return (
     <section
@@ -7,7 +9,8 @@ export function UiShot() {
       className="relative scroll-mt-28 overflow-x-clip pt-14 sm:pt-20"
     >
       <div className="mx-auto w-full max-w-6xl px-4 sm:px-6">
-        <figure aria-label="Zoe Studio UI" className="relative">
+        <Reveal>
+          <figure aria-label="Zoe Studio UI" className="relative">
           {/* Ambient glow behind the app frame */}
           <div
             aria-hidden="true"
@@ -44,6 +47,7 @@ export function UiShot() {
 
           <figcaption className="sr-only">Zoe Studio UI</figcaption>
         </figure>
+        </Reveal>
 
         <div className="mt-6 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-[11px] font-medium uppercase tracking-[0.18em] text-white/30">
           <span>Instant verse detection</span>

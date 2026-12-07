@@ -1,5 +1,7 @@
 import { BookOpen, CloudOff, Notebook, Zap } from "lucide-react";
 
+import { Reveal } from "@/components/reveal";
+
 const features = [
   {
     icon: CloudOff,
@@ -38,20 +40,23 @@ export function Features() {
       className="relative scroll-mt-28 py-24 sm:py-32"
     >
       <div className="mx-auto w-full max-w-6xl px-4 sm:px-6">
-        <div className="mx-auto max-w-2xl text-center">
-          <span className="inline-flex items-center gap-2 rounded-full bg-white/[0.04] px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.2em] text-muted">
-            Features
-          </span>
-          <h2 className="mt-5 text-balance text-3xl font-semibold tracking-[-0.03em] text-ink sm:text-4xl lg:text-[2.75rem]">
-            Built for the way you preach
-          </h2>
-          <p className="mt-4 text-pretty text-base leading-relaxed text-muted">
-            Four essentials, one quiet app. Keep your focus on the Word — not
-            on Wi-Fi, cables, or browser tabs.
-          </p>
-        </div>
+        <Reveal>
+          <div className="mx-auto max-w-2xl text-center">
+            <span className="inline-flex items-center gap-2 rounded-full bg-white/[0.04] px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.2em] text-muted">
+              Features
+            </span>
+            <h2 className="mt-5 text-balance text-3xl font-semibold tracking-[-0.03em] text-ink sm:text-4xl lg:text-[2.75rem]">
+              Built for the way you preach
+            </h2>
+            <p className="mt-4 text-pretty text-base leading-relaxed text-muted">
+              Four essentials, one quiet app. Keep your focus on the Word — not
+              on Wi-Fi, cables, or browser tabs.
+            </p>
+          </div>
+        </Reveal>
 
-        <div className="mt-12 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <Reveal delay={120}>
+          <div className="mt-12 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {features.map((feature, index) => {
             const Icon = feature.icon;
             return (
@@ -82,7 +87,8 @@ export function Features() {
               </article>
             );
           })}
-        </div>
+          </div>
+        </Reveal>
       </div>
     </section>
   );

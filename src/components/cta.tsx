@@ -1,13 +1,15 @@
 import { ArrowRight } from "lucide-react";
 
 import { AppleLogo, WindowsLogo } from "@/components/icons";
+import { Reveal } from "@/components/reveal";
 import { MAC_DOWNLOAD, WINDOWS_DOWNLOAD } from "@/lib/downloads";
 
 export function Cta() {
   return (
     <section className="relative pb-24 pt-4 sm:pb-32">
       <div className="mx-auto w-full max-w-6xl px-4 sm:px-6">
-        <div className="relative overflow-hidden rounded-3xl bg-[#080a13] px-6 py-16 text-center sm:px-12 sm:py-20">
+        <Reveal>
+          <div className="relative overflow-hidden rounded-3xl bg-[#080a13] px-6 py-16 text-center sm:px-12 sm:py-20">
           <div
             aria-hidden="true"
             className="pointer-events-none absolute inset-0"
@@ -57,6 +59,7 @@ export function Cta() {
             </a>
           </div>
         </div>
+        </Reveal>
       </div>
     </section>
   );

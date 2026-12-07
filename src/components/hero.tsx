@@ -1,5 +1,3 @@
-import { ArrowDown, Cpu, ShieldCheck, Sparkles, Zap } from "lucide-react";
-
 import { AppleLogo, WindowsLogo } from "@/components/icons";
 import { MAC_DOWNLOAD, WINDOWS_DOWNLOAD } from "@/lib/downloads";
 
@@ -8,21 +6,7 @@ export function Hero() {
     <section id="top" className="relative pt-32 sm:pt-40">
       <div className="mx-auto w-full max-w-6xl px-4 sm:px-6">
         <div className="flex flex-col items-center text-center">
-          <a
-            href="#interface"
-            className="group inline-flex items-center gap-2 rounded-full bg-white/[0.04] px-3.5 py-1.5 text-xs font-medium text-muted backdrop-blur-md transition-colors hover:text-ink"
-          >
-            <span className="relative flex h-2 w-2">
-              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-accent opacity-60" />
-              <span className="relative inline-flex h-2 w-2 rounded-full bg-accent" />
-            </span>
-            Version 1.0.0 is live
-            <span className="mx-1 h-3 w-px bg-white/10" />
-            <span className="text-ink/80">See the interface</span>
-            <ArrowDown className="h-3 w-3 transition-transform duration-300 group-hover:translate-y-0.5" />
-          </a>
-
-          <h1 className="mt-7 max-w-4xl text-balance text-[2.75rem] font-semibold leading-[0.98] tracking-[-0.045em] text-ink sm:text-6xl lg:text-[4.6rem]">
+          <h1 className="max-w-4xl text-balance text-[2.75rem] font-semibold leading-[0.98] tracking-[-0.045em] text-ink sm:text-6xl lg:text-[4.6rem]">
             The AI Presentation Engine for{" "}
             <span className="text-gradient">Churches</span>
           </h1>
@@ -52,28 +36,6 @@ export function Hero() {
               <WindowsLogo className="h-[17px] w-[17px] transition-transform duration-300 group-hover:scale-110" />
               Download for Windows
             </a>
-          </div>
-
-          <div className="mt-5 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs text-muted">
-            <span className="inline-flex items-center gap-1.5">
-              <ShieldCheck className="h-3.5 w-3.5 text-accent" />
-              Free for churches
-            </span>
-            <span className="hidden h-3 w-px bg-white/10 sm:block" />
-            <span className="inline-flex items-center gap-1.5">
-              <Zap className="h-3.5 w-3.5 text-accent" />
-              100% offline
-            </span>
-            <span className="hidden h-3 w-px bg-white/10 sm:block" />
-            <span className="inline-flex items-center gap-1.5">
-              <Cpu className="h-3.5 w-3.5 text-accent" />
-              Universal macOS
-            </span>
-            <span className="hidden h-3 w-px bg-white/10 sm:block" />
-            <span className="inline-flex items-center gap-1.5">
-              <Sparkles className="h-3.5 w-3.5 text-accent" />
-              No account required
-            </span>
           </div>
         </div>
       </div>
