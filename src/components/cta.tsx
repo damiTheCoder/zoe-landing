@@ -14,7 +14,6 @@ export function Cta() {
           >
             <div className="absolute left-1/2 top-[-40%] h-[120%] w-[70%] -translate-x-1/2 rounded-[50%] bg-primary/20 blur-[100px]" />
             <div className="absolute bottom-[-30%] right-[-10%] h-[70%] w-[50%] rounded-[50%] bg-accent/[0.07] blur-[90px]" />
-            <div className="absolute inset-0 bg-[linear-gradient(to_right,rgba(255,255,255,0.03)_1px,transparent_1px),linear-gradient(to_bottom,rgba(255,255,255,0.03)_1px,transparent_1px)] bg-[size:56px_56px] [mask-image:radial-gradient(ellipse_70%_70%_at_50%_40%,#000,transparent)]" />
           </div>
 
           <div className="relative">
