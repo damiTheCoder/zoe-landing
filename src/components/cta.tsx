@@ -21,7 +21,7 @@ export function Cta() {
           <div className="relative">
             <span className="inline-flex items-center gap-2 rounded-full bg-white/[0.04] px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.22em] text-white/50">
               <span className="h-1.5 w-1.5 rounded-full bg-accent" />
-              Zoe Studio Lite 1.0.1
+              Zoe Studio Lite 1.0.2
             </span>
             <h2 className="mx-auto mt-6 max-w-2xl text-balance text-3xl font-semibold tracking-[-0.035em] text-ink sm:text-4xl lg:text-5xl">
               Ready to make every verse instant?
