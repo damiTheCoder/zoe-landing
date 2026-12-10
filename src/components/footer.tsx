@@ -19,7 +19,7 @@ export function Footer() {
               <span className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-full ring-1 ring-white/15">
                 <Image
                   src="/images/zoe-room-logo.png"
-                  alt="Zoe Room"
+                  alt="Room"
                   width={36}
                   height={36}
                   className="h-full w-full object-cover"
@@ -27,10 +27,10 @@ export function Footer() {
               </span>
               <span className="flex flex-col leading-none">
                 <span className="text-[15px] font-semibold tracking-tight text-ink">
-                  Zoe Room
+                  Room
                 </span>
                 <span className="mt-1 text-[9px] font-medium uppercase tracking-[0.28em] text-muted">
-                  Studio Lite
+                  Live scripture
                 </span>
               </span>
             </a>
@@ -103,7 +103,7 @@ export function Footer() {
 
         <div className="mt-12 flex flex-col items-center justify-between gap-4 pt-6 sm:flex-row">
           <p className="text-xs text-white/35">
-            © 2026 Zoe Room. All rights reserved.
+            © 2026 Room. All rights reserved.
           </p>
           <p className="text-xs text-white/35">
             Built for the local church · Made with care

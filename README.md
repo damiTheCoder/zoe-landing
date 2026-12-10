@@ -1,6 +1,6 @@
-# Zoe Studio Lite — Landing Page
+# Room — Landing Page
 
-A production-ready landing page for **Zoe Studio Lite**, the AI presentation
+A production-ready landing page for **Room**, the AI presentation
 engine for churches. Built with Next.js (App Router), TypeScript, Tailwind CSS,
 and Lucide icons.
 
@@ -12,7 +12,7 @@ and restrained blue/cyan accents.
 
 - Responsive glass navigation
 - Hero with direct macOS / Windows downloads
-- Large “Zoe Studio UI” app screenshot with glow and rounded frame
+- Large “Room UI” app screenshot with glow and rounded frame
 - Four-column feature grid
 - Closing download call to action
 - Footer with GitHub, X, and release links

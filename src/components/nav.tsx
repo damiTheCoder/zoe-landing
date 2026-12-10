@@ -47,7 +47,7 @@ export function Nav() {
             />
           </span>
           <span className="text-[18px] font-semibold tracking-tight text-ink">
-            Zoe Room
+            Room
           </span>
         </a>
 

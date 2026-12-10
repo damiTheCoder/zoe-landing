@@ -10,7 +10,7 @@ export function UiShot() {
     >
       <div className="mx-auto w-full max-w-6xl px-4 sm:px-6">
         <Reveal>
-          <figure aria-label="Zoe Studio UI" className="relative">
+          <figure aria-label="Room UI" className="relative">
           {/* Ambient glow behind the app frame */}
           <div
             aria-hidden="true"
@@ -26,7 +26,7 @@ export function UiShot() {
                 <span className="h-2.5 w-2.5 rounded-full bg-[#febc2e]/80" />
                 <span className="h-2.5 w-2.5 rounded-full bg-[#28c840]/80" />
                 <span className="ml-3 font-mono text-[10px] tracking-[0.18em] text-white/35">
-                  ZOE STUDIO LITE
+                  ROOM
                 </span>
                 <span className="ml-auto hidden items-center gap-1.5 rounded-full bg-white/[0.03] px-2 py-0.5 text-[9px] font-medium uppercase tracking-[0.16em] text-white/35 sm:inline-flex">
                   <span className="h-1.5 w-1.5 rounded-full bg-accent/80" />
@@ -36,7 +36,7 @@ export function UiShot() {
 
               <Image
                 src="/images/zoe-ui.png"
-                alt="Zoe Studio Lite interface showing live scripture display, sermon notes, Bible browser and presentation preview"
+                alt="Room interface showing live scripture display, sermon notes, Bible browser and presentation preview"
                 width={2560}
                 height={1552}
                 sizes="(max-width: 1152px) 100vw, 1104px"
@@ -45,7 +45,7 @@ export function UiShot() {
               />
           </div>
 
-          <figcaption className="sr-only">Zoe Studio UI</figcaption>
+          <figcaption className="sr-only">Room UI</figcaption>
         </figure>
         </Reveal>
 

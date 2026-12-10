@@ -15,38 +15,37 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
-  title: "Zoe Studio Lite — The AI Presentation Engine for Churches",
+  title: "Room — The AI Presentation Engine for Churches",
   description:
-    "Detect Bible verses instantly and present them offline. Zoe Studio Lite runs 100% locally with 29 translations, lightning-fast search, and one-click sermon notes.",
+    "Detect Bible verses instantly and present them offline. Room runs 100% locally with 29 translations, lightning-fast search, and one-click sermon notes.",
   keywords: [
     "church presentation software",
     "Bible verse detection",
     "offline Bible software",
-    "Zoe Studio Lite",
-    "Zoe Room",
+    "Room",
     "sermon notes",
   ],
   authors: [
-    { name: "Zoe Room", url: "https://github.com/damiTheCoder/zoe-landing" },
+    { name: "Room", url: "https://github.com/damiTheCoder/zoe-landing" },
   ],
   openGraph: {
-    title: "Zoe Studio Lite — The AI Presentation Engine for Churches",
+    title: "Room — The AI Presentation Engine for Churches",
     description:
       "Detects Bible verses instantly. Runs 100% locally. No internet required.",
     type: "website",
-    siteName: "Zoe Studio Lite",
+    siteName: "Room",
     images: [
       {
         url: "/images/zoe-ui.png",
         width: 2560,
         height: 1552,
-        alt: "Zoe Studio Lite interface",
+        alt: "Room interface",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Zoe Studio Lite — The AI Presentation Engine for Churches",
+    title: "Room — The AI Presentation Engine for Churches",
     description:
       "Detects Bible verses instantly. Runs 100% locally. No internet required.",
     images: ["/images/zoe-ui.png"],
