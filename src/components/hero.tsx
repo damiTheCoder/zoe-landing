@@ -16,7 +16,7 @@ export function Hero() {
               New
             </span>
             <span className="text-[14px] text-white/75 underline decoration-white/35 underline-offset-[5px] transition-colors group-hover:text-white group-hover:decoration-white sm:text-[15px]">
-              Version 1.0.4 is here. Download it for all 29 translations
+              Version 1.0.5 is here. Download it for all 29 translations
             </span>
           </a>
 
