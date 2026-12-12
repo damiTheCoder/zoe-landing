@@ -1,3 +1,6 @@
+import fs from "node:fs";
+import path from "node:path";
+
 import Image from "next/image";
 import Link from "next/link";
 import {
@@ -20,9 +23,18 @@ import {
 
 const SUBSCRIBE_URL = "https://paystack.shop/pay/my-wbchtpk";
 
+// The four Kairox workflow illustrations, inlined so their strokes can draw
+// themselves in when the section scrolls into view.
+const workflowArt = [1, 2, 3, 4].map((index) =>
+  fs.readFileSync(
+    path.join(process.cwd(), "public", "diagrams", `workflow-${index}.svg`),
+    "utf8",
+  ),
+);
+
 function Eyebrow({ children }: { children: React.ReactNode }) {
   return (
-    <span className="text-[10px] font-semibold uppercase tracking-[0.22em] text-[#8a8a90]">
+    <span className="text-[10px] font-semibold uppercase tracking-[0.22em] text-[#2F4BFF]">
       {children}
     </span>
   );
@@ -181,7 +193,7 @@ export function KairoxSections() {
           <div className="mt-7 flex flex-wrap items-center gap-3">
             <a
               href="#downloads"
-              className="inline-flex h-11 items-center gap-2 rounded-full bg-white px-5 text-[13px] font-semibold text-[#1c1c1e] transition-colors hover:bg-white/90"
+              className="inline-flex h-11 items-center gap-2 rounded-full bg-[#2F4BFF] px-5 text-[13px] font-semibold text-white transition-colors hover:bg-[#2540e0]"
             >
               Download Lite Room
               <ArrowRight className="size-4" />
@@ -201,17 +213,17 @@ export function KairoxSections() {
         <div className="mx-auto w-full max-w-[1200px] px-5 py-20 sm:px-6 md:py-28">
           <div className="grid gap-10 md:grid-cols-[1fr_1fr] md:items-start">
             <div>
-              <h2 className="max-w-[520px] text-[30px] font-normal leading-[1.06] tracking-[-0.04em] text-[#1c1c1e] md:text-[52px]">
+              <h2 className="max-w-[520px] text-[30px] font-normal leading-[1.06] tracking-[-0.04em] text-[#0B1020] md:text-[52px]">
                 Sunday shouldn&apos;t be spent typing references.
               </h2>
-              <p className="mt-6 max-w-[430px] text-[14.5px] leading-relaxed text-[#6a6a70] md:text-[15.5px]">
+              <p className="mt-6 max-w-[430px] text-[14.5px] leading-relaxed text-[#5B6478] md:text-[15.5px]">
                 Hunting through a Bible app, typing the reference, fixing the
                 slide, doing it again three times a service. Lite Room takes
                 that work so you can stay with the room.
               </p>
             </div>
 
-            <div className="overflow-hidden rounded-2xl border border-black/[0.08] bg-[#f6f6f7]">
+            <div className="overflow-hidden rounded-2xl border border-black/[0.08] bg-[#F3F6FF]">
               <div className="border-b border-black/[0.06] bg-white px-4 py-7">
                 <img
                   src="/diagrams/isometric-stack.svg"
@@ -225,16 +237,16 @@ export function KairoxSections() {
                     key={problem.label}
                     className="flex items-center justify-between border-b border-black/[0.06] px-5 py-4 last:border-b-0"
                   >
-                    <span className="text-[13.5px] text-[#3a3a3f]">
+                    <span className="text-[13.5px] text-[#2A3350]">
                       {problem.label}
                     </span>
-                    <span className="text-[12px] font-medium text-[#8a8a90]">
+                    <span className="text-[12px] font-medium text-[#7C8598]">
                       {problem.hours}
                     </span>
                   </li>
                 ))}
               </ul>
-              <div className="bg-[#1c1c1e] px-5 py-6">
+              <div className="bg-[#0B1020] px-5 py-6">
                 <div className="text-[34px] font-normal leading-none tracking-[-0.04em] text-white">
                   ≈20 min
                 </div>
@@ -249,7 +261,7 @@ export function KairoxSections() {
       </section>
 
       {/* Solution -------------------------------------------------------- */}
-      <section id="solutions" className="bg-[#1c1c1e]">
+      <section id="solutions" className="bg-[#0B1020]">
         <div className="mx-auto w-full max-w-[1200px] px-5 py-20 sm:px-6 md:py-28">
           <h2 className="max-w-[620px] text-[30px] font-normal leading-[1.06] tracking-[-0.04em] text-white md:text-[52px]">
             How Lite Room
@@ -261,26 +273,28 @@ export function KairoxSections() {
             follows.
           </p>
 
-          <div className="mt-12 grid gap-4 sm:grid-cols-2">
-            {workflows.map((workflow) => (
+          <div className="mt-12 grid gap-px overflow-hidden rounded-2xl border border-white/10 bg-white/10 sm:grid-cols-2">
+            {workflows.map((workflow, index) => (
               <article
                 key={workflow.title}
-                className="rounded-2xl bg-[#f6f6f7] p-6 md:p-7"
+                className="group bg-[#101736] p-6 md:p-8"
               >
-                <span className="flex size-10 items-center justify-center rounded-full border border-black/10 bg-white">
-                  <workflow.icon className="size-4 text-[#1c1c1e]" />
-                </span>
-                <h3 className="mt-6 text-[21px] font-medium tracking-[-0.02em] text-[#1c1c1e]">
+                <div
+                  className="workflow-art h-[190px] w-full"
+                  style={{ "--draw-delay": `${index * 0.25}s` } as React.CSSProperties}
+                  dangerouslySetInnerHTML={{ __html: workflowArt[index] }}
+                />
+                <h3 className="mt-4 text-[21px] font-medium tracking-[-0.02em] text-white">
                   {workflow.title}
                 </h3>
-                <p className="mt-2 max-w-[360px] text-[13.5px] leading-relaxed text-[#6a6a70]">
+                <p className="mt-2 max-w-[360px] text-[13.5px] leading-relaxed text-white/55">
                   {workflow.body}
                 </p>
                 <div className="mt-6 flex flex-wrap gap-2">
                   {workflow.tags.map((tag) => (
                     <span
                       key={tag}
-                      className="rounded-full border border-black/10 px-2.5 py-1 text-[9.5px] font-semibold uppercase tracking-[0.14em] text-[#8a8a90]"
+                      className="rounded-sm border border-white/10 bg-white/[0.03] px-2 py-1 text-[9.5px] font-semibold uppercase tracking-[0.14em] text-white/45"
                     >
                       {tag}
                     </span>
@@ -297,18 +311,18 @@ export function KairoxSections() {
         <div className="mx-auto w-full max-w-[1200px] px-5 py-20 sm:px-6 md:py-28">
           <div className="grid gap-12 md:grid-cols-[1fr_1fr] md:items-center">
             <div>
-              <h2 className="max-w-[440px] text-[30px] font-normal leading-[1.06] tracking-[-0.04em] text-[#1c1c1e] md:text-[52px]">
+              <h2 className="max-w-[440px] text-[30px] font-normal leading-[1.06] tracking-[-0.04em] text-[#0B1020] md:text-[52px]">
                 One laptop.
                 <br />
                 Your whole service.
               </h2>
-              <p className="mt-6 max-w-[400px] text-[14.5px] leading-relaxed text-[#6a6a70]">
+              <p className="mt-6 max-w-[400px] text-[14.5px] leading-relaxed text-[#5B6478]">
                 No account managers, no hand-offs. Lite Room is built and used
                 by people who run it in their own church.
               </p>
               <a
                 href="#downloads"
-                className="mt-7 inline-flex h-10 items-center gap-2 rounded-full bg-[#1c1c1e] px-5 text-[12.5px] font-medium text-white transition-colors hover:bg-black"
+                className="mt-7 inline-flex h-10 items-center gap-2 rounded-full bg-[#0B1020] px-5 text-[12.5px] font-medium text-white transition-colors hover:bg-black"
               >
                 Get Lite Room
                 <ArrowRight className="size-3.5" />
@@ -316,19 +330,19 @@ export function KairoxSections() {
             </div>
 
             <div className="grid gap-4 sm:grid-cols-2">
-              <div className="rounded-2xl border border-black/[0.08] bg-[#f6f6f7] p-6">
-                <div className="text-[40px] font-normal leading-none tracking-[-0.04em] text-[#1c1c1e]">
+              <div className="rounded-2xl border border-black/[0.08] bg-[#F3F6FF] p-6">
+                <div className="text-[40px] font-normal leading-none tracking-[-0.04em] text-[#2F4BFF]">
                   29
                 </div>
-                <p className="mt-3 text-[12.5px] leading-relaxed text-[#6a6a70]">
+                <p className="mt-3 text-[12.5px] leading-relaxed text-[#5B6478]">
                   translations stored offline
                 </p>
               </div>
-              <div className="rounded-2xl border border-black/[0.08] bg-[#f6f6f7] p-6">
-                <div className="text-[40px] font-normal leading-none tracking-[-0.04em] text-[#1c1c1e]">
+              <div className="rounded-2xl border border-black/[0.08] bg-[#F3F6FF] p-6">
+                <div className="text-[40px] font-normal leading-none tracking-[-0.04em] text-[#2F4BFF]">
                   14 days
                 </div>
-                <p className="mt-3 text-[12.5px] leading-relaxed text-[#6a6a70]">
+                <p className="mt-3 text-[12.5px] leading-relaxed text-[#5B6478]">
                   free before you decide
                 </p>
               </div>
@@ -338,14 +352,14 @@ export function KairoxSections() {
       </section>
 
       {/* Process --------------------------------------------------------- */}
-      <section id="process" className="bg-[#f6f6f7]">
+      <section id="process" className="bg-[#F3F6FF]">
         <div className="mx-auto w-full max-w-[1200px] px-5 py-20 sm:px-6 md:py-28">
-          <h2 className="max-w-[560px] text-[30px] font-normal leading-[1.06] tracking-[-0.04em] text-[#1c1c1e] md:text-[52px]">
+          <h2 className="max-w-[560px] text-[30px] font-normal leading-[1.06] tracking-[-0.04em] text-[#0B1020] md:text-[52px]">
             From download
             <br />
             to Sunday in one afternoon.
           </h2>
-          <p className="mt-5 max-w-[460px] text-[14.5px] leading-relaxed text-[#6a6a70]">
+          <p className="mt-5 max-w-[460px] text-[14.5px] leading-relaxed text-[#5B6478]">
             Install once, set up your service, and let the AI handle the
             references.
           </p>
@@ -353,13 +367,13 @@ export function KairoxSections() {
           <div className="mt-12 grid gap-px overflow-hidden rounded-2xl border border-black/[0.08] bg-black/[0.06] sm:grid-cols-2 lg:grid-cols-4">
             {steps.map((step) => (
               <div key={step.title} className="bg-white p-6">
-                <span className="text-[9.5px] font-semibold uppercase tracking-[0.18em] text-[#8a8a90]">
+                <span className="text-[9.5px] font-semibold uppercase tracking-[0.18em] text-[#2F4BFF]">
                   {step.week}
                 </span>
-                <h3 className="mt-4 text-[20px] font-medium tracking-[-0.02em] text-[#1c1c1e]">
+                <h3 className="mt-4 text-[20px] font-medium tracking-[-0.02em] text-[#0B1020]">
                   {step.title}
                 </h3>
-                <p className="mt-2 text-[13px] leading-relaxed text-[#6a6a70]">
+                <p className="mt-2 text-[13px] leading-relaxed text-[#5B6478]">
                   {step.body}
                 </p>
               </div>
@@ -369,7 +383,7 @@ export function KairoxSections() {
       </section>
 
       {/* Industries ------------------------------------------------------ */}
-      <section id="industries" className="bg-[#1c1c1e]">
+      <section id="industries" className="bg-[#0B1020]">
         <div className="mx-auto w-full max-w-[1200px] px-5 py-20 sm:px-6 md:py-28">
           <h2 className="max-w-[640px] text-[30px] font-normal leading-[1.06] tracking-[-0.04em] text-white md:text-[52px]">
             Who it&apos;s for. Six kinds of churches, the same Sunday.
@@ -403,7 +417,7 @@ export function KairoxSections() {
       {/* Testimonials ---------------------------------------------------- */}
       <section className="bg-white">
         <div className="mx-auto w-full max-w-[1200px] px-5 py-20 sm:px-6 md:py-28">
-          <h2 className="max-w-[560px] text-[30px] font-normal leading-[1.06] tracking-[-0.04em] text-[#1c1c1e] md:text-[52px]">
+          <h2 className="max-w-[560px] text-[30px] font-normal leading-[1.06] tracking-[-0.04em] text-[#0B1020] md:text-[52px]">
             Churches that stopped
             <br />
             typing references.
@@ -413,41 +427,41 @@ export function KairoxSections() {
             {testimonials.map((item) => (
               <figure
                 key={item.name}
-                className="flex flex-col rounded-2xl border border-black/[0.08] bg-[#f6f6f7] p-6"
+                className="flex flex-col rounded-2xl border border-black/[0.08] bg-[#F3F6FF] p-6"
               >
                 <div className="flex items-center justify-between gap-3">
-                  <span className="text-[9.5px] font-semibold uppercase tracking-[0.16em] text-[#8a8a90]">
+                  <span className="text-[9.5px] font-semibold uppercase tracking-[0.16em] text-[#7C8598]">
                     {item.tag}
                   </span>
-                  <span className="text-[9.5px] font-semibold uppercase tracking-[0.16em] text-[#8a8a90]">
+                  <span className="text-[9.5px] font-semibold uppercase tracking-[0.16em] text-[#7C8598]">
                     {item.live}
                   </span>
                 </div>
-                <blockquote className="mt-6 flex-1 text-[15px] leading-relaxed text-[#3a3a3f]">
+                <blockquote className="mt-6 flex-1 text-[15px] leading-relaxed text-[#2A3350]">
                   “{item.quote}”
                 </blockquote>
                 <figcaption className="mt-6 border-t border-black/[0.07] pt-4">
-                  <div className="text-[13px] font-medium text-[#1c1c1e]">
+                  <div className="text-[13px] font-medium text-[#0B1020]">
                     {item.name}
                   </div>
-                  <div className="mt-0.5 text-[11.5px] text-[#8a8a90]">
+                  <div className="mt-0.5 text-[11.5px] text-[#7C8598]">
                     {item.role}
                   </div>
                 </figcaption>
                 <div className="mt-5 flex items-end justify-between">
                   <div>
-                    <div className="text-[26px] font-normal leading-none tracking-[-0.03em] text-[#1c1c1e]">
+                    <div className="text-[26px] font-normal leading-none tracking-[-0.03em] text-[#0B1020]">
                       {item.saved}
                     </div>
-                    <div className="mt-1 text-[10.5px] text-[#8a8a90]">
+                    <div className="mt-1 text-[10.5px] text-[#7C8598]">
                       back every Sunday
                     </div>
                   </div>
                   <div className="text-right">
-                    <div className="text-[15px] font-medium text-[#1c1c1e]">
+                    <div className="text-[15px] font-medium text-[#0B1020]">
                       {item.weeks}
                     </div>
-                    <div className="mt-1 text-[10.5px] text-[#8a8a90]">
+                    <div className="mt-1 text-[10.5px] text-[#7C8598]">
                       from download to live
                     </div>
                   </div>
@@ -459,24 +473,28 @@ export function KairoxSections() {
       </section>
 
       {/* Pricing --------------------------------------------------------- */}
-      <section id="pricing" className="bg-[#f6f6f7]">
+      <section id="pricing" className="bg-[#F3F6FF]">
         <div className="mx-auto w-full max-w-[1200px] px-5 py-20 sm:px-6 md:py-28">
-          <h2 className="max-w-[520px] text-[30px] font-normal leading-[1.06] tracking-[-0.04em] text-[#1c1c1e] md:text-[52px]">
-            Simple pricing,
+          <h2 className="max-w-[560px] text-[30px] font-normal leading-[1.06] tracking-[-0.04em] text-[#0B1020] md:text-[52px]">
+            Simple prepaid credits.
             <br />
-            one subscription.
+            ₦750 per hour.
           </h2>
+          <p className="mt-5 max-w-[470px] text-[14.5px] leading-relaxed text-[#5B6478]">
+            Buy 1 hour for a Sunday service, or 10 hours for a camp meeting.
+            Minutes roll over indefinitely. Only pay for the time you record.
+          </p>
 
           <div className="mt-12 grid gap-4 lg:grid-cols-2">
             <div className="rounded-2xl border border-black/[0.08] bg-white p-6 md:p-8">
               <Eyebrow>Free trial</Eyebrow>
               <div className="mt-6 flex items-end gap-2">
-                <span className="text-[44px] font-normal leading-none tracking-[-0.04em] text-[#1c1c1e]">
+                <span className="text-[44px] font-normal leading-none tracking-[-0.04em] text-[#0B1020]">
                   ₦0
                 </span>
-                <span className="pb-1 text-[12px] text-[#8a8a90]">14 days</span>
+                <span className="pb-1 text-[12px] text-[#7C8598]">14 days</span>
               </div>
-              <p className="mt-3 max-w-[320px] text-[13.5px] leading-relaxed text-[#6a6a70]">
+              <p className="mt-3 max-w-[320px] text-[13.5px] leading-relaxed text-[#5B6478]">
                 Try every feature on your own machine. No card, no account, no
                 data leaves the computer.
               </p>
@@ -489,43 +507,45 @@ export function KairoxSections() {
                 ].map((feature) => (
                   <li
                     key={feature}
-                    className="flex items-center gap-2.5 text-[13px] text-[#3a3a3f]"
+                    className="flex items-center gap-2.5 text-[13px] text-[#2A3350]"
                   >
-                    <Check className="size-3.5 text-[#1c1c1e]" />
+                    <Check className="size-3.5 text-[#0B1020]" />
                     {feature}
                   </li>
                 ))}
               </ul>
               <a
                 href="#downloads"
-                className="mt-8 inline-flex h-10 w-full items-center justify-center rounded-full border border-black/15 text-[12.5px] font-medium text-[#1c1c1e] transition-colors hover:bg-black/[0.04]"
+                className="mt-8 inline-flex h-10 w-full items-center justify-center rounded-full border border-black/15 text-[12.5px] font-medium text-[#0B1020] transition-colors hover:bg-black/[0.04]"
               >
                 Download free
               </a>
             </div>
 
-            <div className="relative rounded-2xl bg-[#1c1c1e] p-6 md:p-8">
+            <div className="relative rounded-2xl bg-[#2F4BFF] p-6 md:p-8">
               <div className="flex items-start justify-between gap-3">
-                <Eyebrow>Subscription</Eyebrow>
-                <span className="rounded-full bg-white px-2.5 py-1 text-[9px] font-bold uppercase tracking-[0.12em] text-[#1c1c1e]">
+                <span className="text-[10px] font-semibold uppercase tracking-[0.22em] text-white/70">
+                  Prepaid credit
+                </span>
+                <span className="rounded-full bg-white px-2.5 py-1 text-[9px] font-bold uppercase tracking-[0.12em] text-[#2F4BFF]">
                   Most chosen
                 </span>
               </div>
               <div className="mt-6 flex items-end gap-2">
                 <span className="text-[44px] font-normal leading-none tracking-[-0.04em] text-white">
-                  ₦3,500
+                  ₦750
                 </span>
-                <span className="pb-1 text-[12px] text-white/45">/ month</span>
+                <span className="pb-1 text-[12px] text-white/45">/ hour</span>
               </div>
               <p className="mt-3 max-w-[320px] text-[13.5px] leading-relaxed text-white/55">
-                One activation code unlocks 30 days for the email address that
-                paid. Renew any time.
+                Choose how many hours you need at checkout. Unused minutes stay
+                in your wallet for the next service.
               </p>
               <ul className="mt-7 space-y-3">
                 {[
-                  "AI scripture detection",
-                  "Live congregation room",
-                  "30 days per activation",
+                  "Buy any number of hours",
+                  "Minutes never expire",
+                  "Only counts while recording",
                   "Works offline on stage",
                 ].map((feature) => (
                   <li
@@ -541,15 +561,16 @@ export function KairoxSections() {
                 href={SUBSCRIBE_URL}
                 target="_blank"
                 rel="noreferrer noopener"
-                className="mt-8 inline-flex h-10 w-full items-center justify-center rounded-full bg-white text-[12.5px] font-semibold text-[#1c1c1e] transition-colors hover:bg-white/90"
+                className="mt-8 inline-flex h-10 w-full items-center justify-center rounded-full bg-white text-[12.5px] font-semibold text-[#2F4BFF] transition-colors hover:bg-white/90"
               >
-                Subscribe for ₦3,500
+                Buy AI hours
               </a>
             </div>
           </div>
 
-          <p className="mt-6 text-center text-[12px] text-[#8a8a90]">
-            One activation per email. No retainer, cancel by not renewing.
+          <p className="mt-6 text-center text-[12px] text-[#7C8598]">
+            Choose your hours at checkout. One code per purchase, bound to the
+            email that paid.
           </p>
         </div>
       </section>
@@ -557,10 +578,10 @@ export function KairoxSections() {
       {/* FAQ ------------------------------------------------------------- */}
       <section id="faq" className="bg-white">
         <div className="mx-auto w-full max-w-[880px] px-5 py-20 sm:px-6 md:py-28">
-          <h2 className="text-[30px] font-normal leading-[1.06] tracking-[-0.04em] text-[#1c1c1e] md:text-[52px]">
+          <h2 className="text-[30px] font-normal leading-[1.06] tracking-[-0.04em] text-[#0B1020] md:text-[52px]">
             Questions, answered.
           </h2>
-          <p className="mt-4 text-[14px] text-[#6a6a70]">
+          <p className="mt-4 text-[14px] text-[#5B6478]">
             Anything else? Write to hello@literoom.app and a person answers
             within a day.
           </p>
@@ -569,15 +590,15 @@ export function KairoxSections() {
             {faqs.map((faq) => (
               <details key={faq.q} className="group py-5">
                 <summary className="flex cursor-pointer list-none items-center justify-between gap-4 [&::-webkit-details-marker]:hidden">
-                  <span className="text-[16px] font-medium text-[#1c1c1e]">
+                  <span className="text-[16px] font-medium text-[#0B1020]">
                     {faq.q}
                   </span>
-                  <span className="flex size-7 shrink-0 items-center justify-center rounded-full border border-black/10 text-[#1c1c1e]">
+                  <span className="flex size-7 shrink-0 items-center justify-center rounded-full border border-black/10 text-[#0B1020]">
                     <Plus className="size-3.5 group-open:hidden" />
                     <Minus className="hidden size-3.5 group-open:block" />
                   </span>
                 </summary>
-                <p className="mt-3 max-w-[640px] text-[13.5px] leading-relaxed text-[#6a6a70]">
+                <p className="mt-3 max-w-[640px] text-[13.5px] leading-relaxed text-[#5B6478]">
                   {faq.a}
                 </p>
               </details>
@@ -587,7 +608,7 @@ export function KairoxSections() {
       </section>
 
       {/* Downloads / CTA ------------------------------------------------- */}
-      <section id="downloads" className="bg-[#1c1c1e]">
+      <section id="downloads" className="bg-[#0B1020]">
         <div className="mx-auto w-full max-w-[1200px] px-5 py-20 sm:px-6 md:py-28">
           <div className="grid gap-10 md:grid-cols-[1.1fr_0.9fr] md:items-end">
             <div>
@@ -605,7 +626,7 @@ export function KairoxSections() {
             <div className="flex flex-col gap-2.5">
               <a
                 href={MAC_DOWNLOAD}
-                className="inline-flex h-11 items-center justify-between rounded-full bg-white px-5 text-[13px] font-semibold text-[#1c1c1e] transition-colors hover:bg-white/90"
+                className="inline-flex h-11 items-center justify-between rounded-full bg-[#2F4BFF] px-5 text-[13px] font-semibold text-white transition-colors hover:bg-[#2540e0]"
               >
                 Download for macOS
                 <ArrowRight className="size-4" />

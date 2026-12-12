@@ -1,6 +1,9 @@
 import { NextResponse } from "next/server";
 
-import { createActivationToken } from "@/lib/activation";
+import {
+  createActivationToken,
+  PRICE_PER_HOUR_KOBO,
+} from "@/lib/activation";
 
 type PaystackVerifyResponse = {
   status?: boolean;
@@ -91,11 +94,14 @@ export async function POST(request: Request) {
     );
   }
 
-  const activation = createActivationToken(email);
+  const amount = Number(verification.data?.amount ?? 0);
+  const hours = Math.max(1, Math.round(amount / PRICE_PER_HOUR_KOBO));
+  const activation = createActivationToken(email, hours);
+
   return NextResponse.json({
     token: activation.token,
     email: activation.email,
+    hours: activation.hours,
     issuedAt: activation.issuedAt,
-    expiresAt: activation.expiresAt,
   });
 }

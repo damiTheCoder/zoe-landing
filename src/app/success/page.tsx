@@ -9,18 +9,8 @@ import { Check, Copy, Download, Loader2, TriangleAlert } from "lucide-react";
 type TokenResult = {
   token: string;
   email: string;
-  expiresAt: string;
+  hours: number;
 };
-
-function formatDate(value: string) {
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return value;
-  return date.toLocaleDateString("en-NG", {
-    year: "numeric",
-    month: "long",
-    day: "numeric",
-  });
-}
 
 function CopyButton({ value }: { value: string }) {
   const [copied, setCopied] = useState(false);
@@ -91,7 +81,7 @@ function SuccessContent() {
         setResult({
           token: payload.token,
           email: payload.email ?? "",
-          expiresAt: payload.expiresAt ?? "",
+          hours: payload.hours ?? 1,
         });
         setStatus("ready");
       } catch {
@@ -163,8 +153,11 @@ function SuccessContent() {
           </h1>
           <p className="mt-2 text-[13px] leading-relaxed text-white/60">
             Paid by <span className="text-white/85">{result.email}</span>. This
-            code unlocks 30 days of Lite Room AI and expires on{" "}
-            <span className="text-white/85">{formatDate(result.expiresAt)}</span>.
+            code adds{" "}
+            <span className="text-white/85">
+              {result.hours} {result.hours === 1 ? "hour" : "hours"}
+            </span>{" "}
+            of AI credit, and unused minutes never expire.
           </p>
 
           <label className="mt-5 block text-[10px] font-semibold uppercase tracking-[0.18em] text-white/40">
@@ -176,7 +169,7 @@ function SuccessContent() {
             </p>
             <div className="mt-3 flex items-center justify-between gap-3">
               <span className="text-[11px] text-white/35">
-                1 code · 30 days
+                {result.hours} h · prepaid credit
               </span>
               <CopyButton value={result.token} />
             </div>
@@ -185,7 +178,7 @@ function SuccessContent() {
           <div className="mt-4 rounded-lg border border-white/10 bg-white/[0.02] p-3">
             <p className="text-[12.5px] leading-relaxed text-white/60">
               Paste this activation code along with your email into Lite Room to
-              unlock 30 days of access. Open{" "}
+              add your hours. Open{" "}
               <span className="text-white/85">Settings → Subscription</span> in
               the app and use <span className="text-white/85">{result.email}</span>.
             </p>
