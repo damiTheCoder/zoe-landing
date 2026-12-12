@@ -26,7 +26,7 @@ export function UiShot() {
                 <span className="h-2.5 w-2.5 rounded-full bg-[#febc2e]/80" />
                 <span className="h-2.5 w-2.5 rounded-full bg-[#28c840]/80" />
                 <span className="ml-3 font-mono text-[10px] tracking-[0.18em] text-white/35">
-                  ROOM
+                  LITE ROOM
                 </span>
                 <span className="ml-auto hidden items-center gap-1.5 rounded-full bg-white/[0.03] px-2 py-0.5 text-[9px] font-medium uppercase tracking-[0.16em] text-white/35 sm:inline-flex">
                   <span className="h-1.5 w-1.5 rounded-full bg-accent/80" />
