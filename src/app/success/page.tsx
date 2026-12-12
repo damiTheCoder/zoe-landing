@@ -115,7 +115,7 @@ function SuccessContent() {
           alt=""
           width={40}
           height={40}
-          className="h-10 w-10 rounded-lg object-cover ring-1 ring-white/10"
+          className="h-10 w-10 object-contain"
           priority
         />
         <span className="text-[17px] font-semibold tracking-tight text-white">

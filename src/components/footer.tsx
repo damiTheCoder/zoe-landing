@@ -22,7 +22,7 @@ export function Footer() {
                   alt="Lite Room"
                   width={40}
                   height={40}
-                  className="h-full w-full rounded-md object-cover ring-1 ring-white/10"
+                  className="h-full w-full object-contain"
                 />
               </span>
               <span className="flex flex-col leading-none">
