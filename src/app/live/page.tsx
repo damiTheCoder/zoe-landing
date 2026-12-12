@@ -4,6 +4,7 @@ import { LiveFeed } from "./live-feed";
 
 export const metadata: Metadata = {
   title: "Lite Room — Live Service",
+  manifest: "/manifest.webmanifest",
   description:
     "Follow the sermon notes and the verse being projected, live from Lite Room.",
   robots: { index: false, follow: false },

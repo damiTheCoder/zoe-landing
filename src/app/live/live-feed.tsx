@@ -10,6 +10,7 @@ import {
   LogOut,
   Settings,
   TriangleAlert,
+  X,
 } from "lucide-react";
 
 import {
@@ -32,6 +33,11 @@ type VerseItem = {
 };
 
 type Tab = "live" | "verses";
+
+type BeforeInstallPromptEvent = Event & {
+  prompt: () => Promise<void>;
+  userChoice: Promise<{ outcome: "accepted" | "dismissed" }>;
+};
 
 const ROOM_KEY = "literoom:live-room";
 const ROOM_PATTERN = /^[A-Z0-9]{4}$/;
@@ -122,6 +128,10 @@ export function LiveFeed() {
   const [showSettings, setShowSettings] = useState(false);
   const [loadedRoom, setLoadedRoom] = useState<string | null>(null);
   const [dateLabel, setDateLabel] = useState("");
+  const [installEvent, setInstallEvent] =
+    useState<BeforeInstallPromptEvent | null>(null);
+  const [showInstall, setShowInstall] = useState(false);
+  const [showIosHint, setShowIosHint] = useState(false);
 
   const notesEndRef = useRef<HTMLDivElement | null>(null);
 
@@ -136,6 +146,37 @@ export function LiveFeed() {
       })} · ${clockTime()}`,
     );
   }, []);
+
+  useEffect(() => {
+    const onPrompt = (event: Event) => {
+      event.preventDefault();
+      setInstallEvent(event as BeforeInstallPromptEvent);
+      setShowInstall(true);
+    };
+    const onInstalled = () => {
+      setShowInstall(false);
+      setInstallEvent(null);
+    };
+    window.addEventListener("beforeinstallprompt", onPrompt);
+    window.addEventListener("appinstalled", onInstalled);
+
+    const isIos = /iPad|iPhone|iPod/.test(navigator.userAgent);
+    const dismissed = localStorage.getItem("literoom:ios-install-dismissed");
+    if (isIos && !dismissed) setShowIosHint(true);
+
+    return () => {
+      window.removeEventListener("beforeinstallprompt", onPrompt);
+      window.removeEventListener("appinstalled", onInstalled);
+    };
+  }, []);
+
+  const installApp = useCallback(async () => {
+    if (!installEvent) return;
+    await installEvent.prompt();
+    await installEvent.userChoice;
+    setShowInstall(false);
+    setInstallEvent(null);
+  }, [installEvent]);
 
   useEffect(() => {
     if (!roomCode) {
@@ -427,6 +468,64 @@ export function LiveFeed() {
           <span>{dateLabel}</span>
         </div>
 
+        {showInstall ? (
+          <div className="mt-4 flex items-start justify-between gap-3 rounded-2xl bg-[#E9EFFF] p-3">
+            <div className="min-w-0">
+              <p className="text-[12px] font-semibold text-[#2F4BFF]">
+                Install this app to your Home Screen
+              </p>
+              <p className="mt-0.5 text-[11px] leading-relaxed text-[#4A5878]">
+                Keep the notes and verses one tap away.
+              </p>
+            </div>
+            <div className="flex shrink-0 items-center gap-1">
+              <button
+                type="button"
+                onClick={installApp}
+                className="h-8 rounded-lg bg-[#2F4BFF] px-3 text-[11px] font-semibold text-white"
+              >
+                Install
+              </button>
+              <button
+                type="button"
+                onClick={() => setShowInstall(false)}
+                aria-label="Dismiss install prompt"
+                className="flex size-8 items-center justify-center rounded-lg text-[#7C8598]"
+              >
+                <X className="size-3.5" />
+              </button>
+            </div>
+          </div>
+        ) : null}
+
+        {showIosHint ? (
+          <div className="mt-4 flex items-start justify-between gap-3 rounded-2xl bg-[#E9EFFF] p-3">
+            <div className="min-w-0">
+              <p className="text-[12px] font-semibold text-[#2F4BFF]">
+                Install this app to your Home Screen
+              </p>
+              <p className="mt-0.5 text-[11px] leading-relaxed text-[#4A5878]">
+                In Safari, tap Share then “Add to Home Screen”.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => {
+                setShowIosHint(false);
+                try {
+                  localStorage.setItem("literoom:ios-install-dismissed", "1");
+                } catch {
+                  // Ignore storage failures.
+                }
+              }}
+              aria-label="Dismiss install hint"
+              className="flex size-8 shrink-0 items-center justify-center rounded-lg text-[#7C8598]"
+            >
+              <X className="size-3.5" />
+            </button>
+          </div>
+        ) : null}
+
         {showSettings ? (
           <div className="mt-4 rounded-2xl bg-white p-4 shadow-[0_18px_40px_-24px_rgba(11,16,32,0.35)]">
             <div className="flex items-center justify-between">
@@ -553,6 +652,15 @@ export function LiveFeed() {
             </div>
           </div>
         )}
+
+        <button
+          type="button"
+          onClick={downloadNotes}
+          className="mt-6 inline-flex h-11 w-full items-center justify-center gap-2 rounded-2xl bg-white text-[13px] font-semibold text-[#2F4BFF] shadow-[0_16px_35px_-22px_rgba(11,16,32,0.45)]"
+        >
+          <Download className="size-4" />
+          Download Notes (.txt)
+        </button>
 
         <nav className="fixed bottom-4 left-1/2 z-20 flex w-[calc(100%-40px)] max-w-[440px] -translate-x-1/2 items-center gap-1 rounded-2xl bg-white/95 p-1.5 shadow-[0_20px_45px_-18px_rgba(11,16,32,0.35)] backdrop-blur">
           <button
