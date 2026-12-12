@@ -7,6 +7,7 @@ const footerLinks = [
   { label: "Features", href: "#features" },
   { label: "Interface", href: "#interface" },
   { label: "Download", href: "#downloads" },
+  { label: "Local Church", href: "/church" },
 ];
 
 export function Footer() {
