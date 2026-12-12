@@ -1,13 +1,14 @@
+import Image from "next/image";
 import Link from "next/link";
 import {
   ArrowRight,
-  BarChart3,
+  BookOpen,
   Check,
-  FileText,
-  Headphones,
-  Inbox,
+  Lock,
   Minus,
   Plus,
+  Presentation,
+  Radio,
 } from "lucide-react";
 
 import {
@@ -19,32 +20,6 @@ import {
 
 const SUBSCRIBE_URL = "https://paystack.shop/pay/my-wbchtpk";
 
-function Prism() {
-  return (
-    <div
-      aria-hidden="true"
-      className="pointer-events-none absolute inset-0 overflow-hidden"
-    >
-      <div
-        className="absolute -left-[30%] -top-[70%] h-[210%] w-[160%] rotate-[-23deg] opacity-90"
-        style={{
-          background:
-            "repeating-linear-gradient(90deg,#050506 0px,#050506 56px,#111113 56px,#111113 96px,#dcdce2 96px,#dcdce2 112px,#7c7c84 112px,#7c7c84 130px,#0c0c0e 130px,#0c0c0e 186px,#26262a 186px,#26262a 214px,#f2f2f6 214px,#f2f2f6 221px,#5f5f67 221px,#5f5f67 242px,#050506 242px,#050506 310px)",
-          filter: "blur(0.4px)",
-        }}
-      />
-      <div
-        className="absolute -left-[20%] -top-[40%] h-[180%] w-[150%] rotate-[-23deg]"
-        style={{
-          background:
-            "linear-gradient(90deg,rgba(5,5,6,0.82) 0%,rgba(5,5,6,0.28) 32%,rgba(5,5,6,0.02) 50%,rgba(5,5,6,0.5) 72%,rgba(5,5,6,0.9) 100%)",
-        }}
-      />
-      <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(8,8,10,0.94)_0%,rgba(8,8,10,0.66)_45%,rgba(8,8,10,0.32)_100%)]" />
-    </div>
-  );
-}
-
 function Eyebrow({ children }: { children: React.ReactNode }) {
   return (
     <span className="text-[10px] font-semibold uppercase tracking-[0.22em] text-[#8a8a90]">
@@ -54,131 +29,128 @@ function Eyebrow({ children }: { children: React.ReactNode }) {
 }
 
 const problems = [
-  { label: "Lead entry", hours: "−6 h / week" },
-  { label: "Support replies", hours: "−5 h / week" },
-  { label: "Document retyping", hours: "−7 h / week" },
-  { label: "Weekly reports", hours: "−4 h / week" },
+  { label: "Finding the verse", hours: "−6 min" },
+  { label: "Typing references", hours: "−5 min" },
+  { label: "Rebuilding slides", hours: "−5 min" },
+  { label: "Fixing the projector", hours: "−4 min" },
 ];
 
 const workflows = [
   {
-    icon: Inbox,
-    title: "Lead capture",
-    body: "Leads from forms, chat and email are checked and in your CRM within a minute.",
-    tags: ["FORMS", "CRM"],
+    icon: BookOpen,
+    title: "Scripture detection",
+    body: "Say the reference and the verse appears. The AI listens locally, finds it in your offline Bible and sends it to the projector.",
+    tags: ["LIVE AI", "OFFLINE BIBLE"],
   },
   {
-    icon: Headphones,
-    title: "Support agent",
-    body: "Answers the repeat questions in your inbox and hands the rest to a person, with context.",
-    tags: ["EMAIL", "HELPDESK"],
+    icon: Radio,
+    title: "Live congregation notes",
+    body: "Everyone joins with a 4-character room code and follows the sermon notes and current verse on their phones.",
+    tags: ["ROOM CODE", "/LIVE"],
   },
   {
-    icon: BarChart3,
-    title: "Reporting",
-    body: "Numbers from every tool land in one place each night, with a written summary before standup.",
-    tags: ["DASHBOARDS", "SLACK"],
+    icon: Presentation,
+    title: "Slides, songs & timer",
+    body: "Slides, song lyrics, countdowns and backgrounds live in the same window as the verses.",
+    tags: ["SLIDES", "SONGS"],
   },
   {
-    icon: FileText,
-    title: "Document processing",
-    body: "Invoices, receipts and PDFs are read, checked and filed into your books, no retyping.",
-    tags: ["PDF", "ACCOUNTING"],
+    icon: Lock,
+    title: "Private by design",
+    body: "Audio and scripture stay on your machine. No cloud account, no verse leaving the building.",
+    tags: ["LOCAL", "PRIVATE"],
   },
 ];
 
 const steps = [
   {
-    week: "WEEK 1",
-    title: "Audit",
-    body: "We sit with your team, list every repeated task and count the hours it costs.",
+    week: "STEP 1",
+    title: "Install",
+    body: "Download the app, open it and start the 14-day trial. No card needed.",
   },
   {
-    week: "WEEK 2",
-    title: "Blueprint",
-    body: "Each workflow drawn out: trigger, steps, the agent's job, where a human approves.",
+    week: "STEP 2",
+    title: "Set up",
+    body: "Pick a translation, add your slides and songs, and connect the projector.",
   },
   {
-    week: "WEEKS 3–4",
-    title: "Build",
-    body: "Built in n8n or Make on your accounts, tested on real data, with video manuals.",
+    week: "STEP 3",
+    title: "Rehearse",
+    body: "Press Record and read a few references out loud. Watch them appear.",
   },
   {
-    week: "AFTER LAUNCH",
+    week: "SUNDAY",
     title: "Run",
-    body: "Monitoring, fixes and monthly tuning so the hours saved stay saved.",
+    body: "Share the room code, go live, and stay with the congregation.",
   },
 ];
 
 const industries = [
-  { name: "SaaS", tags: ["TRIAL FOLLOW-UPS", "SUPPORT TICKETS"] },
-  { name: "Agencies", tags: ["CLIENT REPORTS", "NEW CLIENT ONBOARDING"] },
-  { name: "Real estate", tags: ["INSTANT LEAD REPLIES", "VIEWING BOOKINGS"] },
-  { name: "Clinics", tags: ["NO-SHOW REMINDERS", "PATIENT INTAKE"] },
-  { name: "E-commerce", tags: ["WHERE'S MY ORDER?", "RETURNS"] },
-  {
-    name: "Professional services",
-    tags: ["DOCUMENT COLLECTION", "INVOICE CHASING"],
-  },
+  { name: "Small churches", tags: ["SUNDAY SERVICE", "MIDWEEK"] },
+  { name: "Megachurches", tags: ["MULTI-SCREEN", "VOLUNTEER TEAMS"] },
+  { name: "Campus fellowships", tags: ["STUDENT SERVICES", "LATE NIGHT"] },
+  { name: "House groups", tags: ["BIBLE STUDY", "PRAYER MEETING"] },
+  { name: "Conferences", tags: ["GUEST SPEAKERS", "MULTI-DAY"] },
+  { name: "Multi-site", tags: ["SHARED LIBRARY", "REMOTE CAMPUSES"] },
 ];
 
 const testimonials = [
   {
-    tag: "E-COMMERCE",
-    live: "LIVE IN 3 WEEKS",
+    tag: "SUNDAY SERVICE",
+    live: "USING IT WEEKLY",
     quote:
-      "We stopped hiring for the inbox. Orders, refunds and the same ten questions answer themselves, and the rest reaches us with context.",
-    name: "Maya Rinaldi",
-    role: "COO, E-commerce",
-    saved: "−22 h",
-    weeks: "3 weeks",
+      "We stopped losing the verse mid-sentence. It is on screen before the speaker finishes the reference.",
+    name: "Pastor Ade",
+    role: "Lead pastor, 400-member church",
+    saved: "−20 min",
+    weeks: "1 afternoon",
   },
   {
-    tag: "AGENCY",
-    live: "LIVE IN 4 WEEKS",
+    tag: "MEDIA TEAM",
+    live: "USING IT WEEKLY",
     quote:
-      "Client reports used to eat every Monday. Now the numbers land overnight with a written summary, and we spend that time on clients.",
-    name: "Lena Hartmann",
-    role: "Head of Operations, Agency",
-    saved: "−14 h",
-    weeks: "4 weeks",
+      "Our media team is two volunteers. Lite Room made their Sunday calm.",
+    name: "Grace O.",
+    role: "Media director",
+    saved: "2 volunteers",
+    weeks: "1 laptop",
   },
   {
-    tag: "SAAS",
-    live: "LIVE IN 2 WEEKS",
+    tag: "MULTI-SITE",
+    live: "USING IT WEEKLY",
     quote:
-      "New leads used to sit in a form for a day. Now they are checked and in the CRM within a minute, and sales calls while they still care.",
-    name: "Daniel Reyes",
-    role: "Founder, SaaS",
-    saved: "−11 h",
-    weeks: "2 weeks",
+      "It runs offline. That alone ended our projector panic on Sunday morning.",
+    name: "Daniel K.",
+    role: "Tech lead, multi-site",
+    saved: "0 internet",
+    weeks: "Every Sunday",
   },
 ];
 
 const faqs = [
   {
-    q: "Is our data safe with AI tools?",
-    a: "We use business API tiers that don't train on your data, and can self-host n8n in your own cloud so nothing leaves the EU. Every key stays in your accounts.",
+    q: "Does Lite Room need internet?",
+    a: "No. The AI engine and the Bible run on your laptop. Only payments and the optional congregation notes use the internet.",
   },
   {
-    q: "Which tools do you work with?",
-    a: "n8n, Make, Zapier, OpenAI and Claude, plus the tools your team already uses. If it has an API, we can connect it.",
+    q: "Which Bible translations are included?",
+    a: "29 translations, including KJV, NIV, ESV and NKJV, all stored offline so they work without a connection.",
   },
   {
-    q: "How fast will we see results?",
-    a: "The first workflow usually goes live in two to four weeks. You see the hours saved from the first week it runs.",
+    q: "How do phones see the notes?",
+    a: "Press Record and share the 4-character room code shown on Main Output. Members open /live, enter the code, and follow along.",
   },
   {
-    q: "What happens when something breaks?",
-    a: "Monitoring catches failed runs and alerts us. We fix them and add a guard so the same failure doesn't repeat.",
+    q: "What happens after the 14-day trial?",
+    a: "AI features lock until you activate a code, but manual scripture search and presentation stay available.",
   },
   {
-    q: "Do we own what you build?",
-    a: "Yes. Everything is built in your accounts, and you get the documentation and video manuals.",
+    q: "Can I use it on more than one computer?",
+    a: "Each activation is tied to the email that paid and unlocks 30 days. Activate each machine with the same code.",
   },
   {
-    q: "Will automation replace our team?",
-    a: "No. It removes the repeated work so your team can spend time on the parts that need a person.",
+    q: "Does my sermon audio leave my computer?",
+    a: "No. Transcription and detection run locally with your own Muse key. Nothing is uploaded to us.",
   },
 ];
 
@@ -186,15 +158,25 @@ export function KairoxSections() {
   return (
     <>
       {/* Hero ------------------------------------------------------------ */}
-      <section className="relative isolate overflow-hidden bg-[#1c1c1e]">
-        <Prism />
+      <section className="relative isolate overflow-hidden bg-[#08080a]">
+        <Image
+          src="/hero-panels.jpg"
+          alt=""
+          fill
+          priority
+          sizes="100vw"
+          className="object-cover object-center"
+        />
+        <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(6,7,10,0.9)_0%,rgba(6,7,10,0.6)_40%,rgba(6,7,10,0.18)_100%)]" />
+        <div className="absolute inset-0 bg-[linear-gradient(0deg,rgba(6,7,10,0.5)_0%,transparent_45%)]" />
+
         <div className="relative mx-auto flex min-h-[560px] w-full max-w-[1200px] flex-col justify-end px-5 pb-16 pt-28 sm:px-6 md:min-h-[660px] md:justify-center md:pb-24">
-          <h1 className="max-w-[780px] text-[38px] font-normal leading-[1.08] tracking-[-0.045em] text-white md:text-[64px]">
-            Get AI working in your business — not in a deck.
+          <h1 className="max-w-[820px] text-[38px] font-normal leading-[1.08] tracking-[-0.045em] text-white md:text-[62px]">
+            The verse is on screen before they finish the sentence.
           </h1>
-          <p className="mt-5 max-w-[520px] text-[14px] leading-relaxed text-white/60 md:text-[16px]">
-            We find the busywork in your week, automate it, and stay after
-            launch to keep it running.
+          <p className="mt-5 max-w-[520px] text-[14px] leading-relaxed text-white/65 md:text-[16px]">
+            Lite Room listens to the sermon, recognises the reference and
+            presents the right verse instantly — offline, on your own laptop.
           </p>
           <div className="mt-7 flex flex-wrap items-center gap-3">
             <a
@@ -206,9 +188,9 @@ export function KairoxSections() {
             </a>
             <Link
               href="/live"
-              className="inline-flex h-11 items-center rounded-full border border-white/20 px-5 text-[13px] font-medium text-white/80 transition-colors hover:bg-white/[0.06] hover:text-white"
+              className="inline-flex h-11 items-center rounded-full border border-white/25 px-5 text-[13px] font-medium text-white/85 transition-colors hover:bg-white/[0.08] hover:text-white"
             >
-              Join live service
+              See it live
             </Link>
           </div>
         </div>
@@ -217,19 +199,26 @@ export function KairoxSections() {
       {/* Problem --------------------------------------------------------- */}
       <section id="services" className="bg-white">
         <div className="mx-auto w-full max-w-[1200px] px-5 py-20 sm:px-6 md:py-28">
-          <div className="grid gap-10 md:grid-cols-[1.05fr_0.95fr] md:items-start">
+          <div className="grid gap-10 md:grid-cols-[1fr_1fr] md:items-start">
             <div>
               <h2 className="max-w-[520px] text-[30px] font-normal leading-[1.06] tracking-[-0.04em] text-[#1c1c1e] md:text-[52px]">
-                Your team is doing robot work.
+                Sunday shouldn&apos;t be spent typing references.
               </h2>
-              <p className="mt-6 max-w-[420px] text-[14.5px] leading-relaxed text-[#6a6a70] md:text-[15.5px]">
-                Forms copied into the CRM, the same ten support answers,
-                invoices retyped from PDFs, a report rebuilt every Monday.
-                Point a workflow at it and your team gets those hours back.
+              <p className="mt-6 max-w-[430px] text-[14.5px] leading-relaxed text-[#6a6a70] md:text-[15.5px]">
+                Hunting through a Bible app, typing the reference, fixing the
+                slide, doing it again three times a service. Lite Room takes
+                that work so you can stay with the room.
               </p>
             </div>
 
             <div className="overflow-hidden rounded-2xl border border-black/[0.08] bg-[#f6f6f7]">
+              <div className="border-b border-black/[0.06] bg-white px-4 py-7">
+                <img
+                  src="/diagrams/isometric-stack.svg"
+                  alt="Layers of repeated service work stacked into one heap"
+                  className="mx-auto w-full"
+                />
+              </div>
               <ul>
                 {problems.map((problem) => (
                   <li
@@ -247,10 +236,10 @@ export function KairoxSections() {
               </ul>
               <div className="bg-[#1c1c1e] px-5 py-6">
                 <div className="text-[34px] font-normal leading-none tracking-[-0.04em] text-white">
-                  ≈22 h
+                  ≈20 min
                 </div>
                 <p className="mt-2 max-w-[260px] text-[12px] leading-relaxed text-white/50">
-                  Lost by a typical team every week, on work a workflow could
+                  Given back to the service every Sunday, on work the AI can
                   do.
                 </p>
               </div>
@@ -262,14 +251,14 @@ export function KairoxSections() {
       {/* Solution -------------------------------------------------------- */}
       <section id="solutions" className="bg-[#1c1c1e]">
         <div className="mx-auto w-full max-w-[1200px] px-5 py-20 sm:px-6 md:py-28">
-          <h2 className="max-w-[560px] text-[30px] font-normal leading-[1.06] tracking-[-0.04em] text-white md:text-[52px]">
-            How we automate
+          <h2 className="max-w-[620px] text-[30px] font-normal leading-[1.06] tracking-[-0.04em] text-white md:text-[52px]">
+            How Lite Room
             <br />
-            your week.
+            runs your Sunday.
           </h2>
-          <p className="mt-5 max-w-[440px] text-[14px] leading-relaxed text-white/50 md:text-[15px]">
-            Four workflows we build again and again. Each one starts small and
-            grows only once it has paid for itself.
+          <p className="mt-5 max-w-[470px] text-[14px] leading-relaxed text-white/50 md:text-[15px]">
+            Four things happen while you preach. Press Record once and the rest
+            follows.
           </p>
 
           <div className="mt-12 grid gap-4 sm:grid-cols-2">
@@ -309,13 +298,13 @@ export function KairoxSections() {
           <div className="grid gap-12 md:grid-cols-[1fr_1fr] md:items-center">
             <div>
               <h2 className="max-w-[440px] text-[30px] font-normal leading-[1.06] tracking-[-0.04em] text-[#1c1c1e] md:text-[52px]">
-                Small team.
+                One laptop.
                 <br />
-                You talk to the builders.
+                Your whole service.
               </h2>
               <p className="mt-6 max-w-[400px] text-[14.5px] leading-relaxed text-[#6a6a70]">
-                No account managers, no junior hand-offs. The people on your
-                first call build, test and look after your workflows.
+                No account managers, no hand-offs. Lite Room is built and used
+                by people who run it in their own church.
               </p>
               <a
                 href="#downloads"
@@ -329,18 +318,18 @@ export function KairoxSections() {
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="rounded-2xl border border-black/[0.08] bg-[#f6f6f7] p-6">
                 <div className="text-[40px] font-normal leading-none tracking-[-0.04em] text-[#1c1c1e]">
-                  −22 h
+                  29
                 </div>
                 <p className="mt-3 text-[12.5px] leading-relaxed text-[#6a6a70]">
-                  back per team, every week
+                  translations stored offline
                 </p>
               </div>
               <div className="rounded-2xl border border-black/[0.08] bg-[#f6f6f7] p-6">
                 <div className="text-[40px] font-normal leading-none tracking-[-0.04em] text-[#1c1c1e]">
-                  4 weeks
+                  14 days
                 </div>
                 <p className="mt-3 text-[12.5px] leading-relaxed text-[#6a6a70]">
-                  from first call to live
+                  free before you decide
                 </p>
               </div>
             </div>
@@ -352,13 +341,13 @@ export function KairoxSections() {
       <section id="process" className="bg-[#f6f6f7]">
         <div className="mx-auto w-full max-w-[1200px] px-5 py-20 sm:px-6 md:py-28">
           <h2 className="max-w-[560px] text-[30px] font-normal leading-[1.06] tracking-[-0.04em] text-[#1c1c1e] md:text-[52px]">
-            From first call
+            From download
             <br />
-            to live in four weeks.
+            to Sunday in one afternoon.
           </h2>
           <p className="mt-5 max-w-[460px] text-[14.5px] leading-relaxed text-[#6a6a70]">
-            One workflow at a time, live in your own tools, with a person
-            signing off where it matters.
+            Install once, set up your service, and let the AI handle the
+            references.
           </p>
 
           <div className="mt-12 grid gap-px overflow-hidden rounded-2xl border border-black/[0.08] bg-black/[0.06] sm:grid-cols-2 lg:grid-cols-4">
@@ -382,8 +371,8 @@ export function KairoxSections() {
       {/* Industries ------------------------------------------------------ */}
       <section id="industries" className="bg-[#1c1c1e]">
         <div className="mx-auto w-full max-w-[1200px] px-5 py-20 sm:px-6 md:py-28">
-          <h2 className="max-w-[620px] text-[30px] font-normal leading-[1.06] tracking-[-0.04em] text-white md:text-[52px]">
-            Who we build for. Six kinds of teams, the same busywork.
+          <h2 className="max-w-[640px] text-[30px] font-normal leading-[1.06] tracking-[-0.04em] text-white md:text-[52px]">
+            Who it&apos;s for. Six kinds of churches, the same Sunday.
           </h2>
 
           <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -414,10 +403,10 @@ export function KairoxSections() {
       {/* Testimonials ---------------------------------------------------- */}
       <section className="bg-white">
         <div className="mx-auto w-full max-w-[1200px] px-5 py-20 sm:px-6 md:py-28">
-          <h2 className="max-w-[520px] text-[30px] font-normal leading-[1.06] tracking-[-0.04em] text-[#1c1c1e] md:text-[52px]">
-            Teams that stopped
+          <h2 className="max-w-[560px] text-[30px] font-normal leading-[1.06] tracking-[-0.04em] text-[#1c1c1e] md:text-[52px]">
+            Churches that stopped
             <br />
-            doing robot work.
+            typing references.
           </h2>
 
           <div className="mt-12 grid gap-4 lg:grid-cols-3">
@@ -451,7 +440,7 @@ export function KairoxSections() {
                       {item.saved}
                     </div>
                     <div className="mt-1 text-[10.5px] text-[#8a8a90]">
-                      back per team, every week
+                      back every Sunday
                     </div>
                   </div>
                   <div className="text-right">
@@ -459,7 +448,7 @@ export function KairoxSections() {
                       {item.weeks}
                     </div>
                     <div className="mt-1 text-[10.5px] text-[#8a8a90]">
-                      from first call to live
+                      from download to live
                     </div>
                   </div>
                 </div>
@@ -475,7 +464,7 @@ export function KairoxSections() {
           <h2 className="max-w-[520px] text-[30px] font-normal leading-[1.06] tracking-[-0.04em] text-[#1c1c1e] md:text-[52px]">
             Simple pricing,
             <br />
-            fixed per project.
+            one subscription.
           </h2>
 
           <div className="mt-12 grid gap-4 lg:grid-cols-2">
@@ -560,7 +549,7 @@ export function KairoxSections() {
           </div>
 
           <p className="mt-6 text-center text-[12px] text-[#8a8a90]">
-            Fixed prices. No retainer to sign before you see results.
+            One activation per email. No retainer, cancel by not renewing.
           </p>
         </div>
       </section>

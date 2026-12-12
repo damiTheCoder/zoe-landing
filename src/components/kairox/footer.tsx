@@ -3,9 +3,9 @@ import Link from "next/link";
 import { GITHUB_REPO, X_PROFILE } from "@/lib/downloads";
 
 const menu = [
-  { label: "Services", href: "#services" },
-  { label: "Process", href: "#process" },
-  { label: "Industries", href: "#industries" },
+  { label: "Features", href: "#services" },
+  { label: "How it works", href: "#process" },
+  { label: "For churches", href: "#industries" },
   { label: "Pricing", href: "#pricing" },
   { label: "FAQ", href: "#faq" },
 ];
@@ -25,7 +25,7 @@ export function KairoxFooter() {
         <div className="grid gap-12 md:grid-cols-[1.4fr_1fr_1fr]">
           <div>
             <p className="max-w-[300px] text-[15px] leading-relaxed text-[#3a3a3f]">
-              Have a workflow in mind? Tell us about it.
+              Want Lite Room in your church? Tell us about your service.
             </p>
             <a
               href="mailto:hello@literoom.app"
@@ -34,8 +34,8 @@ export function KairoxFooter() {
               hello@literoom.app
             </a>
             <p className="mt-6 max-w-[320px] text-[12.5px] leading-relaxed text-[#8a8a90]">
-              AI presentation software. We find the busywork in your week and
-              turn it into workflows that run on their own.
+              AI presentation software for the local church. Scripture
+              detection, slides, songs and live notes — all offline.
             </p>
           </div>
 
