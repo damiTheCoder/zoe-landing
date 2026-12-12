@@ -1,14 +1,16 @@
 import crypto from "node:crypto";
 
 /**
- * Shared signer for Lite Room activation tokens. The desktop app embeds the
- * same secret in `zoe-studio-lite/src-tauri/src/lib.rs`; change both together.
- * Set ACTIVATION_SECRET in Vercel to override the fallback in production.
+ * Signer for Lite Room activation tokens. Set LICENSE_SIGNING_SECRET in Vercel
+ * (and as a GitHub Actions secret so release builds embed the same value).
+ * The fallback keeps local development working.
  */
-export const ACTIVATION_SECRET =
-  process.env.ACTIVATION_SECRET ?? "lr_act_9f4c1e7b2a6d8053c1b7e9f24a8d6035";
+export const LICENSE_SIGNING_SECRET =
+  process.env.LICENSE_SIGNING_SECRET ??
+  "lr_act_9f4c1e7b2a6d8053c1b7e9f24a8d6035";
 
 export const ACTIVATION_DAYS = 30;
+const DAY_MS = 24 * 60 * 60 * 1000;
 
 type ActivationToken = {
   token: string;
@@ -17,10 +19,10 @@ type ActivationToken = {
   expiresAt: string;
 };
 
-function activationHash(email: string, issuedAt: number, expiresAt: number) {
+function signature(email: string, expiresAtMs: number) {
   return crypto
-    .createHmac("sha256", ACTIVATION_SECRET)
-    .update(`${email.trim().toLowerCase()}|${issuedAt}|${expiresAt}`)
+    .createHmac("sha256", LICENSE_SIGNING_SECRET)
+    .update(`${email.trim().toLowerCase()}|${expiresAtMs}`)
     .digest("hex");
 }
 
@@ -29,13 +31,11 @@ export function createActivationToken(
   nowMs: number = Date.now(),
 ): ActivationToken {
   const normalized = email.trim().toLowerCase();
-  const issuedAt = Math.floor(nowMs / 1000);
-  const expiresAt = issuedAt + ACTIVATION_DAYS * 24 * 60 * 60;
+  const expiresAtMs = nowMs + ACTIVATION_DAYS * DAY_MS;
   const payload = {
     email: normalized,
-    iat: issuedAt,
-    exp: expiresAt,
-    hash: activationHash(normalized, issuedAt, expiresAt),
+    expires_at: expiresAtMs,
+    sig: signature(normalized, expiresAtMs),
   };
 
   return {
@@ -45,7 +45,7 @@ export function createActivationToken(
       .replace(/\//g, "_")
       .replace(/=+$/, ""),
     email: normalized,
-    issuedAt: new Date(issuedAt * 1000).toISOString(),
-    expiresAt: new Date(expiresAt * 1000).toISOString(),
+    issuedAt: new Date(nowMs).toISOString(),
+    expiresAt: new Date(expiresAtMs).toISOString(),
   };
 }
