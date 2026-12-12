@@ -10,7 +10,7 @@ export function UiShot() {
     >
       <div className="mx-auto w-full max-w-6xl px-4 sm:px-6">
         <Reveal>
-          <figure aria-label="Room UI" className="relative">
+          <figure aria-label="Lite Room UI" className="relative">
           {/* Ambient glow behind the app frame */}
           <div
             aria-hidden="true"
@@ -36,7 +36,7 @@ export function UiShot() {
 
               <Image
                 src="/images/zoe-ui.png"
-                alt="Room interface showing live scripture display, sermon notes, Bible browser and presentation preview"
+                alt="Lite Room interface showing live scripture display, sermon notes, Bible browser and presentation preview"
                 width={2560}
                 height={1552}
                 sizes="(max-width: 1152px) 100vw, 1104px"
@@ -45,7 +45,7 @@ export function UiShot() {
               />
           </div>
 
-          <figcaption className="sr-only">Room UI</figcaption>
+          <figcaption className="sr-only">Lite Room UI</figcaption>
         </figure>
         </Reveal>
 

@@ -36,18 +36,18 @@ export function Nav() {
           href="#top"
           className="group flex items-center gap-3 rounded-md outline-none focus-visible:ring-2 focus-visible:ring-primary/60"
         >
-          <span className="relative flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full ring-1 ring-white/15 transition-transform duration-300 group-hover:scale-105">
+          <span className="relative flex h-10 w-10 shrink-0 items-center justify-center">
             <Image
-              src="/images/zoe-room-logo.png"
+              src="/lite-room-logo.png"
               alt=""
-              width={36}
-              height={36}
-              className="h-full w-full object-cover"
+              width={40}
+              height={40}
+              className="h-full w-full rounded-md object-cover ring-1 ring-white/10"
               priority
             />
           </span>
           <span className="text-[18px] font-semibold tracking-tight text-ink">
-            Room
+            Lite Room
           </span>
         </a>
 

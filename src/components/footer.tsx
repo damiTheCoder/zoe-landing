@@ -16,21 +16,21 @@ export function Footer() {
         <div className="flex flex-col gap-10 md:flex-row md:items-start md:justify-between">
           <div className="max-w-xs">
             <a href="#top" className="flex items-center gap-2.5">
-              <span className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-full ring-1 ring-white/15">
+              <span className="flex h-10 w-10 items-center justify-center">
                 <Image
-                  src="/images/zoe-room-logo.png"
-                  alt="Room"
-                  width={36}
-                  height={36}
-                  className="h-full w-full object-cover"
+                  src="/lite-room-logo.png"
+                  alt="Lite Room"
+                  width={40}
+                  height={40}
+                  className="h-full w-full rounded-md object-cover ring-1 ring-white/10"
                 />
               </span>
               <span className="flex flex-col leading-none">
                 <span className="text-[15px] font-semibold tracking-tight text-ink">
-                  Room
+                  Lite Room
                 </span>
                 <span className="mt-1 text-[9px] font-medium uppercase tracking-[0.28em] text-muted">
-                  Live scripture
+                  Scripture & slides
                 </span>
               </span>
             </a>
@@ -103,7 +103,7 @@ export function Footer() {
 
         <div className="mt-12 flex flex-col items-center justify-between gap-4 pt-6 sm:flex-row">
           <p className="text-xs text-white/35">
-            © 2026 Room. All rights reserved.
+            © 2026 Lite Room. All rights reserved.
           </p>
           <p className="text-xs text-white/35">
             Built for the local church · Made with care

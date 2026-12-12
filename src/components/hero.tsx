@@ -16,18 +16,18 @@ export function Hero() {
               New
             </span>
             <span className="text-[14px] text-white/75 underline decoration-white/35 underline-offset-[5px] transition-colors group-hover:text-white group-hover:decoration-white sm:text-[15px]">
-              Version 1.0.7 is here. Download it for all 29 translations
+              Lite Room 1.1.0 — ₦3,500/month after a 14-day free trial
             </span>
           </a>
 
           <h1 className="mt-7 max-w-[1080px] text-balance text-[clamp(2.5rem,5.4vw,5rem)] font-medium leading-[0.96] tracking-[-0.04em] text-ink sm:mt-8">
-            The AI Presentation Engine for{" "}
-            <span className="text-gradient">Churches</span>
+            The lightweight space for{" "}
+            <span className="text-gradient">scripture and slides</span>
           </h1>
 
           <p className="mt-6 max-w-2xl text-pretty text-base leading-relaxed text-muted sm:mt-7 sm:text-lg">
-            Detects Bible verses instantly. Runs 100% locally. No internet
-            required.
+            Lite Room detects Bible verses instantly and presents them offline.
+            100% local, with a 14-day free trial.
           </p>
 
           <div
@@ -51,6 +51,10 @@ export function Hero() {
               <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5" />
             </a>
           </div>
+
+          <p className="mt-5 text-[13px] font-medium text-white/45">
+            ₦3,500/month after your 14-day free trial · Cancel anytime
+          </p>
         </div>
       </div>
     </section>

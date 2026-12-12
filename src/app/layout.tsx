@@ -15,39 +15,39 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
-  title: "Room — The AI Presentation Engine for Churches",
+  title: "Lite Room — The lightweight space for scripture and slides",
   description:
-    "Detect Bible verses instantly and present them offline. Room runs 100% locally with 29 translations, lightning-fast search, and one-click sermon notes.",
+    "Lite Room detects Bible verses instantly and presents them offline. 100% local, 29 translations, with a 14-day free trial.",
   keywords: [
     "church presentation software",
     "Bible verse detection",
     "offline Bible software",
-    "Room",
+    "Lite Room",
     "sermon notes",
   ],
   authors: [
-    { name: "Room", url: "https://github.com/damiTheCoder/zoe-landing" },
+    { name: "Lite Room", url: "https://github.com/damiTheCoder/zoe-landing" },
   ],
   openGraph: {
-    title: "Room — The AI Presentation Engine for Churches",
+    title: "Lite Room — The lightweight space for scripture and slides",
     description:
-      "Detects Bible verses instantly. Runs 100% locally. No internet required.",
+      "Detects Bible verses instantly. Runs 100% locally. ₦3,500/month after a 14-day free trial.",
     type: "website",
-    siteName: "Room",
+    siteName: "Lite Room",
     images: [
       {
         url: "/images/zoe-ui.png",
         width: 2560,
         height: 1552,
-        alt: "Room interface",
+        alt: "Lite Room interface",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Room — The AI Presentation Engine for Churches",
+    title: "Lite Room — The lightweight space for scripture and slides",
     description:
-      "Detects Bible verses instantly. Runs 100% locally. No internet required.",
+      "Detects Bible verses instantly. Runs 100% locally. ₦3,500/month after a 14-day free trial.",
     images: ["/images/zoe-ui.png"],
   },
 };
