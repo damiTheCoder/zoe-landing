@@ -124,6 +124,7 @@ export function ChurchGate() {
           <div className="mt-5 space-y-2">
             <a
               href={CHURCH_MAC_DOWNLOAD}
+              download="Lite Room Church Edition_1.1.0_universal.dmg"
               className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-md bg-white text-[13px] font-semibold text-zinc-950 transition-colors hover:bg-zinc-200"
             >
               <Download className="size-4" />
@@ -131,6 +132,7 @@ export function ChurchGate() {
             </a>
             <a
               href={CHURCH_WINDOWS_DOWNLOAD}
+              download="Lite Room Church Edition_1.1.0_x64_en-US.msi"
               className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-md border border-white/12 text-[13px] font-medium text-white/80 transition-colors hover:bg-white/[0.05] hover:text-white"
             >
               <Download className="size-4" />
