@@ -2,15 +2,14 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import Image from "next/image";
-import Link from "next/link";
 import {
   ArrowRight,
+  AudioLines,
   BookOpen,
   Download,
   LogOut,
-  Radio,
+  Settings,
   TriangleAlert,
-  WifiOff,
 } from "lucide-react";
 
 import {
@@ -24,13 +23,25 @@ type LiveMessage =
   | { type: "CLEAR" };
 
 type Note = { id: number; time: string; text: string };
-type Verse = { reference: string; text: string; translation?: string };
+type VerseItem = {
+  id: number;
+  reference: string;
+  text: string;
+  translation?: string;
+  time: string;
+};
+
+type Tab = "live" | "verses";
 
 const ROOM_KEY = "literoom:live-room";
 const ROOM_PATTERN = /^[A-Z0-9]{4}$/;
 
 function noteKey(roomCode: string) {
   return `literoom:live-notes:${roomCode}`;
+}
+
+function verseKey(roomCode: string) {
+  return `literoom:live-verses:${roomCode}`;
 }
 
 function roomChannelName(roomCode: string) {
@@ -44,15 +55,12 @@ function clockTime() {
   });
 }
 
-function loadStoredNotes(roomCode: string): Note[] {
+function loadStored<T>(key: string): T[] {
   try {
-    const raw = localStorage.getItem(noteKey(roomCode));
+    const raw = localStorage.getItem(key);
     if (!raw) return [];
-    const parsed = JSON.parse(raw) as Note[];
-    if (!Array.isArray(parsed)) return [];
-    return parsed.filter(
-      (note) => typeof note?.text === "string" && typeof note?.id === "number",
-    );
+    const parsed = JSON.parse(raw) as T[];
+    return Array.isArray(parsed) ? parsed : [];
   } catch {
     return [];
   }
@@ -67,56 +75,99 @@ function readStoredRoom(): string | null {
   }
 }
 
+function Waveform() {
+  return (
+    <div className="flex h-16 items-center justify-center gap-[3px]" aria-hidden>
+      {Array.from({ length: 40 }).map((_, index) => {
+        const envelope = Math.sin((Math.PI * (index + 1)) / 41) ** 0.8;
+        return (
+          <span
+            key={index}
+            className="w-[3px] rounded-full bg-[linear-gradient(180deg,#7aa2ff_0%,#2f4bff_60%,#8b5cf6_100%)]"
+            style={{
+              height: `${6 + envelope * 46}px`,
+              transformOrigin: "center",
+              animation: `live-wave ${0.9 + (index % 5) * 0.12}s ease-in-out ${
+                (index % 7) * 0.06
+              }s infinite`,
+            }}
+          />
+        );
+      })}
+    </div>
+  );
+}
+
+function VerseText({ text }: { text: string }) {
+  const words = text.trim().split(/\s+/);
+  if (words.length < 3) return <>{text}</>;
+  const head = words.slice(0, -2).join(" ");
+  const tail = words.slice(-2).join(" ");
+  return (
+    <>
+      {head} <span className="text-[#2F4BFF]">{tail}</span>
+    </>
+  );
+}
+
 export function LiveFeed() {
   const [roomCode, setRoomCode] = useState<string | null>(null);
   const [codeInput, setCodeInput] = useState("");
   const [joinError, setJoinError] = useState("");
+  const [tab, setTab] = useState<Tab>("live");
   const [notes, setNotes] = useState<Note[]>([]);
-  const [notesRoom, setNotesRoom] = useState<string | null>(null);
-  const [verse, setVerse] = useState<Verse | null>(null);
+  const [verses, setVerses] = useState<VerseItem[]>([]);
+  const [current, setCurrent] = useState<VerseItem | null>(null);
   const [connected, setConnected] = useState(false);
-  const [flash, setFlash] = useState(false);
+  const [showSettings, setShowSettings] = useState(false);
+  const [loadedRoom, setLoadedRoom] = useState<string | null>(null);
+  const [dateLabel, setDateLabel] = useState("");
 
-  const flashTimer = useRef<number | null>(null);
   const notesEndRef = useRef<HTMLDivElement | null>(null);
 
-  // Rejoin the last room automatically after a refresh.
   useEffect(() => {
     const saved = readStoredRoom();
     if (saved) setRoomCode(saved);
+    setDateLabel(
+      `${new Date().toLocaleDateString("en-NG", {
+        month: "short",
+        day: "numeric",
+        year: "numeric",
+      })} · ${clockTime()}`,
+    );
   }, []);
 
-  // Load the saved notes for the room the user is entering.
   useEffect(() => {
     if (!roomCode) {
       setNotes([]);
-      setNotesRoom(null);
-      setVerse(null);
+      setVerses([]);
+      setCurrent(null);
+      setLoadedRoom(null);
       return;
     }
-    setNotes(loadStoredNotes(roomCode));
-    setNotesRoom(roomCode);
-    setVerse(null);
+    setNotes(loadStored<Note>(noteKey(roomCode)));
+    setVerses(loadStored<VerseItem>(verseKey(roomCode)));
+    setCurrent(null);
+    setLoadedRoom(roomCode);
   }, [roomCode]);
 
-  // Persist notes as they arrive, per room.
   useEffect(() => {
-    if (!roomCode || notesRoom !== roomCode) return;
+    if (!roomCode || loadedRoom !== roomCode) return;
     try {
+      localStorage.setItem(noteKey(roomCode), JSON.stringify(notes.slice(-300)));
       localStorage.setItem(
-        noteKey(roomCode),
-        JSON.stringify(notes.slice(-400)),
+        verseKey(roomCode),
+        JSON.stringify(verses.slice(-60)),
       );
     } catch {
-      // Private mode or storage full; notes stay in memory for this session.
+      // Storage can be unavailable; the session still works.
     }
-  }, [notes, roomCode, notesRoom]);
+  }, [notes, verses, roomCode, loadedRoom]);
 
   useEffect(() => {
     notesEndRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
-  }, [notes.length]);
+  }, [notes.length, tab]);
 
-  // Subscribe only after a room is chosen.
   useEffect(() => {
     if (!roomCode) return;
     const client = getBrowserSupabase();
@@ -133,40 +184,48 @@ export function LiveFeed() {
         if (!message || typeof message !== "object") return;
 
         if (message.type === "VERSE") {
-          setVerse({
+          const item: VerseItem = {
+            id: Date.now() + Math.random(),
             reference: message.reference,
             text: message.text,
             translation: message.translation,
+            time: clockTime(),
+          };
+          setCurrent(item);
+          setVerses((list) => {
+            const last = list[list.length - 1];
+            if (
+              last &&
+              last.reference === item.reference &&
+              last.text === item.text
+            ) {
+              return list;
+            }
+            return [...list.slice(-59), item];
           });
-          setFlash(true);
-          if (flashTimer.current !== null) {
-            window.clearTimeout(flashTimer.current);
-          }
-          flashTimer.current = window.setTimeout(() => setFlash(false), 1200);
+          setTab("live");
           return;
         }
 
         if (message.type === "TRANSCRIPT") {
           const text = String(message.text ?? "").trim();
           if (!text) return;
-          setNotes((current) => [
-            ...current.slice(-399),
+          setNotes((list) => [
+            ...list.slice(-299),
             { id: Date.now() + Math.random(), time: clockTime(), text },
           ]);
           return;
         }
 
         if (message.type === "CLEAR") {
-          setVerse(null);
+          setCurrent(null);
           setNotes([]);
+          setVerses([]);
         }
       })
-      .subscribe((status) => {
-        setConnected(status === "SUBSCRIBED");
-      });
+      .subscribe((status) => setConnected(status === "SUBSCRIBED"));
 
     return () => {
-      if (flashTimer.current !== null) window.clearTimeout(flashTimer.current);
       void client.removeChannel(channel);
     };
   }, [roomCode]);
@@ -187,6 +246,7 @@ export function LiveFeed() {
       }
       setRoomCode(code);
       setCodeInput("");
+      setTab("live");
     },
     [codeInput],
   );
@@ -197,8 +257,10 @@ export function LiveFeed() {
     setJoinError("");
     setConnected(false);
     setNotes([]);
-    setNotesRoom(null);
-    setVerse(null);
+    setVerses([]);
+    setCurrent(null);
+    setShowSettings(false);
+    setTab("live");
     try {
       localStorage.removeItem(ROOM_KEY);
     } catch {
@@ -218,83 +280,49 @@ export function LiveFeed() {
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.href = url;
-    link.download = `lite-room-notes-${roomCode ?? "service"}-${new Date()
-      .toISOString()
-      .slice(0, 10)}.txt`;
+    link.download = `lite-room-notes-${roomCode ?? "service"}.txt`;
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
     URL.revokeObjectURL(url);
   }, [notes, roomCode]);
 
-  return (
-    <div className="relative mx-auto flex min-h-screen w-full max-w-[560px] flex-col px-4 pb-8 pt-5">
-      <header className="flex items-center justify-between gap-3">
-        <Link href="/" className="flex items-center gap-2.5">
-          <Image
-            src="/lite-room-logo.png"
-            alt=""
-            width={36}
-            height={36}
-            className="h-9 w-9 object-contain"
-            priority
-          />
-          <span className="flex flex-col leading-none">
-            <span className="text-[16px] font-semibold tracking-tight text-white">
+
+  if (!roomCode) {
+    return (
+      <div className="min-h-screen bg-[#F6F7FB] text-[#0B1020]">
+        <div className="mx-auto flex min-h-screen w-full max-w-[480px] flex-col px-5 pb-10 pt-8">
+          <div className="flex items-center gap-2.5">
+            <Image
+              src="/lite-room-mark.png"
+              alt=""
+              width={40}
+              height={40}
+              className="h-10 w-10 object-contain"
+              priority
+            />
+            <span className="text-[19px] font-semibold tracking-[-0.02em]">
               Lite Room
             </span>
-            <span className="mt-1 text-[9px] font-semibold uppercase tracking-[0.28em] text-white/35">
-              Live Service
-            </span>
-          </span>
-        </Link>
-
-        {roomCode ? (
-          <div className="flex items-center gap-2">
-            <span
-              className={
-                connected
-                  ? "inline-flex items-center gap-1.5 rounded-full border border-emerald-400/25 bg-emerald-400/10 px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.14em] text-emerald-300"
-                  : "inline-flex items-center gap-1.5 rounded-full border border-amber-400/25 bg-amber-400/10 px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.14em] text-amber-300"
-              }
-            >
-              {connected ? (
-                <Radio className="size-3" />
-              ) : (
-                <WifiOff className="size-3" />
-              )}
-              {connected ? "Live" : "Connecting"}
-            </span>
-            <button
-              type="button"
-              onClick={leaveRoom}
-              title="Leave room"
-              className="inline-flex h-7 items-center gap-1 rounded-md border border-white/12 px-2 text-[10px] font-medium text-white/55 transition-colors hover:bg-white/[0.06] hover:text-white"
-            >
-              <LogOut className="size-3" />
-              Leave
-            </button>
           </div>
-        ) : null}
-      </header>
 
-      {!roomCode ? (
-        <div className="mt-10">
-          <h1 className="text-[26px] font-semibold leading-tight tracking-tight text-white">
-            Welcome to Lite Room.
+          <h1 className="mt-12 text-[32px] font-semibold leading-[1.1] tracking-[-0.03em]">
+            Welcome to
+            <br />
+            Lite Room.
           </h1>
-          <p className="mt-2 text-[14px] leading-relaxed text-white/55">
+          <p className="mt-3 max-w-[340px] text-[14.5px] leading-relaxed text-[#5B6478]">
             Enter the Room Code shown on the screen to follow the sermon notes
             and the verse being projected.
           </p>
 
           <form
             onSubmit={joinRoom}
-            className="mt-6 rounded-2xl border border-white/10 bg-white/[0.035] p-5"
+            className="mt-8 rounded-3xl bg-white p-6 shadow-[0_24px_60px_-30px_rgba(11,16,32,0.35)]"
           >
             <label
               htmlFor="room-code"
-              className="block text-center text-[10px] font-semibold uppercase tracking-[0.2em] text-white/40"
+              className="block text-center text-[10px] font-semibold uppercase tracking-[0.2em] text-[#7C8598]"
             >
               Room Code
             </label>
@@ -314,13 +342,12 @@ export function LiveFeed() {
               autoComplete="off"
               autoCapitalize="characters"
               spellCheck={false}
-              inputMode="text"
               maxLength={4}
-              className="mt-3 h-16 w-full rounded-lg border border-white/12 bg-[#07080f] text-center font-mono text-[30px] font-bold uppercase tracking-[0.5em] text-white outline-none placeholder:text-white/15 focus:border-emerald-400/50"
+              className="mt-3 h-16 w-full rounded-2xl bg-[#F1F4FB] text-center font-mono text-[30px] font-bold uppercase tracking-[0.5em] text-[#0B1020] outline-none placeholder:text-[#C3CAD8] focus:ring-2 focus:ring-[#2F4BFF]/30"
             />
 
             {joinError ? (
-              <p className="mt-2 flex items-center justify-center gap-1.5 text-[12px] font-medium text-red-400">
+              <p className="mt-2 flex items-center justify-center gap-1.5 text-[12px] font-medium text-red-500">
                 <TriangleAlert className="size-3.5" />
                 {joinError}
               </p>
@@ -329,121 +356,231 @@ export function LiveFeed() {
             <button
               type="submit"
               disabled={codeInput.length !== 4}
-              className="mt-4 inline-flex h-11 w-full items-center justify-center gap-2 rounded-md bg-white text-[13px] font-semibold text-zinc-950 transition-colors hover:bg-zinc-200 disabled:cursor-not-allowed disabled:opacity-40"
+              className="mt-4 inline-flex h-12 w-full items-center justify-center gap-2 rounded-2xl bg-[#2F4BFF] text-[14px] font-semibold text-white transition-colors hover:bg-[#2540e0] disabled:cursor-not-allowed disabled:opacity-40"
             >
               Join
               <ArrowRight className="size-4" />
             </button>
 
-            <p className="mt-3 text-center text-[11px] leading-relaxed text-white/30">
-              The code is on the Main Output panel in Lite Room, next to the
-              service.
+            <p className="mt-3 text-center text-[11.5px] leading-relaxed text-[#8A93A6]">
+              The code is on the Main Output panel in Lite Room.
             </p>
           </form>
 
           {!isLiveConfigured ? (
-            <div className="mt-4 flex items-start gap-2 rounded-xl border border-amber-400/25 bg-amber-400/[0.06] p-3 text-[12.5px] leading-relaxed text-amber-200/90">
+            <div className="mt-4 flex items-start gap-2 rounded-2xl bg-[#FFF7E6] p-3 text-[12.5px] leading-relaxed text-[#8A5A00]">
               <TriangleAlert className="mt-0.5 size-4 shrink-0" />
-              Live sync is not configured yet. Add NEXT_PUBLIC_SUPABASE_URL and
-              NEXT_PUBLIC_SUPABASE_ANON_KEY to the landing project.
+              Live sync is not configured. Add the Supabase keys to the landing
+              project.
             </div>
           ) : null}
         </div>
-      ) : (
-        <>
-          <div className="mt-3 flex items-center justify-between rounded-lg border border-emerald-500/20 bg-emerald-500/[0.06] px-3 py-1.5">
-            <span className="text-[10px] font-semibold uppercase tracking-[0.16em] text-emerald-300/80">
-              Room
-            </span>
-            <span className="font-mono text-[15px] font-bold tracking-[0.28em] text-emerald-200">
-              {roomCode}
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-[#F6F7FB] text-[#0B1020]">
+      <div className="mx-auto flex min-h-screen w-full max-w-[480px] flex-col px-5 pb-28 pt-6">
+        <header className="flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5">
+            <Image
+              src="/lite-room-mark.png"
+              alt=""
+              width={40}
+              height={40}
+              className="h-10 w-10 object-contain"
+              priority
+            />
+            <span className="text-[18px] font-semibold tracking-[-0.02em]">
+              Lite Room
             </span>
           </div>
+          <button
+            type="button"
+            onClick={() => setShowSettings((value) => !value)}
+            aria-label="Room settings"
+            className="flex size-9 items-center justify-center rounded-full text-[#5B6478] transition-colors hover:bg-white hover:text-[#0B1020]"
+          >
+            <Settings className="size-5" />
+          </button>
+        </header>
 
-          {/* Current scripture ------------------------------------------ */}
-          <section className="mt-4">
-            <div
+        <div className="mt-4 flex items-center gap-2.5 text-[11.5px] font-medium text-[#5B6478]">
+          <span
+            className={
+              connected
+                ? "inline-flex items-center gap-1.5 rounded-full bg-[#E9EFFF] px-2.5 py-1 text-[11px] font-semibold text-[#2F4BFF]"
+                : "inline-flex items-center gap-1.5 rounded-full bg-[#FFF1E0] px-2.5 py-1 text-[11px] font-semibold text-[#A05A00]"
+            }
+          >
+            <span
               className={
-                flash
-                  ? "rounded-2xl border border-amber-300/70 bg-amber-400/15 p-5 shadow-[0_0_60px_-10px_rgba(251,191,36,0.55)] transition-all duration-500"
-                  : "rounded-2xl border border-white/10 bg-white/[0.035] p-5 transition-all duration-700"
+                connected
+                  ? "size-1.5 rounded-full bg-[#2F4BFF]"
+                  : "size-1.5 rounded-full bg-[#D97706]"
               }
-            >
-              <div className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.18em] text-white/35">
-                <BookOpen className="size-3.5" />
-                Current Scripture
-              </div>
+            />
+            {connected ? "Live" : "Connecting"}
+          </span>
+          <span className="text-[#C3CAD8]">|</span>
+          <span>{dateLabel}</span>
+        </div>
 
-              {verse ? (
+        {showSettings ? (
+          <div className="mt-4 rounded-2xl bg-white p-4 shadow-[0_18px_40px_-24px_rgba(11,16,32,0.35)]">
+            <div className="flex items-center justify-between">
+              <span className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#8A93A6]">
+                Room
+              </span>
+              <span className="font-mono text-[18px] font-bold tracking-[0.28em] text-[#0B1020]">
+                {roomCode}
+              </span>
+            </div>
+            <div className="mt-3 flex gap-2">
+              <button
+                type="button"
+                onClick={downloadNotes}
+                className="inline-flex h-9 flex-1 items-center justify-center gap-1.5 rounded-xl bg-[#F1F4FB] text-[12px] font-medium text-[#33405C]"
+              >
+                <Download className="size-3.5" />
+                Download notes
+              </button>
+              <button
+                type="button"
+                onClick={leaveRoom}
+                className="inline-flex h-9 flex-1 items-center justify-center gap-1.5 rounded-xl bg-[#FDECEC] text-[12px] font-medium text-[#C02626]"
+              >
+                <LogOut className="size-3.5" />
+                Leave room
+              </button>
+            </div>
+          </div>
+        ) : null}
+
+        {tab === "live" ? (
+          <div className="flex flex-1 flex-col">
+            <div className="mt-6">
+              <Waveform />
+            </div>
+
+            <div className="mt-2 flex flex-1 flex-col items-center text-center">
+              {current ? (
                 <>
-                  <div className="mt-2 flex flex-wrap items-baseline gap-2">
-                    <h1 className="text-[26px] font-semibold leading-tight tracking-tight text-white">
-                      {verse.reference}
-                    </h1>
-                    {verse.translation ? (
-                      <span className="rounded bg-white/10 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-[0.12em] text-white/50">
-                        {verse.translation}
-                      </span>
-                    ) : null}
-                  </div>
-                  <p className="mt-3 text-[20px] leading-relaxed text-white/85 sm:text-[22px]">
-                    {verse.text}
+                  <span className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#2F4BFF]">
+                    {current.reference}
+                    {current.translation ? ` · ${current.translation}` : ""}
+                  </span>
+                  <p className="mt-4 text-[25px] font-normal leading-[1.5] tracking-[-0.015em] text-[#1D2433]">
+                    <VerseText text={current.text} />
                   </p>
                 </>
               ) : (
-                <p className="mt-3 text-[15px] leading-relaxed text-white/35">
+                <p className="mt-8 max-w-[300px] text-[16px] leading-relaxed text-[#8A93A6]">
                   The verse being projected will appear here.
                 </p>
               )}
             </div>
-          </section>
 
-          {/* Live notes ------------------------------------------------- */}
-          <section className="mt-5 flex min-h-0 flex-1 flex-col">
-            <div className="flex items-center justify-between gap-3">
-              <h2 className="text-[11px] font-semibold uppercase tracking-[0.18em] text-white/40">
-                Live Notes
-              </h2>
-              <button
-                type="button"
-                onClick={downloadNotes}
-                className="inline-flex h-8 items-center gap-1.5 rounded-md border border-white/12 px-2.5 text-[11px] font-medium text-white/70 transition-colors hover:bg-white/[0.06] hover:text-white"
-              >
-                <Download className="size-3.5" />
-                Download Notes
-              </button>
+            <div className="mt-8">
+              <div className="flex items-center justify-between">
+                <h2 className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#8A93A6]">
+                  Live transcription
+                </h2>
+                <span className="text-[10.5px] text-[#A6Aec0]">
+                  {notes.length === 0 ? "Waiting" : `${notes.length} lines`}
+                </span>
+              </div>
+              <div className="mt-2 max-h-[26vh] overflow-y-auto rounded-2xl bg-white p-4 shadow-[0_18px_40px_-30px_rgba(11,16,32,0.28)]">
+                {notes.length === 0 ? (
+                  <p className="text-[13px] leading-relaxed text-[#A6Aec0]">
+                    The pastor&apos;s words will show up here as they speak.
+                  </p>
+                ) : (
+                  <ol className="space-y-2.5">
+                    {notes.map((note) => (
+                      <li key={note.id} className="flex gap-2.5">
+                        <span className="mt-0.5 shrink-0 font-mono text-[10px] text-[#A6Aec0]">
+                          {note.time}
+                        </span>
+                        <p className="text-[13.5px] leading-relaxed text-[#33405C]">
+                          {note.text}
+                        </p>
+                      </li>
+                    ))}
+                  </ol>
+                )}
+                <div ref={notesEndRef} />
+              </div>
             </div>
+          </div>
+        ) : (
+          <div className="mt-6 flex-1">
+            <h1 className="text-[28px] font-semibold tracking-[-0.03em]">
+              Scripture Verses
+            </h1>
+            <p className="mt-1 text-[13.5px] text-[#7C8598]">
+              Verses detected from the sermon
+            </p>
 
-            <div className="mt-2 max-h-[38vh] min-h-[140px] flex-1 overflow-y-auto rounded-2xl border border-white/10 bg-[#07080f] p-4">
-              {notes.length === 0 ? (
-                <p className="text-[13.5px] leading-relaxed text-white/30">
-                  Sermon notes will appear here in real time as the speaker
-                  talks.
+            <div className="mt-6 space-y-6">
+              {verses.length === 0 ? (
+                <p className="rounded-2xl bg-white p-5 text-[13.5px] leading-relaxed text-[#A6Aec0]">
+                  Detected verses will collect here during the service.
                 </p>
               ) : (
-                <ol className="space-y-3">
-                  {notes.map((note) => (
-                    <li key={note.id} className="flex gap-3">
-                      <span className="mt-0.5 shrink-0 font-mono text-[10px] text-white/30">
-                        {note.time}
-                      </span>
-                      <p className="text-[14px] leading-relaxed text-white/80">
-                        {note.text}
+                [...verses].reverse().map((verse) => (
+                  <article key={verse.id} className="flex gap-3">
+                    <span className="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-xl bg-[#E9EFFF]">
+                      <BookOpen className="size-4 text-[#2F4BFF]" />
+                    </span>
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-baseline justify-between gap-2">
+                        <h2 className="text-[16px] font-semibold tracking-[-0.01em]">
+                          {verse.reference}
+                        </h2>
+                        <span className="shrink-0 rounded-full bg-[#EEF1F7] px-2 py-0.5 text-[10.5px] font-medium text-[#7C8598]">
+                          {verse.time}
+                        </span>
+                      </div>
+                      <p className="mt-1 line-clamp-3 text-[13.5px] leading-relaxed text-[#4A5468]">
+                        {verse.text}
                       </p>
-                    </li>
-                  ))}
-                </ol>
+                    </div>
+                  </article>
+                ))
               )}
-              <div ref={notesEndRef} />
             </div>
-          </section>
+          </div>
+        )}
 
-          <p className="mt-5 text-center text-[11px] leading-relaxed text-white/25">
-            Notes are saved on this device for this room. Download them before
-            you leave.
-          </p>
-        </>
-      )}
+        <nav className="fixed bottom-4 left-1/2 z-20 flex w-[calc(100%-40px)] max-w-[440px] -translate-x-1/2 items-center gap-1 rounded-2xl bg-white/95 p-1.5 shadow-[0_20px_45px_-18px_rgba(11,16,32,0.35)] backdrop-blur">
+          <button
+            type="button"
+            onClick={() => setTab("live")}
+            className={
+              tab === "live"
+                ? "flex h-12 flex-1 flex-col items-center justify-center gap-0.5 rounded-xl bg-[#E9EFFF] text-[#2F4BFF]"
+                : "flex h-12 flex-1 flex-col items-center justify-center gap-0.5 rounded-xl text-[#8A93A6]"
+            }
+          >
+            <AudioLines className="size-4" />
+            <span className="text-[10px] font-semibold">Live</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setTab("verses")}
+            className={
+              tab === "verses"
+                ? "flex h-12 flex-1 flex-col items-center justify-center gap-0.5 rounded-xl bg-[#E9EFFF] text-[#2F4BFF]"
+                : "flex h-12 flex-1 flex-col items-center justify-center gap-0.5 rounded-xl text-[#8A93A6]"
+            }
+          >
+            <BookOpen className="size-4" />
+            <span className="text-[10px] font-semibold">Verses</span>
+          </button>
+        </nav>
+      </div>
     </div>
   );
 }

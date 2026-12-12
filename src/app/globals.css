@@ -255,22 +255,21 @@ body {
     linear-gradient(145deg, #4d7cff 0%, #2f4bff 45%, #1a2ab0 100%);
 }
 
-/* Floating collage tiles above the hero. */
-.collage-tile {
-  animation: collage-float 9s ease-in-out infinite;
-  will-change: transform;
-}
-@keyframes collage-float {
+
+/* Live service waveform */
+@keyframes live-wave {
   0%,
   100% {
-    transform: translateY(0) rotate(0deg);
+    transform: scaleY(0.35);
+    opacity: 0.6;
   }
   50% {
-    transform: translateY(-10px) rotate(0.6deg);
+    transform: scaleY(1);
+    opacity: 1;
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .collage-tile {
-    animation: none;
+  [style*="live-wave"] {
+    animation: none !important;
   }
 }
