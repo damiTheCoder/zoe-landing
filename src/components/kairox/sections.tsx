@@ -200,7 +200,7 @@ export function KairoxSections() {
             </a>
             <Link
               href="/live"
-              className="inline-flex h-11 items-center rounded-full border border-white/25 px-5 text-[13px] font-medium text-white/85 transition-colors hover:bg-white/[0.08] hover:text-white"
+              className="inline-flex h-11 items-center rounded-full bg-white/10 px-5 text-[13px] font-medium text-white/85 transition-colors hover:bg-white/15 hover:text-white"
             >
               See it live
             </Link>
@@ -223,8 +223,8 @@ export function KairoxSections() {
               </p>
             </div>
 
-            <div className="overflow-hidden rounded-2xl border border-black/[0.08] bg-[#F3F6FF]">
-              <div className="border-b border-black/[0.06] bg-white px-4 py-7">
+            <div className="overflow-hidden rounded-2xl bg-[#F3F6FF]">
+              <div className="bg-white px-4 py-7">
                 <img
                   src="/diagrams/isometric-stack.svg"
                   alt="Layers of repeated service work stacked into one heap"
@@ -235,7 +235,7 @@ export function KairoxSections() {
                 {problems.map((problem) => (
                   <li
                     key={problem.label}
-                    className="flex items-center justify-between border-b border-black/[0.06] px-5 py-4 last:border-b-0"
+                    className="flex items-center justify-between px-5 py-4"
                   >
                     <span className="text-[13.5px] text-[#2A3350]">
                       {problem.label}
@@ -261,7 +261,7 @@ export function KairoxSections() {
       </section>
 
       {/* Solution -------------------------------------------------------- */}
-      <section id="solutions" className="bg-[#0B1020]">
+      <section id="solutions" className="brand-surface">
         <div className="mx-auto w-full max-w-[1200px] px-5 py-20 sm:px-6 md:py-28">
           <h2 className="max-w-[620px] text-[30px] font-normal leading-[1.06] tracking-[-0.04em] text-white md:text-[52px]">
             How Lite Room
@@ -273,11 +273,11 @@ export function KairoxSections() {
             follows.
           </p>
 
-          <div className="mt-12 grid gap-px overflow-hidden rounded-2xl border border-white/10 bg-white/10 sm:grid-cols-2">
+          <div className="mt-12 grid gap-4 sm:grid-cols-2">
             {workflows.map((workflow, index) => (
               <article
                 key={workflow.title}
-                className="group bg-[#101736] p-6 md:p-8"
+                className="brand-card group rounded-2xl p-6 md:p-8"
               >
                 <div
                   className="workflow-art h-[190px] w-full"
@@ -294,7 +294,7 @@ export function KairoxSections() {
                   {workflow.tags.map((tag) => (
                     <span
                       key={tag}
-                      className="rounded-sm border border-white/10 bg-white/[0.03] px-2 py-1 text-[9.5px] font-semibold uppercase tracking-[0.14em] text-white/45"
+                      className="rounded-sm bg-white/10 px-2 py-1 text-[9.5px] font-semibold uppercase tracking-[0.14em] text-white/45"
                     >
                       {tag}
                     </span>
@@ -330,7 +330,7 @@ export function KairoxSections() {
             </div>
 
             <div className="grid gap-4 sm:grid-cols-2">
-              <div className="rounded-2xl border border-black/[0.08] bg-[#F3F6FF] p-6">
+              <div className="rounded-2xl bg-[#F3F6FF] p-6">
                 <div className="text-[40px] font-normal leading-none tracking-[-0.04em] text-[#2F4BFF]">
                   29
                 </div>
@@ -338,7 +338,7 @@ export function KairoxSections() {
                   translations stored offline
                 </p>
               </div>
-              <div className="rounded-2xl border border-black/[0.08] bg-[#F3F6FF] p-6">
+              <div className="rounded-2xl bg-[#F3F6FF] p-6">
                 <div className="text-[40px] font-normal leading-none tracking-[-0.04em] text-[#2F4BFF]">
                   14 days
                 </div>
@@ -364,9 +364,9 @@ export function KairoxSections() {
             references.
           </p>
 
-          <div className="mt-12 grid gap-px overflow-hidden rounded-2xl border border-black/[0.08] bg-black/[0.06] sm:grid-cols-2 lg:grid-cols-4">
+          <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {steps.map((step) => (
-              <div key={step.title} className="bg-white p-6">
+              <div key={step.title} className="rounded-2xl bg-[#F3F6FF] p-6">
                 <span className="text-[9.5px] font-semibold uppercase tracking-[0.18em] text-[#2F4BFF]">
                   {step.week}
                 </span>
@@ -383,7 +383,7 @@ export function KairoxSections() {
       </section>
 
       {/* Industries ------------------------------------------------------ */}
-      <section id="industries" className="bg-[#0B1020]">
+      <section id="industries" className="brand-surface">
         <div className="mx-auto w-full max-w-[1200px] px-5 py-20 sm:px-6 md:py-28">
           <h2 className="max-w-[640px] text-[30px] font-normal leading-[1.06] tracking-[-0.04em] text-white md:text-[52px]">
             Who it&apos;s for. Six kinds of churches, the same Sunday.
@@ -393,7 +393,7 @@ export function KairoxSections() {
             {industries.map((industry) => (
               <article
                 key={industry.name}
-                className="rounded-2xl border border-white/10 bg-white/[0.03] p-6"
+                className="brand-card rounded-2xl p-6"
               >
                 <h3 className="text-[19px] font-medium tracking-[-0.01em] text-white">
                   {industry.name}
@@ -427,7 +427,7 @@ export function KairoxSections() {
             {testimonials.map((item) => (
               <figure
                 key={item.name}
-                className="flex flex-col rounded-2xl border border-black/[0.08] bg-[#F3F6FF] p-6"
+                className="flex flex-col rounded-2xl bg-[#F3F6FF] p-6"
               >
                 <div className="flex items-center justify-between gap-3">
                   <span className="text-[9.5px] font-semibold uppercase tracking-[0.16em] text-[#7C8598]">
@@ -440,7 +440,7 @@ export function KairoxSections() {
                 <blockquote className="mt-6 flex-1 text-[15px] leading-relaxed text-[#2A3350]">
                   “{item.quote}”
                 </blockquote>
-                <figcaption className="mt-6 border-t border-black/[0.07] pt-4">
+                <figcaption className="mt-6 pt-4">
                   <div className="text-[13px] font-medium text-[#0B1020]">
                     {item.name}
                   </div>
@@ -486,7 +486,7 @@ export function KairoxSections() {
           </p>
 
           <div className="mt-12 grid gap-4 lg:grid-cols-2">
-            <div className="rounded-2xl border border-black/[0.08] bg-white p-6 md:p-8">
+            <div className="rounded-2xl bg-[#F3F6FF] p-6 md:p-8">
               <Eyebrow>Free trial</Eyebrow>
               <div className="mt-6 flex items-end gap-2">
                 <span className="text-[44px] font-normal leading-none tracking-[-0.04em] text-[#0B1020]">
@@ -516,13 +516,13 @@ export function KairoxSections() {
               </ul>
               <a
                 href="#downloads"
-                className="mt-8 inline-flex h-10 w-full items-center justify-center rounded-full border border-black/15 text-[12.5px] font-medium text-[#0B1020] transition-colors hover:bg-black/[0.04]"
+                className="mt-8 inline-flex h-10 w-full items-center justify-center rounded-full bg-[#2F4BFF] text-[12.5px] font-medium text-white transition-colors hover:bg-[#2540e0]"
               >
                 Download free
               </a>
             </div>
 
-            <div className="relative rounded-2xl bg-[#2F4BFF] p-6 md:p-8">
+            <div className="brand-accent-bg relative rounded-2xl p-6 md:p-8">
               <div className="flex items-start justify-between gap-3">
                 <span className="text-[10px] font-semibold uppercase tracking-[0.22em] text-white/70">
                   Prepaid credit
@@ -586,14 +586,14 @@ export function KairoxSections() {
             within a day.
           </p>
 
-          <div className="mt-10 divide-y divide-black/[0.08] border-y border-black/[0.08]">
+          <div className="mt-10 space-y-2">
             {faqs.map((faq) => (
-              <details key={faq.q} className="group py-5">
+              <details key={faq.q} className="group rounded-xl bg-[#F3F6FF] px-5 py-4">
                 <summary className="flex cursor-pointer list-none items-center justify-between gap-4 [&::-webkit-details-marker]:hidden">
                   <span className="text-[16px] font-medium text-[#0B1020]">
                     {faq.q}
                   </span>
-                  <span className="flex size-7 shrink-0 items-center justify-center rounded-full border border-black/10 text-[#0B1020]">
+                  <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-white text-[#0B1020]">
                     <Plus className="size-3.5 group-open:hidden" />
                     <Minus className="hidden size-3.5 group-open:block" />
                   </span>
@@ -608,7 +608,7 @@ export function KairoxSections() {
       </section>
 
       {/* Downloads / CTA ------------------------------------------------- */}
-      <section id="downloads" className="bg-[#0B1020]">
+      <section id="downloads" className="brand-surface">
         <div className="mx-auto w-full max-w-[1200px] px-5 py-20 sm:px-6 md:py-28">
           <div className="grid gap-10 md:grid-cols-[1.1fr_0.9fr] md:items-end">
             <div>
@@ -633,7 +633,7 @@ export function KairoxSections() {
               </a>
               <a
                 href={WINDOWS_DOWNLOAD}
-                className="inline-flex h-11 items-center justify-between rounded-full border border-white/20 px-5 text-[13px] font-medium text-white/80 transition-colors hover:bg-white/[0.06] hover:text-white"
+                className="inline-flex h-11 items-center justify-between rounded-full bg-white/10 px-5 text-[13px] font-medium text-white/80 transition-colors hover:bg-white/15 hover:text-white"
               >
                 Download for Windows
                 <ArrowRight className="size-4" />

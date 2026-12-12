@@ -20,7 +20,7 @@ const contact = [
 
 export function KairoxFooter() {
   return (
-    <footer className="border-t border-black/[0.08] bg-white">
+    <footer className="bg-white">
       <div className="mx-auto w-full max-w-[1200px] px-5 py-16 sm:px-6">
         <div className="grid gap-12 md:grid-cols-[1.4fr_1fr_1fr]">
           <div>
@@ -94,7 +94,7 @@ export function KairoxFooter() {
           </div>
         </div>
 
-        <div className="mt-14 flex flex-col gap-3 border-t border-black/[0.08] pt-6 text-[10.5px] uppercase tracking-[0.12em] text-[#7C8598] sm:flex-row sm:items-center sm:justify-between">
+        <div className="mt-14 flex flex-col gap-3 pt-6 text-[10.5px] uppercase tracking-[0.12em] text-[#7C8598] sm:flex-row sm:items-center sm:justify-between">
           <span>© 2026 Lite Room</span>
           <div className="flex items-center gap-4">
             <a href="/privacy" className="hover:text-[#0B1020]">
