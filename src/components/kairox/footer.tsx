@@ -1,0 +1,107 @@
+import Link from "next/link";
+
+import { GITHUB_REPO, X_PROFILE } from "@/lib/downloads";
+
+const menu = [
+  { label: "Services", href: "#services" },
+  { label: "Process", href: "#process" },
+  { label: "Industries", href: "#industries" },
+  { label: "Pricing", href: "#pricing" },
+  { label: "FAQ", href: "#faq" },
+];
+
+const contact = [
+  { label: "Download", href: "#downloads" },
+  { label: "Live Service", href: "/live" },
+  { label: "Local Church", href: "/church" },
+  { label: "GitHub", href: GITHUB_REPO, external: true },
+  { label: "X / Twitter", href: X_PROFILE, external: true },
+];
+
+export function KairoxFooter() {
+  return (
+    <footer className="border-t border-black/[0.08] bg-white">
+      <div className="mx-auto w-full max-w-[1200px] px-5 py-16 sm:px-6">
+        <div className="grid gap-12 md:grid-cols-[1.4fr_1fr_1fr]">
+          <div>
+            <p className="max-w-[300px] text-[15px] leading-relaxed text-[#3a3a3f]">
+              Have a workflow in mind? Tell us about it.
+            </p>
+            <a
+              href="mailto:hello@literoom.app"
+              className="mt-3 inline-block text-[15px] font-medium text-[#1c1c1e] underline-offset-4 hover:underline"
+            >
+              hello@literoom.app
+            </a>
+            <p className="mt-6 max-w-[320px] text-[12.5px] leading-relaxed text-[#8a8a90]">
+              AI presentation software. We find the busywork in your week and
+              turn it into workflows that run on their own.
+            </p>
+          </div>
+
+          <div>
+            <h3 className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#8a8a90]">
+              Menu
+            </h3>
+            <ul className="mt-4 space-y-2.5">
+              {menu.map((item) => (
+                <li key={item.href}>
+                  <a
+                    href={item.href}
+                    className="text-[13px] text-[#6a6a70] transition-colors hover:text-[#1c1c1e]"
+                  >
+                    {item.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div>
+            <h3 className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#8a8a90]">
+              Contact
+            </h3>
+            <ul className="mt-4 space-y-2.5">
+              {contact.map((item) =>
+                item.external ? (
+                  <li key={item.href}>
+                    <a
+                      href={item.href}
+                      target="_blank"
+                      rel="noreferrer noopener"
+                      className="text-[13px] text-[#6a6a70] transition-colors hover:text-[#1c1c1e]"
+                    >
+                      {item.label}
+                    </a>
+                  </li>
+                ) : (
+                  <li key={item.href}>
+                    <Link
+                      href={item.href}
+                      className="text-[13px] text-[#6a6a70] transition-colors hover:text-[#1c1c1e]"
+                    >
+                      {item.label}
+                    </Link>
+                  </li>
+                ),
+              )}
+            </ul>
+          </div>
+        </div>
+
+        <div className="mt-14 flex flex-col gap-3 border-t border-black/[0.08] pt-6 text-[10.5px] uppercase tracking-[0.12em] text-[#8a8a90] sm:flex-row sm:items-center sm:justify-between">
+          <span>© 2026 Lite Room</span>
+          <div className="flex items-center gap-4">
+            <a href="/privacy" className="hover:text-[#1c1c1e]">
+              Privacy
+            </a>
+            <span>·</span>
+            <a href="/terms" className="hover:text-[#1c1c1e]">
+              Terms
+            </a>
+          </div>
+        </div>
+      </div>
+    </footer>
+  );
+}

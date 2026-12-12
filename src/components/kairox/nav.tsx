@@ -1,0 +1,97 @@
+"use client";
+
+import { useState } from "react";
+import Link from "next/link";
+import { Menu, X } from "lucide-react";
+
+const links = [
+  { label: "Services", href: "#services" },
+  { label: "Process", href: "#process" },
+  { label: "Industries", href: "#industries" },
+  { label: "Pricing", href: "#pricing" },
+  { label: "FAQ", href: "#faq" },
+];
+
+export function KairoxNav() {
+  const [open, setOpen] = useState(false);
+
+  return (
+    <header className="sticky top-0 z-50 border-b border-black/[0.06] bg-white/90 backdrop-blur">
+      <div className="mx-auto flex h-16 w-full max-w-[1200px] items-center justify-between px-5 sm:px-6">
+        <Link
+          href="/"
+          className="text-[17px] font-semibold tracking-[-0.02em] text-[#1c1c1e]"
+        >
+          Lite Room
+        </Link>
+
+        <nav className="hidden items-center gap-8 md:flex">
+          {links.map((link) => (
+            <a
+              key={link.href}
+              href={link.href}
+              className="text-[13px] font-medium text-[#6a6a70] transition-colors hover:text-[#1c1c1e]"
+            >
+              {link.label}
+            </a>
+          ))}
+        </nav>
+
+        <div className="hidden items-center gap-5 md:flex">
+          <Link
+            href="/live"
+            className="text-[13px] font-medium text-[#6a6a70] transition-colors hover:text-[#1c1c1e]"
+          >
+            Live service
+          </Link>
+          <a
+            href="#downloads"
+            className="inline-flex h-9 items-center rounded-full bg-[#1c1c1e] px-4 text-[12.5px] font-medium text-white transition-colors hover:bg-black"
+          >
+            Download
+          </a>
+        </div>
+
+        <button
+          type="button"
+          onClick={() => setOpen((value) => !value)}
+          aria-label={open ? "Close menu" : "Open menu"}
+          className="inline-flex size-9 items-center justify-center rounded-full border border-black/10 text-[#1c1c1e] md:hidden"
+        >
+          {open ? <X className="size-4" /> : <Menu className="size-4" />}
+        </button>
+      </div>
+
+      {open ? (
+        <div className="border-t border-black/[0.06] bg-white px-5 pb-5 pt-2 md:hidden">
+          <nav className="flex flex-col">
+            {links.map((link) => (
+              <a
+                key={link.href}
+                href={link.href}
+                onClick={() => setOpen(false)}
+                className="border-b border-black/[0.05] py-3 text-[15px] text-[#1c1c1e]"
+              >
+                {link.label}
+              </a>
+            ))}
+            <Link
+              href="/live"
+              onClick={() => setOpen(false)}
+              className="border-b border-black/[0.05] py-3 text-[15px] text-[#1c1c1e]"
+            >
+              Live service
+            </Link>
+            <a
+              href="#downloads"
+              onClick={() => setOpen(false)}
+              className="mt-4 inline-flex h-10 items-center justify-center rounded-full bg-[#1c1c1e] px-5 text-[13px] font-medium text-white"
+            >
+              Download
+            </a>
+          </nav>
+        </div>
+      ) : null}
+    </header>
+  );
+}
