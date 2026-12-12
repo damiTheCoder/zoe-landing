@@ -21,7 +21,7 @@ import {
   WINDOWS_DOWNLOAD,
 } from "@/lib/downloads";
 
-const SUBSCRIBE_URL = "https://paystack.shop/pay/my-wbchtpk";
+const SUBSCRIBE_URL = "https://paystack.shop/pay/79rwwcpkrb";
 
 // The four Kairox workflow illustrations, inlined so their strokes can draw
 // themselves in when the section scrolls into view.
@@ -475,14 +475,17 @@ export function KairoxSections() {
       {/* Pricing --------------------------------------------------------- */}
       <section id="pricing" className="bg-[#F3F6FF]">
         <div className="mx-auto w-full max-w-[1200px] px-5 py-20 sm:px-6 md:py-28">
-          <h2 className="max-w-[560px] text-[30px] font-normal leading-[1.06] tracking-[-0.04em] text-[#0B1020] md:text-[52px]">
-            Simple prepaid credits.
+          <h2 className="max-w-[600px] text-[30px] font-normal leading-[1.06] tracking-[-0.04em] text-[#0B1020] md:text-[52px]">
+            Prepaid AI Credits:
             <br />
             ₦750 per hour.
           </h2>
-          <p className="mt-5 max-w-[470px] text-[14.5px] leading-relaxed text-[#5B6478]">
+          <p className="mt-5 max-w-[500px] text-[14.5px] leading-relaxed text-[#5B6478]">
+            <span className="font-medium text-[#0B1020]">
+              Unused time rolls over.
+            </span>{" "}
             Buy 1 hour for a Sunday service, or 10 hours for a camp meeting.
-            Minutes roll over indefinitely. Only pay for the time you record.
+            Only pay for the time you record.
           </p>
 
           <div className="mt-12 grid gap-4 lg:grid-cols-2">
