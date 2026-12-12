@@ -1,3 +1,4 @@
+import { Collage } from "@/components/kairox/collage";
 import { KairoxFooter } from "@/components/kairox/footer";
 import { KairoxNav } from "@/components/kairox/nav";
 import { KairoxSections } from "@/components/kairox/sections";
@@ -13,6 +14,7 @@ export default function Home() {
       </a>
       <KairoxNav />
       <main id="main">
+        <Collage />
         <KairoxSections />
       </main>
       <KairoxFooter />
