@@ -4,7 +4,7 @@ import { upgradeWebSocket, type WebSocketData } from "@vercel/functions";
 import { connection } from "next/server";
 import WebSocket from "ws";
 
-export const maxDuration = 3600;
+export const maxDuration = 300;
 
 /**
  * WebSocket relay for Meta Muse realtime ASR. The desktop app never receives
