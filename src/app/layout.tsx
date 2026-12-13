@@ -26,7 +26,7 @@ export const metadata: Metadata = {
     "sermon notes",
   ],
   authors: [
-    { name: "Lite Room", url: "https://github.com/damiTheCoder/zoe-landing" },
+    { name: "Lite Room", url: "https://zoe-landing-kappa.vercel.app" },
   ],
   openGraph: {
     title: "Lite Room — The lightweight space for scripture and slides",
