@@ -17,9 +17,14 @@ const SECRET =
   "lr_act_9f4c1e7b2a6d8053c1b7e9f24a8d6035";
 const QWEN_KEY = process.env.QWEN_API_KEY ?? "";
 const QWEN_MODEL = "qwen3-asr-flash-realtime";
+const QWEN_WORKSPACE_ID = process.env.QWEN_WORKSPACE_ID ?? "";
+// Beijing requires the workspace in the host. Without it, fall back to the
+// China (Beijing) generic endpoint.
+const DEFAULT_QWEN_URL = QWEN_WORKSPACE_ID
+  ? `wss://${QWEN_WORKSPACE_ID}.cn-beijing.maas.aliyuncs.com/api-ws/v1/realtime`
+  : "wss://dashscope.aliyuncs.com/api-ws/v1/realtime";
 const QWEN_URL =
-  process.env.QWEN_WS_URL ??
-  `wss://dashscope-intl.aliyuncs.com/api-ws/v1/realtime?model=${QWEN_MODEL}`;
+  process.env.QWEN_WS_URL ?? `${DEFAULT_QWEN_URL}?model=${QWEN_MODEL}`;
 
 // The relay function lives for at most five minutes, so a long service opens
 // a new session roughly every four and a half minutes. Allow a full two-hour
