@@ -705,11 +705,10 @@ export function LiveFeed() {
             tab === "live" ? "Switch to Scripture Verses" : "Switch to Live"
           }
           title={tab === "live" ? "Show verses" : "Show live"}
-          className={
-            tab === "live"
-              ? "fixed bottom-6 left-1/2 z-20 flex size-16 -translate-x-1/2 items-center justify-center rounded-2xl border-[3px] border-[#2F4BFF] bg-transparent transition-colors"
-              : "fixed bottom-6 left-1/2 z-20 flex size-16 -translate-x-1/2 items-center justify-center rounded-2xl border-[3px] border-[#22C55E] bg-transparent transition-colors"
-          }
+          className="fixed bottom-6 left-1/2 z-20 flex size-16 -translate-x-1/2 items-center justify-center rounded-2xl border-[3px] bg-transparent transition-colors"
+          style={{
+            borderColor: tab === "live" ? "#2F4BFF" : "#22C55E",
+          }}
         >
           <img
             src="/single-icon.png"
