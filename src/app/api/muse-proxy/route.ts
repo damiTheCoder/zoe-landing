@@ -66,6 +66,13 @@ function allowSession(key: string) {
 }
 
 export async function GET(request: Request) {
+  if (request.headers.get("upgrade")?.toLowerCase() !== "websocket") {
+    return new Response("Expected a WebSocket upgrade request.", {
+      status: 426,
+      headers: { Connection: "Upgrade", Upgrade: "websocket" },
+    });
+  }
+
   await connection();
 
   if (!MUSE_KEY) {
