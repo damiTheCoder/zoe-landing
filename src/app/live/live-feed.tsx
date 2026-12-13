@@ -89,7 +89,7 @@ function Waveform() {
         return (
           <span
             key={index}
-            className="w-[3px] rounded-full bg-[linear-gradient(180deg,#7aa2ff_0%,#2f4bff_60%,#8b5cf6_100%)]"
+            className="w-[3px] rounded-full bg-[linear-gradient(180deg,#d1d5db_0%,#9ca3af_60%,#6b7280_100%)]"
             style={{
               height: `${6 + envelope * 46}px`,
               transformOrigin: "center",
@@ -359,7 +359,7 @@ export function LiveFeed() {
 
           <form
             onSubmit={joinRoom}
-            className="mt-8 rounded-3xl bg-white p-6 shadow-[0_24px_60px_-30px_rgba(11,16,32,0.35)]"
+            className="mt-8 rounded-3xl bg-white p-6"
           >
             <label
               htmlFor="room-code"
@@ -420,9 +420,42 @@ export function LiveFeed() {
     );
   }
 
+
+  const toggleTab = useCallback(() => {
+    setTab((current) => (current === "live" ? "verses" : "live"));
+    try {
+      const Ctor =
+        window.AudioContext ??
+        (window as unknown as { webkitAudioContext?: typeof AudioContext })
+          .webkitAudioContext;
+      if (!Ctor) return;
+      const context = new Ctor();
+      const oscillator = context.createOscillator();
+      const gain = context.createGain();
+      oscillator.type = "sine";
+      oscillator.frequency.value = 720;
+      gain.gain.setValueAtTime(0.0001, context.currentTime);
+      gain.gain.exponentialRampToValueAtTime(
+        0.12,
+        context.currentTime + 0.012,
+      );
+      gain.gain.exponentialRampToValueAtTime(
+        0.0001,
+        context.currentTime + 0.14,
+      );
+      oscillator.connect(gain);
+      gain.connect(context.destination);
+      oscillator.start();
+      oscillator.stop(context.currentTime + 0.16);
+      window.setTimeout(() => void context.close(), 400);
+    } catch {
+      // Audio is optional.
+    }
+  }, []);
+
   return (
     <div className="min-h-screen bg-[#F6F7FB] text-[#0B1020]">
-      <div className="mx-auto flex min-h-screen w-full max-w-[480px] flex-col px-5 pb-28 pt-6">
+      <div className="mx-auto flex min-h-screen w-full max-w-[480px] flex-col px-5 pb-36 pt-6">
         <header className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
             <Image
@@ -527,7 +560,7 @@ export function LiveFeed() {
         ) : null}
 
         {showSettings ? (
-          <div className="mt-4 rounded-2xl bg-white p-4 shadow-[0_18px_40px_-24px_rgba(11,16,32,0.35)]">
+          <div className="mt-4 rounded-2xl bg-white p-4">
             <div className="flex items-center justify-between">
               <span className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#8A93A6]">
                 Room
@@ -590,7 +623,7 @@ export function LiveFeed() {
                   {notes.length === 0 ? "Waiting" : `${notes.length} lines`}
                 </span>
               </div>
-              <div className="mt-2 max-h-[26vh] overflow-y-auto rounded-2xl bg-white p-4 shadow-[0_18px_40px_-30px_rgba(11,16,32,0.28)]">
+              <div className="mt-2 max-h-[26vh] overflow-y-auto rounded-2xl bg-white p-4">
                 {notes.length === 0 ? (
                   <p className="text-[13px] leading-relaxed text-[#A6Aec0]">
                     The pastor&apos;s words will show up here as they speak.
@@ -656,38 +689,32 @@ export function LiveFeed() {
         <button
           type="button"
           onClick={downloadNotes}
-          className="mt-6 inline-flex h-11 w-full items-center justify-center gap-2 rounded-2xl bg-white text-[13px] font-semibold text-[#2F4BFF] shadow-[0_16px_35px_-22px_rgba(11,16,32,0.45)]"
+          className="mt-6 inline-flex h-11 w-full items-center justify-center gap-2 rounded-2xl bg-white text-[13px] font-semibold text-[#2F4BFF]"
         >
           <Download className="size-4" />
           Download Notes (.txt)
         </button>
 
-        <nav className="fixed bottom-4 left-1/2 z-20 flex w-[calc(100%-40px)] max-w-[440px] -translate-x-1/2 items-center gap-1 rounded-2xl bg-white/95 p-1.5 shadow-[0_20px_45px_-18px_rgba(11,16,32,0.35)] backdrop-blur">
-          <button
-            type="button"
-            onClick={() => setTab("live")}
-            className={
-              tab === "live"
-                ? "flex h-12 flex-1 flex-col items-center justify-center gap-0.5 rounded-xl bg-[#E9EFFF] text-[#2F4BFF]"
-                : "flex h-12 flex-1 flex-col items-center justify-center gap-0.5 rounded-xl text-[#8A93A6]"
-            }
-          >
-            <AudioLines className="size-4" />
-            <span className="text-[10px] font-semibold">Live</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => setTab("verses")}
-            className={
-              tab === "verses"
-                ? "flex h-12 flex-1 flex-col items-center justify-center gap-0.5 rounded-xl bg-[#E9EFFF] text-[#2F4BFF]"
-                : "flex h-12 flex-1 flex-col items-center justify-center gap-0.5 rounded-xl text-[#8A93A6]"
-            }
-          >
-            <BookOpen className="size-4" />
-            <span className="text-[10px] font-semibold">Verses</span>
-          </button>
-        </nav>
+        <button
+          type="button"
+          onClick={toggleTab}
+          aria-label={
+            tab === "live" ? "Switch to Scripture Verses" : "Switch to Live"
+          }
+          title={tab === "live" ? "Show verses" : "Show live"}
+          className={
+            tab === "live"
+              ? "fixed bottom-6 left-1/2 z-20 flex size-16 -translate-x-1/2 items-center justify-center rounded-2xl border-2 border-[#2F4BFF] bg-transparent transition-colors"
+              : "fixed bottom-6 left-1/2 z-20 flex size-16 -translate-x-1/2 items-center justify-center rounded-2xl border-2 border-[#22C55E] bg-transparent transition-colors"
+          }
+        >
+          <img
+            src="/single-icon.png"
+            alt=""
+            className="size-11 object-contain"
+            draggable={false}
+          />
+        </button>
       </div>
     </div>
   );
