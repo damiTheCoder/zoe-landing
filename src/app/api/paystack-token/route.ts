@@ -95,6 +95,18 @@ export async function POST(request: Request) {
   }
 
   const amount = Number(verification.data?.amount ?? 0);
+
+  // Paystack allows a free-form amount, so a smaller-than-price payment would
+  // otherwise still mint a full hour. Require at least one hour's worth.
+  if (!Number.isFinite(amount) || amount < PRICE_PER_HOUR_KOBO) {
+    return NextResponse.json(
+      {
+        error: `The minimum purchase is ₦${PRICE_PER_HOUR_KOBO / 100} for one hour of AI credits.`,
+      },
+      { status: 400 },
+    );
+  }
+
   const hours = Math.max(1, Math.round(amount / PRICE_PER_HOUR_KOBO));
   const activation = createActivationToken(email, hours);
 
