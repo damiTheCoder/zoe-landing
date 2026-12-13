@@ -19,7 +19,7 @@ const QWEN_KEY = process.env.QWEN_API_KEY ?? "";
 const QWEN_MODEL = "qwen3-asr-flash-realtime";
 const QWEN_URL =
   process.env.QWEN_WS_URL ??
-  `wss://dashscope.aliyuncs.com/api-ws/v1/realtime?model=${QWEN_MODEL}`;
+  `wss://dashscope-intl.aliyuncs.com/api-ws/v1/realtime?model=${QWEN_MODEL}`;
 
 // The relay function lives for at most five minutes, so a long service opens
 // a new session roughly every four and a half minutes. Allow a full two-hour
@@ -28,6 +28,14 @@ const MAX_SESSIONS_PER_HOUR = 60;
 
 type Usage = { count: number; resetAt: number };
 const usage = new Map<string, Usage>();
+
+function asText(data: WebSocketData): string {
+  if (typeof data === "string") return data;
+  if (Buffer.isBuffer(data)) return data.toString("utf8");
+  if (data instanceof ArrayBuffer) return Buffer.from(data).toString("utf8");
+  if (Array.isArray(data)) return Buffer.concat(data).toString("utf8");
+  return String(data);
+}
 
 function upstreamUrl() {
   if (QWEN_URL.includes("model=")) return QWEN_URL;
@@ -107,10 +115,11 @@ export async function GET(request: Request) {
 
   return upgradeWebSocket((ws) => {
     let upstream: WebSocket | null = null;
+    let connecting = false;
     // The client sends session.update as soon as the relay accepts the
     // upgrade, which can precede the upstream socket opening. Buffer those
     // frames instead of dropping the first few hundred milliseconds of audio.
-    const pending: WebSocketData[] = [];
+    const pending: string[] = [];
 
     const closeBoth = (code: number, reason: string) => {
       try {
@@ -125,45 +134,88 @@ export async function GET(request: Request) {
       }
     };
 
-    upstream = new WebSocket(upstreamUrl(), {
-      headers: {
-        Authorization: `Bearer ${QWEN_KEY}`,
-        "OpenAI-Beta": "realtime=v1",
-      },
-      maxPayload: 8 * 1024 * 1024,
-    });
+    // Open upstream on the first client frame. Creating the socket eagerly in
+    // the upgrade handler lets Vercel's runtime suspend it before it connects.
+    const connectUpstream = () => {
+      if (upstream || connecting) return;
+      connecting = true;
 
-    upstream.on("open", () => {
-      for (const frame of pending) {
-        upstream?.send(frame);
-      }
-      pending.length = 0;
-    });
-
-    upstream.on("message", (message) => {
       try {
-        ws.send(message);
-      } catch {
-        // Client went away.
-      }
-    });
-
-    upstream.on("close", (code, reason) => {
-      try {
-        ws.close(code, reason.toString());
-      } catch {
-        // Already closed.
-      }
-    });
-
-    upstream.on("error", () => closeBoth(1011, "Upstream error"));
-
-    ws.on("message", (data: WebSocketData) => {
-      if (upstream && upstream.readyState === WebSocket.OPEN) {
-        upstream.send(data);
+        upstream = new WebSocket(upstreamUrl(), {
+        headers: {
+          Authorization: `Bearer ${QWEN_KEY}`,
+          "OpenAI-Beta": "realtime=v1",
+        },
+          maxPayload: 8 * 1024 * 1024,
+        });
+      } catch (error) {
+        console.error("qwen upstream construction failed", error);
+        closeBoth(1011, "Upstream error");
         return;
       }
-      if (pending.length < 400) pending.push(data);
+
+      const connectTimer = setTimeout(() => {
+        console.error("qwen upstream connect timeout");
+        closeBoth(1011, "Upstream connect timeout");
+      }, 12_000);
+
+      upstream.on("open", () => {
+        clearTimeout(connectTimer);
+        for (const frame of pending) {
+          upstream?.send(frame);
+        }
+        pending.length = 0;
+      });
+
+      upstream.on("unexpected-response", (_request, response) => {
+        clearTimeout(connectTimer);
+        console.error("qwen upstream rejected", response.statusCode);
+        closeBoth(1011, `Upstream HTTP ${response.statusCode}`);
+      });
+
+      upstream.on("message", (message, isBinary) => {
+        try {
+          // Provider events are JSON text; keep them text on the client hop so
+          // the Python client parses them instead of ignoring binary frames.
+          ws.send(isBinary ? message : message.toString());
+        } catch {
+          // Client went away.
+        }
+      });
+
+      upstream.on("close", (code, reason) => {
+        clearTimeout(connectTimer);
+        try {
+          // 1005/1006/1015 are reserved and must not be sent on the wire;
+          // surface an abnormal provider close as 1011 instead.
+          const safe =
+            code >= 1000 && code <= 1014 && code !== 1004 && code !== 1005 && code !== 1006
+              ? code
+              : 1011;
+          ws.close(safe, reason.toString());
+        } catch {
+          // Already closed.
+        }
+      });
+
+      upstream.on("error", (error) => {
+        clearTimeout(connectTimer);
+        console.error("qwen upstream error", error.message);
+        closeBoth(1011, "Upstream error");
+      });
+    };
+
+    ws.on("message", (data: WebSocketData) => {
+      // Every client frame is JSON text (session.update, audio append,
+      // session.finish). Vercel hands it to us as a Buffer, so decode it before
+      // forwarding or DashScope closes the socket on a binary frame.
+      const text = asText(data);
+      if (upstream && upstream.readyState === WebSocket.OPEN) {
+        upstream.send(text);
+        return;
+      }
+      if (pending.length < 400) pending.push(text);
+      connectUpstream();
     });
 
     ws.on("close", () => {
