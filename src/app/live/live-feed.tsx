@@ -700,15 +700,6 @@ export function LiveFeed() {
 
         <button
           type="button"
-          onClick={downloadNotes}
-          className="mt-6 inline-flex h-11 w-full items-center justify-center gap-2 rounded-2xl bg-white text-[13px] font-semibold text-[#2F4BFF]"
-        >
-          <Download className="size-4" />
-          Download Notes (.txt)
-        </button>
-
-        <button
-          type="button"
           onClick={toggleTab}
           aria-label={
             tab === "live" ? "Switch to Scripture Verses" : "Switch to Live"
