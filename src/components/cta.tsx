@@ -28,7 +28,7 @@ export function Cta() {
             </h2>
             <p className="mx-auto mt-4 max-w-xl text-pretty text-sm leading-relaxed text-muted sm:text-base">
               Download Lite Room and run your next service completely offline.
-              ₦3,500/month after a 14-day free trial.
+              ₦750 per hour of prepaid AI credit after a 14-day free trial.
             </p>
 
             <div className="mx-auto mt-8 flex w-full max-w-md flex-col items-center justify-center gap-3 sm:flex-row">

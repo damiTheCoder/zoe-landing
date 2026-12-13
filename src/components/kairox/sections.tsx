@@ -51,7 +51,7 @@ const workflows = [
   {
     icon: BookOpen,
     title: "Scripture detection",
-    body: "Say the reference and the verse appears. The AI listens locally, finds it in your offline Bible and sends it to the projector.",
+    body: "Say the reference and the verse appears. The AI listens while you speak, finds it in your offline Bible and sends it to the projector.",
     tags: ["LIVE AI", "OFFLINE BIBLE"],
   },
   {
@@ -162,7 +162,7 @@ const faqs = [
   },
   {
     q: "Does my sermon audio leave my computer?",
-    a: "No. Transcription and detection run locally with your own Muse key. Nothing is uploaded to us.",
+    a: "No. Scripture detection and your slides stay on your machine. While you record, audio is streamed to our transcription provider; we do not store it.",
   },
 ];
 

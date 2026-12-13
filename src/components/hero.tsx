@@ -16,7 +16,7 @@ export function Hero() {
               New
             </span>
             <span className="text-[14px] text-white/75 underline decoration-white/35 underline-offset-[5px] transition-colors group-hover:text-white group-hover:decoration-white sm:text-[15px]">
-              Lite Room 1.1.0 — ₦3,500/month after a 14-day free trial
+              Lite Room 1.1.5 — ₦750 per hour of prepaid AI credit after a 14-day free trial
             </span>
           </a>
 
@@ -27,7 +27,7 @@ export function Hero() {
 
           <p className="mt-6 max-w-2xl text-pretty text-base leading-relaxed text-muted sm:mt-7 sm:text-lg">
             Lite Room detects Bible verses instantly and presents them offline.
-            100% local, with a 14-day free trial.
+            Scripture detection on your machine, with a 14-day free trial.
           </p>
 
           <div
@@ -53,7 +53,7 @@ export function Hero() {
           </div>
 
           <p className="mt-5 text-[13px] font-medium text-white/45">
-            ₦3,500/month after your 14-day free trial · Cancel anytime
+            ₦750 per hour of prepaid AI credit after your 14-day free trial
           </p>
         </div>
       </div>

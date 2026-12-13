@@ -17,7 +17,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: "Lite Room — The lightweight space for scripture and slides",
   description:
-    "Lite Room detects Bible verses instantly and presents them offline. 100% local, 29 translations, with a 14-day free trial.",
+    "Lite Room detects Bible verses instantly and presents them offline. Scripture detection runs on your machine, with 29 translations and a 14-day free trial.",
   keywords: [
     "church presentation software",
     "Bible verse detection",
@@ -31,7 +31,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Lite Room — The lightweight space for scripture and slides",
     description:
-      "Detects Bible verses instantly. Runs 100% locally. ₦3,500/month after a 14-day free trial.",
+      "Detects Bible verses instantly. Scripture detection runs on your machine. ₦750 per hour of prepaid AI credit after a 14-day free trial.",
     type: "website",
     siteName: "Lite Room",
     images: [
@@ -47,7 +47,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Lite Room — The lightweight space for scripture and slides",
     description:
-      "Detects Bible verses instantly. Runs 100% locally. ₦3,500/month after a 14-day free trial.",
+      "Detects Bible verses instantly. Scripture detection runs on your machine. ₦750 per hour of prepaid AI credit after a 14-day free trial.",
     images: ["/images/zoe-ui.png"],
   },
 };
