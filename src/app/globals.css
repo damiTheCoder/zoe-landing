@@ -269,3 +269,34 @@ body {
     animation: none !important;
   }
 }
+
+/* Live room light/dark themes */
+.live-page {
+  --live-bg: #f6f7fb;
+  --live-surface: #ffffff;
+  --live-soft: #f1f4fb;
+  --live-blue-soft: #e9efff;
+  --live-ink: #0b1020;
+  --live-muted: #5b6478;
+  --live-subtle: #8a93a6;
+  --live-faint: #a6aec0;
+  background: var(--live-bg);
+  color: var(--live-ink);
+}
+.live-page[data-theme="dark"] {
+  --live-bg: #080b18;
+  --live-surface: #101733;
+  --live-soft: #17203f;
+  --live-blue-soft: rgba(47, 75, 255, 0.2);
+  --live-ink: #f3f6ff;
+  --live-muted: #a9b4cc;
+  --live-subtle: #8391ac;
+  --live-faint: #64708a;
+}
+.live-surface { background: var(--live-surface); }
+.live-soft { background: var(--live-soft); }
+.live-blue-soft { background: var(--live-blue-soft); }
+.live-muted { color: var(--live-muted); }
+.live-subtle { color: var(--live-subtle); }
+.live-faint { color: var(--live-faint); }
+.live-ink { color: var(--live-ink); }

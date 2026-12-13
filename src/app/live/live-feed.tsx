@@ -8,7 +8,9 @@ import {
   BookOpen,
   Download,
   LogOut,
+  Moon,
   Settings,
+  Sun,
   TriangleAlert,
   X,
 } from "lucide-react";
@@ -132,8 +134,28 @@ export function LiveFeed() {
     useState<BeforeInstallPromptEvent | null>(null);
   const [showInstall, setShowInstall] = useState(false);
   const [showIosHint, setShowIosHint] = useState(false);
+  const [theme, setThemeState] = useState<"light" | "dark">("light");
 
   const notesEndRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    try {
+      if (localStorage.getItem("literoom:theme") === "dark") {
+        setThemeState("dark");
+      }
+    } catch {
+      // Storage is optional.
+    }
+  }, []);
+
+  const setTheme = (next: "light" | "dark") => {
+    setThemeState(next);
+    try {
+      localStorage.setItem("literoom:theme", next);
+    } catch {
+      // Storage is optional.
+    }
+  };
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -150,6 +172,14 @@ export function LiveFeed() {
       if (saved) setRoomCode(saved);
     }
     if (params.get("tab") === "verses") setTab("verses");
+    if (params.get("theme") === "dark") {
+      setThemeState("dark");
+      try {
+        localStorage.setItem("literoom:theme", "dark");
+      } catch {
+        // Storage is optional.
+      }
+    }
     setDateLabel(
       `${new Date().toLocaleDateString("en-NG", {
         month: "short",
@@ -343,7 +373,7 @@ export function LiveFeed() {
 
   if (!roomCode) {
     return (
-      <div className="min-h-screen bg-[#F6F7FB] text-[#0B1020]">
+      <div className="live-page min-h-screen" data-theme={theme}>
         <div className="mx-auto flex min-h-screen w-full max-w-[480px] flex-col px-5 pb-10 pt-8">
           <div className="flex items-center gap-2.5">
             <Image
@@ -364,18 +394,18 @@ export function LiveFeed() {
             <br />
             Lite Room.
           </h1>
-          <p className="mt-3 max-w-[340px] text-[14.5px] leading-relaxed text-[#5B6478]">
+          <p className="mt-3 max-w-[340px] text-[14.5px] leading-relaxed live-muted">
             Enter the Room Code shown on the screen to follow the sermon notes
             and the verse being projected.
           </p>
 
           <form
             onSubmit={joinRoom}
-            className="mt-8 rounded-3xl bg-white p-6"
+            className="mt-8 rounded-3xl live-surface p-6"
           >
             <label
               htmlFor="room-code"
-              className="block text-center text-[10px] font-semibold uppercase tracking-[0.2em] text-[#7C8598]"
+              className="block text-center text-[10px] font-semibold uppercase tracking-[0.2em] live-subtle"
             >
               Room Code
             </label>
@@ -396,7 +426,7 @@ export function LiveFeed() {
               autoCapitalize="characters"
               spellCheck={false}
               maxLength={4}
-              className="mt-3 h-16 w-full rounded-2xl bg-[#F1F4FB] text-center font-mono text-[30px] font-bold uppercase tracking-[0.5em] text-[#0B1020] outline-none placeholder:text-[#C3CAD8] focus:ring-2 focus:ring-[#2F4BFF]/30"
+              className="mt-3 h-16 w-full rounded-2xl live-soft text-center font-mono text-[30px] font-bold uppercase tracking-[0.5em] text-[var(--live-ink)] outline-none placeholder:text-[var(--live-faint)] focus:ring-2 focus:ring-[#2F4BFF]/30"
             />
 
             {joinError ? (
@@ -415,7 +445,7 @@ export function LiveFeed() {
               <ArrowRight className="size-4" />
             </button>
 
-            <p className="mt-3 text-center text-[11.5px] leading-relaxed text-[#8A93A6]">
+            <p className="mt-3 text-center text-[11.5px] leading-relaxed live-subtle">
               The code is on the Main Output panel in Lite Room.
             </p>
           </form>
@@ -466,7 +496,7 @@ export function LiveFeed() {
   };
 
   return (
-    <div className="min-h-screen bg-[#F6F7FB] text-[#0B1020]">
+    <div className="live-page min-h-screen" data-theme={theme}>
       <div className="mx-auto flex min-h-screen w-full max-w-[480px] flex-col px-5 pb-36 pt-6">
         <header className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
@@ -482,21 +512,39 @@ export function LiveFeed() {
               Lite Room
             </span>
           </div>
-          <button
-            type="button"
-            onClick={() => setShowSettings((value) => !value)}
-            aria-label="Room settings"
-            className="flex size-9 items-center justify-center rounded-full text-[#5B6478] transition-colors hover:bg-white hover:text-[#0B1020]"
-          >
-            <Settings className="size-5" />
-          </button>
+          <div className="flex items-center gap-1">
+            <button
+              type="button"
+              onClick={() => setTheme(theme === "light" ? "dark" : "light")}
+              aria-label={
+                theme === "light"
+                  ? "Switch to dark mode"
+                  : "Switch to light mode"
+              }
+              className="flex size-9 items-center justify-center rounded-full live-subtle transition-colors hover:bg-[var(--live-soft)] hover:text-[var(--live-ink)]"
+            >
+              {theme === "light" ? (
+                <Moon className="size-4" />
+              ) : (
+                <Sun className="size-4" />
+              )}
+            </button>
+            <button
+              type="button"
+              onClick={() => setShowSettings((value) => !value)}
+              aria-label="Room settings"
+              className="flex size-9 items-center justify-center rounded-full live-muted transition-colors hover:bg-[var(--live-soft)] hover:text-[var(--live-ink)]"
+            >
+              <Settings className="size-5" />
+            </button>
+          </div>
         </header>
 
-        <div className="mt-4 flex items-center gap-2.5 text-[11.5px] font-medium text-[#5B6478]">
+        <div className="mt-4 flex items-center gap-2.5 text-[11.5px] font-medium live-muted">
           <span
             className={
               connected
-                ? "inline-flex items-center gap-1.5 rounded-full bg-[#E9EFFF] px-2.5 py-1 text-[11px] font-semibold text-[#2F4BFF]"
+                ? "inline-flex items-center gap-1.5 rounded-full live-blue-soft px-2.5 py-1 text-[11px] font-semibold text-[#2F4BFF]"
                 : "inline-flex items-center gap-1.5 rounded-full bg-[#FFF1E0] px-2.5 py-1 text-[11px] font-semibold text-[#A05A00]"
             }
           >
@@ -509,12 +557,12 @@ export function LiveFeed() {
             />
             {connected ? "Live" : "Connecting"}
           </span>
-          <span className="text-[#C3CAD8]">|</span>
+          <span className="live-faint">|</span>
           <span>{dateLabel}</span>
         </div>
 
         {showInstall ? (
-          <div className="mt-4 flex items-start justify-between gap-3 rounded-2xl bg-[#E9EFFF] p-3">
+          <div className="mt-4 flex items-start justify-between gap-3 rounded-2xl live-blue-soft p-3">
             <div className="min-w-0">
               <p className="text-[12px] font-semibold text-[#2F4BFF]">
                 Install this app to your Home Screen
@@ -535,7 +583,7 @@ export function LiveFeed() {
                 type="button"
                 onClick={() => setShowInstall(false)}
                 aria-label="Dismiss install prompt"
-                className="flex size-8 items-center justify-center rounded-lg text-[#7C8598]"
+                className="flex size-8 items-center justify-center rounded-lg live-subtle"
               >
                 <X className="size-3.5" />
               </button>
@@ -544,7 +592,7 @@ export function LiveFeed() {
         ) : null}
 
         {showIosHint ? (
-          <div className="mt-4 flex items-start justify-between gap-3 rounded-2xl bg-[#E9EFFF] p-3">
+          <div className="mt-4 flex items-start justify-between gap-3 rounded-2xl live-blue-soft p-3">
             <div className="min-w-0">
               <p className="text-[12px] font-semibold text-[#2F4BFF]">
                 Install this app to your Home Screen
@@ -564,7 +612,7 @@ export function LiveFeed() {
                 }
               }}
               aria-label="Dismiss install hint"
-              className="flex size-8 shrink-0 items-center justify-center rounded-lg text-[#7C8598]"
+              className="flex size-8 shrink-0 items-center justify-center rounded-lg live-subtle"
             >
               <X className="size-3.5" />
             </button>
@@ -572,12 +620,12 @@ export function LiveFeed() {
         ) : null}
 
         {showSettings ? (
-          <div className="mt-4 rounded-2xl bg-white p-4">
+          <div className="mt-4 rounded-2xl live-surface p-4">
             <div className="flex items-center justify-between">
-              <span className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#8A93A6]">
+              <span className="text-[10px] font-semibold uppercase tracking-[0.18em] live-subtle">
                 Room
               </span>
-              <span className="font-mono text-[18px] font-bold tracking-[0.28em] text-[#0B1020]">
+              <span className="font-mono text-[18px] font-bold tracking-[0.28em] text-[var(--live-ink)]">
                 {roomCode}
               </span>
             </div>
@@ -585,7 +633,7 @@ export function LiveFeed() {
               <button
                 type="button"
                 onClick={downloadNotes}
-                className="inline-flex h-9 flex-1 items-center justify-center gap-1.5 rounded-xl bg-[#F1F4FB] text-[12px] font-medium text-[#33405C]"
+                className="inline-flex h-9 flex-1 items-center justify-center gap-1.5 rounded-xl live-soft text-[12px] font-medium live-muted"
               >
                 <Download className="size-3.5" />
                 Download notes
@@ -615,12 +663,12 @@ export function LiveFeed() {
                     {current.reference}
                     {current.translation ? ` · ${current.translation}` : ""}
                   </span>
-                  <p className="mt-4 text-[25px] font-normal leading-[1.5] tracking-[-0.015em] text-[#1D2433]">
+                  <p className="mt-4 text-[25px] font-normal leading-[1.5] tracking-[-0.015em] text-[var(--live-ink)]">
                     <VerseText text={current.text} />
                   </p>
                 </>
               ) : (
-                <p className="mt-8 max-w-[300px] text-[16px] leading-relaxed text-[#8A93A6]">
+                <p className="mt-8 max-w-[300px] text-[16px] leading-relaxed live-subtle">
                   The verse being projected will appear here.
                 </p>
               )}
@@ -628,26 +676,26 @@ export function LiveFeed() {
 
             <div className="mt-8">
               <div className="flex items-center justify-between">
-                <h2 className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#8A93A6]">
+                <h2 className="text-[10px] font-semibold uppercase tracking-[0.18em] live-subtle">
                   Live transcription
                 </h2>
-                <span className="text-[10.5px] text-[#A6Aec0]">
+                <span className="text-[10.5px] live-faint">
                   {notes.length === 0 ? "Waiting" : `${notes.length} lines`}
                 </span>
               </div>
-              <div className="mt-2 max-h-[26vh] overflow-y-auto rounded-2xl bg-white p-4">
+              <div className="mt-2 max-h-[26vh] overflow-y-auto rounded-2xl live-surface p-4">
                 {notes.length === 0 ? (
-                  <p className="text-[13px] leading-relaxed text-[#A6Aec0]">
+                  <p className="text-[13px] leading-relaxed live-faint">
                     The pastor&apos;s words will show up here as they speak.
                   </p>
                 ) : (
                   <ol className="space-y-2.5">
                     {notes.map((note) => (
                       <li key={note.id} className="flex gap-2.5">
-                        <span className="mt-0.5 shrink-0 font-mono text-[10px] text-[#A6Aec0]">
+                        <span className="mt-0.5 shrink-0 font-mono text-[10px] live-faint">
                           {note.time}
                         </span>
-                        <p className="text-[13.5px] leading-relaxed text-[#33405C]">
+                        <p className="text-[13.5px] leading-relaxed live-muted">
                           {note.text}
                         </p>
                       </li>
@@ -663,19 +711,19 @@ export function LiveFeed() {
             <h1 className="text-[28px] font-semibold tracking-[-0.03em]">
               Scripture Verses
             </h1>
-            <p className="mt-1 text-[13.5px] text-[#7C8598]">
+            <p className="mt-1 text-[13.5px] live-subtle">
               Verses detected from the sermon
             </p>
 
             <div className="mt-6 space-y-6">
               {verses.length === 0 ? (
-                <p className="rounded-2xl bg-white p-5 text-[13.5px] leading-relaxed text-[#A6Aec0]">
+                <p className="rounded-2xl live-surface p-5 text-[13.5px] leading-relaxed live-faint">
                   Detected verses will collect here during the service.
                 </p>
               ) : (
                 [...verses].reverse().map((verse) => (
                   <article key={verse.id} className="flex gap-3">
-                    <span className="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-xl bg-[#E9EFFF]">
+                    <span className="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-xl live-blue-soft">
                       <BookOpen className="size-4 text-[#2F4BFF]" />
                     </span>
                     <div className="min-w-0 flex-1">
@@ -683,11 +731,11 @@ export function LiveFeed() {
                         <h2 className="text-[16px] font-semibold tracking-[-0.01em]">
                           {verse.reference}
                         </h2>
-                        <span className="shrink-0 rounded-full bg-[#EEF1F7] px-2 py-0.5 text-[10.5px] font-medium text-[#7C8598]">
+                        <span className="shrink-0 rounded-full live-soft px-2 py-0.5 text-[10.5px] font-medium live-subtle">
                           {verse.time}
                         </span>
                       </div>
-                      <p className="mt-1 line-clamp-3 text-[13.5px] leading-relaxed text-[#4A5468]">
+                      <p className="mt-1 line-clamp-3 text-[13.5px] leading-relaxed live-muted">
                         {verse.text}
                       </p>
                     </div>
