@@ -707,14 +707,14 @@ export function LiveFeed() {
           title={tab === "live" ? "Show verses" : "Show live"}
           className={
             tab === "live"
-              ? "fixed bottom-6 left-1/2 z-20 flex size-16 -translate-x-1/2 items-center justify-center rounded-2xl border-2 border-[#2F4BFF] bg-transparent transition-colors"
-              : "fixed bottom-6 left-1/2 z-20 flex size-16 -translate-x-1/2 items-center justify-center rounded-2xl border-2 border-[#22C55E] bg-transparent transition-colors"
+              ? "fixed bottom-6 left-1/2 z-20 flex size-16 -translate-x-1/2 items-center justify-center rounded-2xl border-[3px] border-[#2F4BFF] bg-transparent transition-colors"
+              : "fixed bottom-6 left-1/2 z-20 flex size-16 -translate-x-1/2 items-center justify-center rounded-2xl border-[3px] border-[#22C55E] bg-transparent transition-colors"
           }
         >
           <img
             src="/single-icon.png"
             alt=""
-            className="size-11 object-contain"
+            className="size-10 object-contain"
             draggable={false}
           />
         </button>
