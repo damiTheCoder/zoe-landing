@@ -26,10 +26,6 @@
   --font-mono: var(--font-geist-mono);
 }
 
-* {
-  border-color: var(--line);
-}
-
 html {
   scroll-behavior: smooth;
   -webkit-text-size-adjust: 100%;
