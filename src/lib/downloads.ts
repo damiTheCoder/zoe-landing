@@ -1,18 +1,14 @@
-// GitHub normalizes spaces in release asset names to periods, so the public
-// download URLs use the normalized file names. GitHub serves these with
-// `Content-Disposition: attachment`, which starts the download in place.
-export const MAC_DOWNLOAD =
-  "https://github.com/damiTheCoder/zoe-landing/releases/download/v1.1.2/Lite.Room_1.1.2_universal.dmg";
+// Installers are hosted on Vercel Blob and proxied through stable, relative
+// paths by the rewrites in next.config.ts. Keeping the URLs relative means the
+// GitHub repository can stay private without breaking public downloads.
+export const MAC_DOWNLOAD = "/Lite_Room_mac.dmg";
 
-export const WINDOWS_DOWNLOAD =
-  "https://github.com/damiTheCoder/zoe-landing/releases/download/v1.1.2/Lite.Room_1.1.2_x64_en-US.msi";
+export const WINDOWS_DOWNLOAD = "/Lite_Room_windows.msi";
 
-// Church Edition is a permanent, unlocked build published under its own tag.
-export const CHURCH_MAC_DOWNLOAD =
-  "https://github.com/damiTheCoder/zoe-landing/releases/download/v1.1.2-church/Lite.Room.Church.Edition_1.1.2_universal.dmg";
+// Church Edition is a permanent, unlocked build with its own installers.
+export const CHURCH_MAC_DOWNLOAD = "/Lite_Room_Church_mac.dmg";
 
-export const CHURCH_WINDOWS_DOWNLOAD =
-  "https://github.com/damiTheCoder/zoe-landing/releases/download/v1.1.2-church/Lite.Room.Church.Edition_1.1.2_x64_en-US.msi";
+export const CHURCH_WINDOWS_DOWNLOAD = "/Lite_Room_Church_windows.msi";
 
 export const GITHUB_REPO = "https://github.com/damiTheCoder/zoe-landing";
 export const X_PROFILE = "https://x.com/";
