@@ -136,8 +136,20 @@ export function LiveFeed() {
   const notesEndRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
-    const saved = readStoredRoom();
-    if (saved) setRoomCode(saved);
+    const params = new URLSearchParams(window.location.search);
+    const linkedRoom = (params.get("room") ?? "").toUpperCase();
+    if (ROOM_PATTERN.test(linkedRoom)) {
+      setRoomCode(linkedRoom);
+      try {
+        localStorage.setItem(ROOM_KEY, linkedRoom);
+      } catch {
+        // The room still works for this session.
+      }
+    } else {
+      const saved = readStoredRoom();
+      if (saved) setRoomCode(saved);
+    }
+    if (params.get("tab") === "verses") setTab("verses");
     setDateLabel(
       `${new Date().toLocaleDateString("en-NG", {
         month: "short",
