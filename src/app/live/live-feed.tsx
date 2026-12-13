@@ -223,7 +223,6 @@ export function LiveFeed() {
 
   useEffect(() => {
     if (!roomCode) return;
-    if (new URLSearchParams(window.location.search).has("offline")) return;
     const client = getBrowserSupabase();
     if (!client) return;
 
@@ -434,7 +433,7 @@ export function LiveFeed() {
   }
 
 
-  const toggleTab = useCallback(() => {
+  const toggleTab = () => {
     setTab((current) => (current === "live" ? "verses" : "live"));
     try {
       const Ctor =
@@ -464,7 +463,7 @@ export function LiveFeed() {
     } catch {
       // Audio is optional.
     }
-  }, []);
+  };
 
   return (
     <div className="min-h-screen bg-[#F6F7FB] text-[#0B1020]">
