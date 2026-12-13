@@ -705,15 +705,18 @@ export function LiveFeed() {
             tab === "live" ? "Switch to Scripture Verses" : "Switch to Live"
           }
           title={tab === "live" ? "Show verses" : "Show live"}
-          className="fixed bottom-6 left-1/2 z-20 flex size-16 -translate-x-1/2 items-center justify-center rounded-2xl border-[3px] bg-transparent"
+          className="fixed bottom-6 left-1/2 z-20 size-14 -translate-x-1/2 rounded-2xl p-[3px]"
           style={{
-            borderColor: tab === "live" ? "#2F4BFF" : "#22C55E",
+            background:
+              tab === "live"
+                ? "linear-gradient(135deg, #7C9BFF 0%, #2F4BFF 100%)"
+                : "linear-gradient(135deg, #4ADE80 0%, #15803D 100%)",
           }}
         >
           <img
             src="/single-icon.png"
             alt=""
-            className="size-10 object-contain"
+            className="size-full rounded-[9px] object-contain"
             draggable={false}
           />
         </button>
