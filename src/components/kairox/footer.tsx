@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-import { GITHUB_REPO, X_PROFILE } from "@/lib/downloads";
+import { X_PROFILE } from "@/lib/downloads";
 
 const menu = [
   { label: "Features", href: "#services" },
@@ -14,7 +14,7 @@ const contact = [
   { label: "Download", href: "#downloads" },
   { label: "Live Service", href: "/live" },
   { label: "Local Church", href: "/church" },
-  { label: "GitHub", href: GITHUB_REPO, external: true },
+  { label: "Contact", href: "mailto:hello@literoom.app", external: true },
   { label: "X / Twitter", href: X_PROFILE, external: true },
 ];
 
