@@ -223,6 +223,7 @@ export function LiveFeed() {
 
   useEffect(() => {
     if (!roomCode) return;
+    if (new URLSearchParams(window.location.search).has("offline")) return;
     const client = getBrowserSupabase();
     if (!client) return;
 
