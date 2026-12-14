@@ -23,7 +23,10 @@ export function KairoxNav() {
     if (!hero) return;
 
     const update = () => {
-      setSolid(hero.getBoundingClientRect().bottom <= 72);
+      // The hero's last ~7% fades to white, so hand over to the solid bar
+      // before that pale band slides up behind the nav.
+      const fade = hero.offsetHeight * 0.07;
+      setSolid(hero.getBoundingClientRect().bottom <= fade + 72);
     };
 
     update();
