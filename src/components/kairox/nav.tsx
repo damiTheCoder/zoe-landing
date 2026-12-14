@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Menu, X } from "lucide-react";
 
@@ -14,9 +14,33 @@ const links = [
 
 export function KairoxNav() {
   const [open, setOpen] = useState(false);
+  // The nav sits on the dark hero artwork at the top of the page, then turns
+  // into a solid white bar once the hero scrolls past.
+  const [solid, setSolid] = useState(false);
+
+  useEffect(() => {
+    const hero = document.getElementById("hero");
+    if (!hero) return;
+
+    const update = () => {
+      setSolid(hero.getBoundingClientRect().bottom <= 72);
+    };
+
+    update();
+    window.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update);
+    return () => {
+      window.removeEventListener("scroll", update);
+      window.removeEventListener("resize", update);
+    };
+  }, []);
 
   return (
-    <header className="sticky top-0 z-50 bg-white/90 backdrop-blur">
+    <header
+      className={`sticky top-0 z-50 transition-colors duration-300 ${
+        solid ? "bg-white/90 backdrop-blur" : "bg-transparent"
+      }`}
+    >
       <div className="mx-auto flex h-16 w-full max-w-[1200px] items-center justify-between px-5 sm:px-6">
         <Link href="/" className="flex items-center gap-2">
           <img
@@ -24,7 +48,11 @@ export function KairoxNav() {
             alt=""
             className="h-8 w-8 object-contain"
           />
-          <span className="text-[17px] font-semibold tracking-[-0.02em] text-black">
+          <span
+            className={`text-[17px] font-semibold tracking-[-0.02em] ${
+              solid ? "text-black" : "text-white"
+            }`}
+          >
             Lite Room
           </span>
         </Link>
@@ -34,7 +62,11 @@ export function KairoxNav() {
             <a
               key={link.href}
               href={link.href}
-              className="text-[13px] font-medium text-black transition-opacity hover:opacity-60"
+              className={`text-[13px] font-medium transition-opacity ${
+                solid
+                  ? "text-black hover:opacity-60"
+                  : "text-white/85 hover:text-white"
+              }`}
             >
               {link.label}
             </a>
@@ -44,7 +76,11 @@ export function KairoxNav() {
         <div className="hidden items-center gap-5 md:flex">
           <Link
             href="/live"
-            className="text-[13px] font-medium text-black transition-opacity hover:opacity-60"
+            className={`text-[13px] font-medium transition-opacity ${
+              solid
+                ? "text-black hover:opacity-60"
+                : "text-white/85 hover:text-white"
+            }`}
           >
             Live service
           </Link>
@@ -60,7 +96,9 @@ export function KairoxNav() {
           type="button"
           onClick={() => setOpen((value) => !value)}
           aria-label={open ? "Close menu" : "Open menu"}
-          className="inline-flex size-9 items-center justify-center rounded-full bg-[#F3F6FF] text-black md:hidden"
+          className={`inline-flex size-9 items-center justify-center rounded-full transition-colors md:hidden ${
+            solid ? "bg-[#F3F6FF] text-black" : "bg-white/10 text-white"
+          }`}
         >
           {open ? <X className="size-4" /> : <Menu className="size-4" />}
         </button>
