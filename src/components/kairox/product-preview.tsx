@@ -254,7 +254,7 @@ function PhoneMockup() {
       />
 
       <div className="relative w-[286px] rounded-[46px] border border-white/15 bg-[#161618] p-[9px] shadow-[0_40px_80px_-30px_rgba(0,0,0,0.9)]">
-        <div className="relative overflow-hidden rounded-[37px] bg-[#08080a]">
+        <div className="room-notes relative overflow-hidden rounded-[37px] bg-[#08080a]">
           {/* Status bar */}
           <div className="relative flex items-center justify-between px-7 pb-1 pt-4 text-white">
             <span className="text-[12px] font-semibold tracking-[-0.01em]">

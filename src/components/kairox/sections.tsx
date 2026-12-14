@@ -174,7 +174,7 @@ export function KairoxSections() {
       <section className="relative isolate overflow-hidden bg-white">
         {/* The artwork fades into the white nav above and the white page
             below, so neither edge ends on a hard dark line. */}
-        <div className="pointer-events-none absolute inset-0 [mask-image:linear-gradient(to_bottom,transparent_0%,black_14%,black_84%,transparent_100%)] [-webkit-mask-image:linear-gradient(to_bottom,transparent_0%,black_14%,black_84%,transparent_100%)]">
+        <div className="pointer-events-none absolute inset-0 [mask-image:linear-gradient(to_bottom,transparent_0%,black_4%,black_93%,transparent_100%)] [-webkit-mask-image:linear-gradient(to_bottom,transparent_0%,black_4%,black_93%,transparent_100%)]">
           <Image
             src="/hero-panels.jpg"
             alt=""

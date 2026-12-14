@@ -373,7 +373,7 @@ export function LiveFeed() {
 
   if (!roomCode) {
     return (
-      <div className="live-page min-h-screen" data-theme={theme}>
+      <div className="live-page room-notes min-h-screen" data-theme={theme}>
         <div className="mx-auto flex min-h-screen w-full max-w-[480px] flex-col px-5 pb-10 pt-8">
           <div className="flex items-center gap-2.5">
             <Image
@@ -496,7 +496,7 @@ export function LiveFeed() {
   };
 
   return (
-    <div className="live-page min-h-screen" data-theme={theme}>
+    <div className="live-page room-notes min-h-screen" data-theme={theme}>
       <div className="mx-auto flex min-h-screen w-full max-w-[480px] flex-col px-5 pb-36 pt-6">
         <header className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
