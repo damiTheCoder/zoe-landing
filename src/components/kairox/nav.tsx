@@ -24,7 +24,7 @@ export function KairoxNav() {
             alt=""
             className="h-8 w-8 object-contain"
           />
-          <span className="text-[17px] font-semibold tracking-[-0.02em] text-[#0B1020]">
+          <span className="text-[17px] font-semibold tracking-[-0.02em] text-black">
             Lite Room
           </span>
         </Link>
@@ -34,7 +34,7 @@ export function KairoxNav() {
             <a
               key={link.href}
               href={link.href}
-              className="text-[13px] font-medium text-[#5B6478] transition-colors hover:text-[#0B1020]"
+              className="text-[13px] font-medium text-black transition-opacity hover:opacity-60"
             >
               {link.label}
             </a>
@@ -44,7 +44,7 @@ export function KairoxNav() {
         <div className="hidden items-center gap-5 md:flex">
           <Link
             href="/live"
-            className="text-[13px] font-medium text-[#5B6478] transition-colors hover:text-[#0B1020]"
+            className="text-[13px] font-medium text-black transition-opacity hover:opacity-60"
           >
             Live service
           </Link>
@@ -60,7 +60,7 @@ export function KairoxNav() {
           type="button"
           onClick={() => setOpen((value) => !value)}
           aria-label={open ? "Close menu" : "Open menu"}
-          className="inline-flex size-9 items-center justify-center rounded-full bg-[#F3F6FF] text-[#0B1020] md:hidden"
+          className="inline-flex size-9 items-center justify-center rounded-full bg-[#F3F6FF] text-black md:hidden"
         >
           {open ? <X className="size-4" /> : <Menu className="size-4" />}
         </button>
@@ -74,7 +74,7 @@ export function KairoxNav() {
                 key={link.href}
                 href={link.href}
                 onClick={() => setOpen(false)}
-                className="py-3 text-[15px] text-[#0B1020]"
+                className="py-3 text-[15px] text-black"
               >
                 {link.label}
               </a>
@@ -82,7 +82,7 @@ export function KairoxNav() {
             <Link
               href="/live"
               onClick={() => setOpen(false)}
-              className="py-3 text-[15px] text-[#0B1020]"
+              className="py-3 text-[15px] text-black"
             >
               Live service
             </Link>
