@@ -155,11 +155,14 @@ function DetectionCard({
 
 export function ProductPreviewSection() {
   return (
-    <section aria-labelledby="preview-heading" className="bg-white">
+    <section
+      aria-labelledby="preview-heading"
+      className="relative -mb-px bg-[#05060a]"
+    >
       <h2 id="preview-heading" className="sr-only">
         Lite Room live transcription and recent scripture detections
       </h2>
-      <div className="mx-auto w-full max-w-[1200px] px-5 pb-16 pt-2 sm:px-6 md:pb-24">
+      <div className="mx-auto w-full max-w-[1200px] px-5 pb-8 pt-2 sm:px-6 md:pb-10">
         <div className="relative overflow-hidden rounded-[28px] bg-[#05060a] p-2 shadow-[0_60px_120px_-70px_rgba(47,75,255,0.55)] sm:p-3">
           <div
             aria-hidden="true"
@@ -313,6 +316,12 @@ export function ProductPreviewSection() {
           </div>
         </div>
       </div>
+
+      {/* Return from the dark hero band to the white page below. */}
+      <div
+        aria-hidden="true"
+        className="h-12 w-full bg-[linear-gradient(to_bottom,rgba(5,6,10,0)_0%,#ffffff_100%)] md:h-16"
+      />
     </section>
   );
 }

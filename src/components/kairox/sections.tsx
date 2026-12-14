@@ -173,10 +173,10 @@ export function KairoxSections() {
       {/* Hero ------------------------------------------------------------ */}
       <section
         id="hero"
-        className="relative isolate -mt-16 overflow-hidden bg-white"
+        className="relative isolate -mt-16 overflow-hidden bg-[#05060a]"
       >
         {/* The artwork starts at the very top of the page, behind the
-            transparent nav, and fades into the white page at the bottom. */}
+            transparent nav, and fades into the dark preview band below. */}
         <div className="pointer-events-none absolute inset-0 [mask-image:linear-gradient(to_bottom,black_0%,black_93%,transparent_100%)] [-webkit-mask-image:linear-gradient(to_bottom,black_0%,black_93%,transparent_100%)]">
           <Image
             src="/hero-panels.jpg"
