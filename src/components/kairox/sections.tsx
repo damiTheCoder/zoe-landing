@@ -20,6 +20,7 @@ import {
   MAC_DOWNLOAD,
   WINDOWS_DOWNLOAD,
 } from "@/lib/downloads";
+import { ProductPreviewSection } from "@/components/kairox/product-preview";
 
 const SUBSCRIBE_URL = "https://paystack.shop/pay/79rwwcpkrb";
 
@@ -170,19 +171,23 @@ export function KairoxSections() {
   return (
     <>
       {/* Hero ------------------------------------------------------------ */}
-      <section className="relative isolate overflow-hidden bg-[#08080a]">
-        <Image
-          src="/hero-panels.jpg"
-          alt=""
-          fill
-          priority
-          sizes="100vw"
-          className="object-cover object-center"
-        />
-        <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(6,7,10,0.9)_0%,rgba(6,7,10,0.6)_40%,rgba(6,7,10,0.18)_100%)]" />
-        <div className="absolute inset-0 bg-[linear-gradient(0deg,rgba(6,7,10,0.5)_0%,transparent_45%)]" />
+      <section className="relative isolate overflow-hidden bg-white">
+        {/* The artwork fades into the white nav above and the white page
+            below, so neither edge ends on a hard dark line. */}
+        <div className="pointer-events-none absolute inset-0 [mask-image:linear-gradient(to_bottom,transparent_0%,black_14%,black_84%,transparent_100%)] [-webkit-mask-image:linear-gradient(to_bottom,transparent_0%,black_14%,black_84%,transparent_100%)]">
+          <Image
+            src="/hero-panels.jpg"
+            alt=""
+            fill
+            priority
+            sizes="100vw"
+            className="object-cover object-center"
+          />
+          <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(6,7,10,0.9)_0%,rgba(6,7,10,0.6)_40%,rgba(6,7,10,0.18)_100%)]" />
+          <div className="absolute inset-0 bg-[linear-gradient(0deg,rgba(6,7,10,0.5)_0%,transparent_45%)]" />
+        </div>
 
-        <div className="relative mx-auto flex min-h-[560px] w-full max-w-[1200px] flex-col justify-end px-5 pb-16 pt-28 sm:px-6 md:min-h-[660px] md:justify-center md:pb-24">
+        <div className="relative mx-auto flex min-h-[560px] w-full max-w-[1200px] flex-col justify-end px-5 pb-24 pt-28 sm:px-6 md:min-h-[660px] md:justify-center md:pb-24">
           <h1 className="max-w-[820px] text-[38px] font-normal leading-[1.08] tracking-[-0.045em] text-white md:text-[62px]">
             The verse is on screen before they finish the sentence.
           </h1>
@@ -207,6 +212,9 @@ export function KairoxSections() {
           </div>
         </div>
       </section>
+
+      {/* Product preview ------------------------------------------------- */}
+      <ProductPreviewSection />
 
       {/* Problem --------------------------------------------------------- */}
       <section id="services" className="bg-white">
