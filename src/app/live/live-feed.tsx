@@ -8,8 +8,10 @@ import {
   BookOpen,
   Download,
   LogOut,
+  MonitorPlay,
   Moon,
   Settings,
+  Smartphone,
   Sun,
   TriangleAlert,
   X,
@@ -34,7 +36,7 @@ type VerseItem = {
   time: string;
 };
 
-type Tab = "live" | "verses";
+type Tab = "live" | "verses" | "projector";
 
 type BeforeInstallPromptEvent = Event & {
   prompt: () => Promise<void>;
@@ -43,6 +45,18 @@ type BeforeInstallPromptEvent = Event & {
 
 const ROOM_KEY = "literoom:live-room";
 const ROOM_PATTERN = /^[A-Z0-9]{4}$/;
+
+const TABS: { id: Tab; label: string; short: string }[] = [
+  { id: "live", label: "Live transcription", short: "Transcription" },
+  { id: "verses", label: "Scripture verse", short: "Scripture" },
+  { id: "projector", label: "Projector", short: "Projector" },
+];
+
+const TAB_LABEL: Record<Tab, string> = {
+  live: "live transcription",
+  verses: "scripture verses",
+  projector: "the projector",
+};
 
 function noteKey(roomCode: string) {
   return `literoom:live-notes:${roomCode}`;
@@ -83,41 +97,6 @@ function readStoredRoom(): string | null {
   }
 }
 
-function Waveform() {
-  return (
-    <div className="flex h-16 items-center justify-center gap-[3px]" aria-hidden>
-      {Array.from({ length: 40 }).map((_, index) => {
-        const envelope = Math.sin((Math.PI * (index + 1)) / 41) ** 0.8;
-        return (
-          <span
-            key={index}
-            className="w-[3px] rounded-full bg-[linear-gradient(180deg,#d1d5db_0%,#9ca3af_60%,#6b7280_100%)]"
-            style={{
-              height: `${6 + envelope * 46}px`,
-              transformOrigin: "center",
-              animation: `live-wave ${0.9 + (index % 5) * 0.12}s ease-in-out ${
-                (index % 7) * 0.06
-              }s infinite`,
-            }}
-          />
-        );
-      })}
-    </div>
-  );
-}
-
-function VerseText({ text }: { text: string }) {
-  const words = text.trim().split(/\s+/);
-  if (words.length < 3) return <>{text}</>;
-  const head = words.slice(0, -2).join(" ");
-  const tail = words.slice(-2).join(" ");
-  return (
-    <>
-      {head} <span className="text-[#2F4BFF]">{tail}</span>
-    </>
-  );
-}
-
 export function LiveFeed() {
   const [roomCode, setRoomCode] = useState<string | null>(null);
   const [codeInput, setCodeInput] = useState("");
@@ -129,20 +108,21 @@ export function LiveFeed() {
   const [connected, setConnected] = useState(false);
   const [showSettings, setShowSettings] = useState(false);
   const [loadedRoom, setLoadedRoom] = useState<string | null>(null);
-  const [dateLabel, setDateLabel] = useState("");
+  const [serviceDate, setServiceDate] = useState("");
+  const [rippleKey, setRippleKey] = useState(-1);
+  const [spin, setSpin] = useState(0);
   const [installEvent, setInstallEvent] =
     useState<BeforeInstallPromptEvent | null>(null);
   const [showInstall, setShowInstall] = useState(false);
   const [showIosHint, setShowIosHint] = useState(false);
-  const [theme, setThemeState] = useState<"light" | "dark">("light");
+  const [theme, setThemeState] = useState<"light" | "dark">("dark");
 
   const notesEndRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     try {
-      if (localStorage.getItem("literoom:theme") === "dark") {
-        setThemeState("dark");
-      }
+      const saved = localStorage.getItem("literoom:theme");
+      if (saved === "light" || saved === "dark") setThemeState(saved);
     } catch {
       // Storage is optional.
     }
@@ -171,7 +151,10 @@ export function LiveFeed() {
       const saved = readStoredRoom();
       if (saved) setRoomCode(saved);
     }
-    if (params.get("tab") === "verses") setTab("verses");
+    const linkedTab = params.get("tab");
+    if (linkedTab === "verses" || linkedTab === "projector") {
+      setTab(linkedTab);
+    }
     if (params.get("theme") === "dark") {
       setThemeState("dark");
       try {
@@ -179,13 +162,22 @@ export function LiveFeed() {
       } catch {
         // Storage is optional.
       }
+    } else if (params.get("theme") === "light") {
+      setThemeState("light");
+      try {
+        localStorage.setItem("literoom:theme", "light");
+      } catch {
+        // Storage is optional.
+      }
     }
-    setDateLabel(
-      `${new Date().toLocaleDateString("en-NG", {
-        month: "short",
-        day: "numeric",
-        year: "numeric",
-      })} · ${clockTime()}`,
+    setServiceDate(
+      new Date()
+        .toLocaleDateString("en-GB", {
+          day: "numeric",
+          month: "long",
+          year: "numeric",
+        })
+        .toUpperCase(),
     );
   }, []);
 
@@ -229,8 +221,10 @@ export function LiveFeed() {
       return;
     }
     setNotes(loadStored<Note>(noteKey(roomCode)));
-    setVerses(loadStored<VerseItem>(verseKey(roomCode)));
-    setCurrent(null);
+    const storedVerses = loadStored<VerseItem>(verseKey(roomCode));
+    setVerses(storedVerses);
+    // Keep mirroring the last projected verse after a reload.
+    setCurrent(storedVerses[storedVerses.length - 1] ?? null);
     setLoadedRoom(roomCode);
   }, [roomCode]);
 
@@ -286,7 +280,6 @@ export function LiveFeed() {
             }
             return [...list.slice(-59), item];
           });
-          setTab("live");
           return;
         }
 
@@ -370,6 +363,52 @@ export function LiveFeed() {
     URL.revokeObjectURL(url);
   }, [notes, roomCode]);
 
+  const playClick = useCallback(() => {
+    try {
+      const Ctor =
+        window.AudioContext ??
+        (window as unknown as { webkitAudioContext?: typeof AudioContext })
+          .webkitAudioContext;
+      if (!Ctor) return;
+      const context = new Ctor();
+      const oscillator = context.createOscillator();
+      const gain = context.createGain();
+      oscillator.type = "sine";
+      oscillator.frequency.value = 720;
+      gain.gain.setValueAtTime(0.0001, context.currentTime);
+      gain.gain.exponentialRampToValueAtTime(
+        0.12,
+        context.currentTime + 0.012,
+      );
+      gain.gain.exponentialRampToValueAtTime(
+        0.0001,
+        context.currentTime + 0.14,
+      );
+      oscillator.connect(gain);
+      gain.connect(context.destination);
+      oscillator.start();
+      oscillator.stop(context.currentTime + 0.16);
+      window.setTimeout(() => void context.close(), 400);
+    } catch {
+      // Audio is optional.
+    }
+  }, []);
+
+  const selectTab = useCallback(
+    (next: Tab) => {
+      setTab(next);
+      setRippleKey((key) => key + 1);
+      playClick();
+    },
+    [playClick],
+  );
+
+  const cycleTab = useCallback(() => {
+    const next: Tab =
+      tab === "live" ? "verses" : tab === "verses" ? "projector" : "live";
+    setSpin((value) => value + 120);
+    selectTab(next);
+  }, [selectTab, tab]);
 
   if (!roomCode) {
     return (
@@ -395,13 +434,13 @@ export function LiveFeed() {
             Lite Room.
           </h1>
           <p className="mt-3 max-w-[340px] text-[14.5px] leading-relaxed live-muted">
-            Enter the Room Code shown on the screen to follow the sermon notes
-            and the verse being projected.
+            Enter the Room Code shown on the screen to follow the sermon notes,
+            the scripture and the verse being projected.
           </p>
 
           <form
             onSubmit={joinRoom}
-            className="mt-8 rounded-3xl live-surface p-6"
+            className="mt-8 rounded-3xl border border-[var(--live-line)] live-surface p-6"
           >
             <label
               htmlFor="room-code"
@@ -426,7 +465,7 @@ export function LiveFeed() {
               autoCapitalize="characters"
               spellCheck={false}
               maxLength={4}
-              className="mt-3 h-16 w-full rounded-2xl live-soft text-center font-mono text-[30px] font-bold uppercase tracking-[0.5em] text-[var(--live-ink)] outline-none placeholder:text-[var(--live-faint)] focus:ring-2 focus:ring-[#2F4BFF]/30"
+              className="mt-3 h-16 w-full rounded-2xl border border-[var(--live-line)] live-soft pl-[0.34em] text-center font-mono text-[26px] font-bold uppercase tracking-[0.34em] text-[var(--live-ink)] outline-none placeholder:text-[var(--live-faint)] focus:border-[#2F4BFF]/40 focus:ring-2 focus:ring-[#2F4BFF]/25"
             />
 
             {joinError ? (
@@ -462,42 +501,14 @@ export function LiveFeed() {
     );
   }
 
-
-  const toggleTab = () => {
-    setTab((current) => (current === "live" ? "verses" : "live"));
-    try {
-      const Ctor =
-        window.AudioContext ??
-        (window as unknown as { webkitAudioContext?: typeof AudioContext })
-          .webkitAudioContext;
-      if (!Ctor) return;
-      const context = new Ctor();
-      const oscillator = context.createOscillator();
-      const gain = context.createGain();
-      oscillator.type = "sine";
-      oscillator.frequency.value = 720;
-      gain.gain.setValueAtTime(0.0001, context.currentTime);
-      gain.gain.exponentialRampToValueAtTime(
-        0.12,
-        context.currentTime + 0.012,
-      );
-      gain.gain.exponentialRampToValueAtTime(
-        0.0001,
-        context.currentTime + 0.14,
-      );
-      oscillator.connect(gain);
-      gain.connect(context.destination);
-      oscillator.start();
-      oscillator.stop(context.currentTime + 0.16);
-      window.setTimeout(() => void context.close(), 400);
-    } catch {
-      // Audio is optional.
-    }
-  };
+  const tabIndex = TABS.findIndex((item) => item.id === tab);
+  const nextTab: Tab =
+    tab === "live" ? "verses" : tab === "verses" ? "projector" : "live";
+  const nextShort = TABS.find((item) => item.id === nextTab)?.short ?? "Next";
 
   return (
     <div className="live-page room-notes min-h-screen" data-theme={theme}>
-      <div className="mx-auto flex min-h-screen w-full max-w-[480px] flex-col px-5 pb-36 pt-6">
+      <div className="mx-auto flex min-h-screen w-full max-w-[480px] flex-col px-5 pb-44 pt-6">
         <header className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
             <Image
@@ -540,67 +551,36 @@ export function LiveFeed() {
           </div>
         </header>
 
-        <div className="mt-4 flex items-center gap-2.5 text-[11.5px] font-medium live-muted">
-          <span
-            className={
-              connected
-                ? "inline-flex items-center gap-1.5 rounded-full live-blue-soft px-2.5 py-1 text-[11px] font-semibold text-[#2F4BFF]"
-                : "inline-flex items-center gap-1.5 rounded-full bg-[#FFF1E0] px-2.5 py-1 text-[11px] font-semibold text-[#A05A00]"
-            }
-          >
-            <span
-              className={
-                connected
-                  ? "size-1.5 rounded-full bg-[#2F4BFF]"
-                  : "size-1.5 rounded-full bg-[#D97706]"
-              }
-            />
-            {connected ? "Live" : "Connecting"}
-          </span>
-          <span className="live-faint">|</span>
-          <span>{dateLabel}</span>
-        </div>
-
         {showInstall ? (
-          <div className="mt-4 flex items-start justify-between gap-3 rounded-2xl live-blue-soft p-3">
-            <div className="min-w-0">
-              <p className="text-[12px] font-semibold text-[#2F4BFF]">
-                Install this app to your Home Screen
-              </p>
-              <p className="mt-0.5 text-[11px] leading-relaxed text-[#4A5878]">
-                Keep the notes and verses one tap away.
-              </p>
-            </div>
-            <div className="flex shrink-0 items-center gap-1">
-              <button
-                type="button"
-                onClick={installApp}
-                className="h-8 rounded-lg bg-[#2F4BFF] px-3 text-[11px] font-semibold text-white"
-              >
-                Install
-              </button>
-              <button
-                type="button"
-                onClick={() => setShowInstall(false)}
-                aria-label="Dismiss install prompt"
-                className="flex size-8 items-center justify-center rounded-lg live-subtle"
-              >
-                <X className="size-3.5" />
-              </button>
-            </div>
+          <div className="mt-3 flex items-center gap-2 rounded-full border border-[var(--live-line)] bg-[var(--live-soft)] py-1.5 pl-3 pr-1.5">
+            <Smartphone className="size-3.5 shrink-0 text-[#7C9BFF]" />
+            <p className="min-w-0 flex-1 truncate text-[11px] live-muted">
+              Add Lite Room to your Home Screen
+            </p>
+            <button
+              type="button"
+              onClick={installApp}
+              className="h-7 shrink-0 rounded-full bg-[#2F4BFF] px-3 text-[10.5px] font-semibold text-white transition-colors hover:bg-[#2540e0]"
+            >
+              Install
+            </button>
+            <button
+              type="button"
+              onClick={() => setShowInstall(false)}
+              aria-label="Dismiss install prompt"
+              className="flex size-7 shrink-0 items-center justify-center rounded-full live-subtle transition-colors hover:text-[var(--live-ink)]"
+            >
+              <X className="size-3" />
+            </button>
           </div>
         ) : null}
 
         {showIosHint ? (
-          <div className="mt-4 flex items-start justify-between gap-3 rounded-2xl live-blue-soft p-3">
-            <div className="min-w-0">
-              <p className="text-[12px] font-semibold text-[#2F4BFF]">
-                Install this app to your Home Screen
-              </p>
-              <p className="mt-0.5 text-[11px] leading-relaxed text-[#4A5878]">
-                In Safari, tap Share then “Add to Home Screen”.
-              </p>
-            </div>
+          <div className="mt-3 flex items-center gap-2 rounded-full border border-[var(--live-line)] bg-[var(--live-soft)] py-1.5 pl-3 pr-1.5">
+            <Smartphone className="size-3.5 shrink-0 text-[#7C9BFF]" />
+            <p className="min-w-0 flex-1 truncate text-[11px] live-muted">
+              Safari: Share, then “Add to Home Screen”
+            </p>
             <button
               type="button"
               onClick={() => {
@@ -612,15 +592,15 @@ export function LiveFeed() {
                 }
               }}
               aria-label="Dismiss install hint"
-              className="flex size-8 shrink-0 items-center justify-center rounded-lg live-subtle"
+              className="flex size-7 shrink-0 items-center justify-center rounded-full live-subtle transition-colors hover:text-[var(--live-ink)]"
             >
-              <X className="size-3.5" />
+              <X className="size-3" />
             </button>
           </div>
         ) : null}
 
         {showSettings ? (
-          <div className="mt-4 rounded-2xl live-surface p-4">
+          <div className="mt-3 rounded-2xl border border-[var(--live-line)] live-surface p-4">
             <div className="flex items-center justify-between">
               <span className="text-[10px] font-semibold uppercase tracking-[0.18em] live-subtle">
                 Room
@@ -650,49 +630,117 @@ export function LiveFeed() {
           </div>
         ) : null}
 
-        {tab === "live" ? (
-          <div className="flex flex-1 flex-col">
-            <div className="mt-6">
-              <Waveform />
-            </div>
+        {/* Service header ------------------------------------------------ */}
+        <section className="mt-8">
+          <div className="flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.2em]">
+            <span className="live-muted">{serviceDate}</span>
+            <span className="live-faint">·</span>
+            <span className="inline-flex items-center gap-1.5 live-subtle">
+              <span
+                className={
+                  connected
+                    ? "size-1.5 rounded-full bg-emerald-500"
+                    : "size-1.5 rounded-full bg-amber-500"
+                }
+              />
+              {connected ? "Live service" : "Connecting"}
+            </span>
+          </div>
+          <h1 className="mt-3 text-[30px] font-semibold leading-[1.05] tracking-[-0.03em] text-[var(--live-ink)]">
+            Live service
+          </h1>
+          <p className="mt-2 text-[15px] leading-none live-muted">
+            Room{" "}
+            <span className="font-mono font-semibold tracking-[0.16em] text-[var(--live-ink)]">
+              {roomCode}
+            </span>
+          </p>
+        </section>
 
-            <div className="mt-2 flex flex-1 flex-col items-center text-center">
-              {current ? (
-                <>
-                  <span className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#2F4BFF]">
-                    {current.reference}
-                    {current.translation ? ` · ${current.translation}` : ""}
-                  </span>
-                  <p className="mt-4 text-[25px] font-normal leading-[1.5] tracking-[-0.015em] text-[var(--live-ink)]">
-                    <VerseText text={current.text} />
-                  </p>
-                </>
-              ) : (
-                <p className="mt-8 max-w-[300px] text-[16px] leading-relaxed live-subtle">
-                  The verse being projected will appear here.
-                </p>
-              )}
-            </div>
+        {/* Tabs: a sliding pill sitting under a status line -------------- */}
+        <div className="mt-7">
+          <div className="h-px w-full bg-[var(--live-line)]" />
+          <div className="relative mt-3 grid grid-cols-3" role="tablist">
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute top-0 h-10 overflow-hidden rounded-full bg-[linear-gradient(135deg,#FB923C_0%,#C2410C_100%)] shadow-[0_12px_26px_-12px_rgba(249,115,22,0.8)] transition-[left] duration-300 ease-out"
+              style={{
+                left: `calc(${tabIndex} * (100% / 3) + 4px)`,
+                width: "calc(100% / 3 - 8px)",
+              }}
+            >
+              {rippleKey >= 0 ? (
+                <span
+                  key={rippleKey}
+                  className="absolute inset-0 rounded-full bg-white/25"
+                  style={{
+                    animation: "live-tab-ripple 380ms ease-out forwards",
+                    opacity: 0,
+                  }}
+                />
+              ) : null}
+            </span>
+            {TABS.map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                role="tab"
+                aria-selected={tab === item.id}
+                aria-label={item.label}
+                onClick={() => selectTab(item.id)}
+                className={`relative z-10 h-10 rounded-full px-1 text-[12px] font-semibold tracking-[-0.01em] transition-colors duration-200 ${
+                  tab === item.id ? "text-white" : "text-[var(--live-muted)]"
+                }`}
+              >
+                {item.short}
+              </button>
+            ))}
+          </div>
+        </div>
 
-            <div className="mt-8">
+        <div
+          key={tab}
+          className="mt-5 flex flex-1 flex-col"
+          style={{ animation: "live-panel-in 240ms ease-out" }}
+        >
+          {tab === "live" ? (
+            <div className="flex flex-1 flex-col">
               <div className="flex items-center justify-between">
-                <h2 className="text-[10px] font-semibold uppercase tracking-[0.18em] live-subtle">
-                  Live transcription
-                </h2>
+                <div className="flex items-center gap-2">
+                  <span className="relative flex size-2">
+                    <span
+                      className={`absolute inline-flex size-full rounded-full opacity-60 ${
+                        connected ? "animate-ping bg-emerald-500" : "bg-amber-500"
+                      }`}
+                    />
+                    <span
+                      className={`relative inline-flex size-2 rounded-full ${
+                        connected ? "bg-emerald-500" : "bg-amber-500"
+                      }`}
+                    />
+                  </span>
+                  <span className="text-[10px] font-semibold uppercase tracking-[0.18em] live-subtle">
+                    {connected ? "Listening live" : "Connecting"}
+                  </span>
+                </div>
                 <span className="text-[10.5px] live-faint">
                   {notes.length === 0 ? "Waiting" : `${notes.length} lines`}
                 </span>
               </div>
-              <div className="mt-2 max-h-[26vh] overflow-y-auto rounded-2xl live-surface p-4">
+
+              <div className="mt-3 max-h-[52vh] min-h-[220px] overflow-y-auto rounded-2xl live-surface p-4">
                 {notes.length === 0 ? (
-                  <p className="text-[13px] leading-relaxed live-faint">
-                    The pastor&apos;s words will show up here as they speak.
-                  </p>
+                  <div className="flex min-h-[180px] flex-col items-center justify-center text-center">
+                    <AudioLines className="size-6 text-[var(--live-faint)]" />
+                    <p className="mt-3 max-w-[240px] text-[13px] leading-relaxed live-faint">
+                      The pastor&apos;s words will appear here as they speak.
+                    </p>
+                  </div>
                 ) : (
-                  <ol className="space-y-2.5">
+                  <ol className="space-y-3">
                     {notes.map((note) => (
                       <li key={note.id} className="flex gap-2.5">
-                        <span className="mt-0.5 shrink-0 font-mono text-[10px] live-faint">
+                        <span className="mt-1 shrink-0 font-mono text-[9.5px] live-faint">
                           {note.time}
                         </span>
                         <p className="text-[13.5px] leading-relaxed live-muted">
@@ -704,70 +752,233 @@ export function LiveFeed() {
                 )}
                 <div ref={notesEndRef} />
               </div>
-            </div>
-          </div>
-        ) : (
-          <div className="mt-6 flex-1">
-            <h1 className="text-[28px] font-semibold tracking-[-0.03em]">
-              Scripture Verses
-            </h1>
-            <p className="mt-1 text-[13.5px] live-subtle">
-              Verses detected from the sermon
-            </p>
 
-            <div className="mt-6 space-y-6">
-              {verses.length === 0 ? (
-                <p className="rounded-2xl live-surface p-5 text-[13.5px] leading-relaxed live-faint">
-                  Detected verses will collect here during the service.
-                </p>
-              ) : (
-                [...verses].reverse().map((verse) => (
-                  <article key={verse.id} className="flex gap-3">
-                    <span className="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-xl live-blue-soft">
-                      <BookOpen className="size-4 text-[#2F4BFF]" />
-                    </span>
-                    <div className="min-w-0 flex-1">
-                      <div className="flex items-baseline justify-between gap-2">
-                        <h2 className="text-[16px] font-semibold tracking-[-0.01em]">
-                          {verse.reference}
-                        </h2>
-                        <span className="shrink-0 rounded-full live-soft px-2 py-0.5 text-[10.5px] font-medium live-subtle">
-                          {verse.time}
-                        </span>
-                      </div>
-                      <p className="mt-1 line-clamp-3 text-[13.5px] leading-relaxed live-muted">
-                        {verse.text}
-                      </p>
+              {notes.length > 0 ? (
+                <button
+                  type="button"
+                  onClick={downloadNotes}
+                  className="mt-3 inline-flex h-9 items-center justify-center gap-1.5 rounded-xl live-soft text-[11.5px] font-medium live-subtle"
+                >
+                  <Download className="size-3.5" />
+                  Download notes
+                </button>
+              ) : null}
+            </div>
+          ) : null}
+
+          {tab === "verses" ? (
+            <div className="flex flex-1 flex-col">
+              <div className="flex items-center justify-between">
+                <span className="text-[10px] font-semibold uppercase tracking-[0.18em] live-subtle">
+                  Detected verses
+                </span>
+                <span className="text-[10.5px] live-faint">
+                  {verses.length === 0 ? "None yet" : `${verses.length} found`}
+                </span>
+              </div>
+
+              <div className="mt-3 space-y-2.5">
+                {verses.length === 0 ? (
+                  <div className="flex min-h-[220px] flex-col items-center justify-center rounded-2xl live-surface p-5 text-center">
+                    <BookOpen className="size-6 text-[var(--live-faint)]" />
+                    <p className="mt-3 max-w-[240px] text-[13px] leading-relaxed live-faint">
+                      Verses detected from the sermon will collect here.
+                    </p>
+                  </div>
+                ) : (
+                  [...verses].reverse().map((verse) => {
+                    const onScreen =
+                      current?.reference === verse.reference &&
+                      current?.text === verse.text;
+                    return (
+                      <article
+                        key={verse.id}
+                        className={`rounded-2xl p-4 ${
+                          onScreen
+                            ? "bg-[linear-gradient(135deg,rgba(249,115,22,0.16),rgba(249,115,22,0.03))] ring-1 ring-orange-400/25"
+                            : "live-surface"
+                        }`}
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <div className="flex min-w-0 items-center gap-2">
+                            <h2 className="truncate text-[15px] font-semibold tracking-[-0.01em]">
+                              {verse.reference}
+                            </h2>
+                            {onScreen ? (
+                              <span className="shrink-0 rounded-full bg-orange-500/15 px-2 py-0.5 text-[8.5px] font-bold uppercase tracking-[0.12em] text-[var(--live-orange)]">
+                                On screen
+                              </span>
+                            ) : null}
+                          </div>
+                          <span className="shrink-0 text-[10px] live-faint">
+                            {verse.time}
+                          </span>
+                        </div>
+                        <p className="mt-2 line-clamp-4 text-[13px] leading-relaxed live-muted">
+                          {verse.text}
+                        </p>
+                      </article>
+                    );
+                  })
+                )}
+              </div>
+            </div>
+          ) : null}
+
+          {tab === "projector" ? (
+            <div className="flex flex-1 flex-col">
+              <div className="flex items-center justify-between">
+                <span className="text-[10px] font-semibold uppercase tracking-[0.18em] live-subtle">
+                  Projector output
+                </span>
+                <span
+                  className={`inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-[9px] font-bold uppercase tracking-[0.12em] ${
+                    current
+                      ? "bg-emerald-500/10 text-emerald-500"
+                      : "bg-[var(--live-soft)] live-faint"
+                  }`}
+                >
+                  <span
+                    className={`size-1.5 rounded-full ${
+                      current
+                        ? "animate-pulse bg-emerald-500"
+                        : "bg-[var(--live-faint)]"
+                    }`}
+                  />
+                  {current ? "On screen" : "Idle"}
+                </span>
+              </div>
+
+              <div className="relative mt-3 aspect-video w-full overflow-hidden rounded-2xl bg-[#05060a] ring-1 ring-white/10">
+                <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_120%,rgba(77,153,255,0.22),transparent_60%)]" />
+                <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-sky-400/50 to-transparent" />
+
+                {current ? (
+                  <div className="relative flex h-full flex-col items-center justify-center px-6 text-center">
+                    <div className="text-[9px] font-bold uppercase tracking-[0.32em] text-sky-300">
+                      {current.reference}
+                      {current.translation
+                        ? ` (${current.translation})`
+                        : ""}
                     </div>
-                  </article>
-                ))
-              )}
-            </div>
-          </div>
-        )}
+                    <p className="mt-3.5 line-clamp-6 text-balance text-[14.5px] leading-[1.4] text-white">
+                      {current.text}
+                    </p>
+                  </div>
+                ) : (
+                  <div className="relative flex h-full flex-col items-center justify-center px-6 text-center">
+                    <MonitorPlay className="size-5 text-white/25" />
+                    <p className="mt-3 text-[12px] leading-relaxed text-white/35">
+                      Nothing is on the screen yet.
+                      <br />
+                      The projected verse will appear here.
+                    </p>
+                  </div>
+                )}
 
-        <button
-          type="button"
-          onClick={toggleTab}
-          aria-label={
-            tab === "live" ? "Switch to Scripture Verses" : "Switch to Live"
-          }
-          title={tab === "live" ? "Show verses" : "Show live"}
-          className="fixed bottom-6 left-1/2 z-20 size-14 -translate-x-1/2 rounded-2xl p-[3px]"
-          style={{
-            background:
-              tab === "live"
-                ? "linear-gradient(135deg, #7C9BFF 0%, #2F4BFF 100%)"
-                : "linear-gradient(135deg, #4ADE80 0%, #15803D 100%)",
-          }}
+                <div className="pointer-events-none absolute bottom-2.5 left-1/2 flex -translate-x-1/2 items-center gap-1.5 text-[7px] font-semibold uppercase tracking-[0.3em] text-white/25">
+                  <img
+                    src="/lite-room-mark.png"
+                    alt=""
+                    className="size-3 object-contain opacity-60"
+                  />
+                  Lite Room
+                </div>
+              </div>
+
+              <p className="mt-3 text-center text-[11px] leading-relaxed live-faint">
+                Mirrors what the congregation sees on the projector.
+              </p>
+
+              {verses.length > 0 ? (
+                <div className="mt-5">
+                  <p className="text-[10px] font-semibold uppercase tracking-[0.18em] live-subtle">
+                    Recently on screen
+                  </p>
+                  <div className="mt-2 space-y-1.5">
+                    {[...verses]
+                      .slice(-4)
+                      .reverse()
+                      .map((verse) => (
+                        <div
+                          key={verse.id}
+                          className="flex items-center justify-between rounded-xl live-soft px-3 py-2"
+                        >
+                          <span className="truncate text-[12px] font-medium">
+                            {verse.reference}
+                          </span>
+                          <span className="shrink-0 text-[10px] live-faint">
+                            {verse.time}
+                          </span>
+                        </div>
+                      ))}
+                  </div>
+                </div>
+              ) : null}
+            </div>
+          ) : null}
+        </div>
+
+        {/* One rounded control that walks through the three pages ---------- */}
+        <div
+          className="pointer-events-none fixed inset-x-0 z-20 flex justify-center px-5"
+          style={{ bottom: "calc(1.4rem + env(safe-area-inset-bottom))" }}
         >
-          <img
-            src="/single-icon.png"
-            alt=""
-            className="size-full rounded-[9px] object-contain"
-            draggable={false}
-          />
-        </button>
+          <button
+            type="button"
+            onClick={cycleTab}
+            aria-label={`Show ${TAB_LABEL[nextTab]}`}
+            title={`Show ${TAB_LABEL[nextTab]}`}
+            className="pointer-events-auto relative flex h-[58px] items-center gap-3 overflow-hidden rounded-full pl-1.5 pr-4 outline-none transition-transform duration-200 active:scale-[0.975] focus-visible:ring-2 focus-visible:ring-white/30"
+          >
+            {/* Segmented status border; the gaps step round on every tap. */}
+            <span
+              aria-hidden="true"
+              className="absolute inset-0 rounded-full transition-transform duration-700 ease-out"
+              style={{
+                transform: `rotate(${spin}deg)`,
+                background:
+                  "conic-gradient(from -90deg, #2F4BFF 0deg 106deg, transparent 106deg 120deg, #FB923C 120deg 226deg, transparent 226deg 240deg, #7C9BFF 240deg 346deg, transparent 346deg 360deg)",
+              }}
+            />
+            <span
+              aria-hidden="true"
+              className="absolute inset-[2px] rounded-full bg-[#08080a] shadow-[0_20px_45px_-18px_rgba(0,0,0,0.95)]"
+            />
+            {rippleKey >= 0 ? (
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-[2px] overflow-hidden rounded-full"
+              >
+                <span
+                  key={`fab-${rippleKey}`}
+                  className="absolute left-1/2 top-1/2 size-10 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white/60"
+                  style={{
+                    animation: "live-fab-ripple 580ms cubic-bezier(0.22,1,0.36,1) forwards",
+                    opacity: 0,
+                  }}
+                />
+              </span>
+            ) : null}
+            <span className="relative flex size-[46px] shrink-0 items-center justify-center rounded-full bg-white shadow-[0_8px_20px_-8px_rgba(47,75,255,0.9)]">
+              <img
+                src="/lite-room-mark.png"
+                alt=""
+                className="size-7 object-contain"
+                draggable={false}
+              />
+            </span>
+            <span className="relative flex flex-col items-start leading-none">
+              <span className="text-[8.5px] font-semibold uppercase tracking-[0.22em] text-white/35">
+                Next page
+              </span>
+              <span className="mt-1.5 text-[13px] font-semibold tracking-[-0.01em] text-white">
+                {nextShort}
+              </span>
+            </span>
+            <ArrowRight className="relative ml-0.5 size-4 text-white/35" />
+          </button>
+        </div>
       </div>
     </div>
   );
