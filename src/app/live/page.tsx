@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#0c0b0b",
+  themeColor: "#07080d",
   colorScheme: "dark",
   width: "device-width",
   initialScale: 1,
@@ -19,7 +19,7 @@ export const viewport: Viewport = {
 
 export default function LivePage() {
   return (
-    <main className="min-h-screen bg-[#0c0b0b] text-[#f6f3f3]">
+    <main className="min-h-screen bg-[#07080d] text-[#f4f6fb]">
       <LiveFeed />
     </main>
   );

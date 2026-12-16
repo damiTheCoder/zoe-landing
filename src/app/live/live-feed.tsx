@@ -432,11 +432,11 @@ export function LiveFeed() {
               autoCapitalize="characters"
               spellCheck={false}
               maxLength={4}
-              className="mt-3 h-16 w-full rounded-[20px] border border-transparent bg-[var(--live-soft)] pl-[0.34em] text-center font-mono text-[28px] font-semibold uppercase tracking-[0.34em] text-[var(--live-ink)] outline-none placeholder:text-[var(--live-faint)] focus:border-[#a83b52]/60 focus:ring-4 focus:ring-[#8f2f45]/20"
+              className="mt-3 h-16 w-full rounded-[20px] border border-transparent bg-[var(--live-soft)] pl-[0.34em] text-center font-mono text-[28px] font-semibold uppercase tracking-[0.34em] text-[var(--live-ink)] outline-none placeholder:text-[var(--live-faint)] focus:border-[#2f4bff]/70 focus:ring-4 focus:ring-[#2f4bff]/25"
             />
 
             {joinError ? (
-              <p className="mt-3 flex items-center justify-center gap-1.5 text-[12px] font-medium text-[#ff9dad]">
+              <p className="mt-3 flex items-center justify-center gap-1.5 text-[12px] font-medium text-[#ff9e9e]">
                 <TriangleAlert className="size-3.5" />
                 {joinError}
               </p>
@@ -457,7 +457,7 @@ export function LiveFeed() {
           </form>
 
           {!isLiveConfigured ? (
-            <div className="mt-4 flex items-start gap-2.5 rounded-[20px] bg-[#241a1c] p-3.5 text-[12px] leading-relaxed text-[#e2a5b0]">
+            <div className="mt-4 flex items-start gap-2.5 rounded-[20px] bg-[#141a36] p-3.5 text-[12px] leading-relaxed text-[#b9c6ff]">
               <TriangleAlert className="mt-0.5 size-4 shrink-0" />
               Live sync is not configured. Add the Supabase keys to the landing
               project.
@@ -503,7 +503,7 @@ export function LiveFeed() {
 
         {showInstall ? (
           <div className="mt-4 flex items-center gap-2.5 rounded-full bg-[var(--live-surface)] py-1.5 pl-4 pr-1.5">
-            <Smartphone className="size-4 shrink-0 text-[#e07a8c]" />
+            <Smartphone className="size-4 shrink-0 text-[var(--live-accent-light)]" />
             <p className="min-w-0 flex-1 truncate text-[11.5px] text-[var(--live-muted)]">
               Add Lite Room to your Home Screen
             </p>
@@ -527,7 +527,7 @@ export function LiveFeed() {
 
         {showIosHint ? (
           <div className="mt-4 flex items-center gap-2.5 rounded-full bg-[var(--live-surface)] py-1.5 pl-4 pr-1.5">
-            <Smartphone className="size-4 shrink-0 text-[#e07a8c]" />
+            <Smartphone className="size-4 shrink-0 text-[var(--live-accent-light)]" />
             <p className="min-w-0 flex-1 truncate text-[11.5px] text-[var(--live-muted)]">
               Safari: Share, then “Add to Home Screen”
             </p>
@@ -563,7 +563,7 @@ export function LiveFeed() {
               <button
                 type="button"
                 onClick={downloadNotes}
-                className="inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-full bg-[var(--live-soft)] text-[11.5px] font-medium text-[var(--live-muted)] transition-colors hover:bg-[#292626] hover:text-white"
+                className="inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-full bg-[var(--live-soft)] text-[11.5px] font-medium text-[var(--live-muted)] transition-colors hover:bg-[#232838] hover:text-white"
               >
                 <Download className="size-4" />
                 Download notes
@@ -732,7 +732,7 @@ export function LiveFeed() {
                         key={verse.id}
                         className={`rounded-[24px] p-5 ${
                           onScreen
-                            ? "bg-[#241a1d] ring-1 ring-[#8f3147]/45"
+                            ? "bg-[#141a33] ring-1 ring-[#2f4bff]/45"
                             : "bg-[var(--live-surface)]"
                         }`}
                       >
@@ -742,7 +742,7 @@ export function LiveFeed() {
                               {verse.reference}
                             </h2>
                             {onScreen ? (
-                              <span className="shrink-0 rounded-full bg-[#7a2437] px-2.5 py-1 text-[9px] font-semibold uppercase tracking-[0.1em] text-white">
+                              <span className="shrink-0 rounded-full bg-[#2f4bff] px-2.5 py-1 text-[9px] font-semibold uppercase tracking-[0.1em] text-white">
                                 On screen
                               </span>
                             ) : null}

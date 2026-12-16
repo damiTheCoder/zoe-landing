@@ -298,22 +298,23 @@ body {
   }
 }
 
-/* Live room: warm near-black surfaces with a quiet rose accent. */
+/* Live room: brand near-black surfaces with the Lite Room blue accent. */
 html:has(.live-page),
 body:has(.live-page) {
-  background-color: #0c0b0b;
+  background-color: #07080d;
 }
 .live-page {
-  --live-bg: #0c0b0b;
-  --live-surface: #171515;
-  --live-soft: #211f1f;
-  --live-accent: #7c2538;
-  --live-accent-strong: #942e46;
-  --live-accent-ring: rgba(165, 58, 82, 0.6);
-  --live-ink: #f6f3f3;
-  --live-muted: #c8c2c2;
-  --live-subtle: #958f8f;
-  --live-faint: #716b6b;
+  --live-bg: #07080d;
+  --live-surface: #11131b;
+  --live-soft: #1a1d27;
+  --live-accent: #2f4bff;
+  --live-accent-strong: #2540e0;
+  --live-accent-light: #7c9bff;
+  --live-accent-ring: rgba(47, 75, 255, 0.6);
+  --live-ink: #f4f6fb;
+  --live-muted: #bcc5d8;
+  --live-subtle: #909bb3;
+  --live-faint: #6c778f;
   background: var(--live-bg);
   color: var(--live-ink);
 }
