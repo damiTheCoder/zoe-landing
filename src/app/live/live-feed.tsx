@@ -9,7 +9,7 @@ import {
   Download,
   LogOut,
   MonitorPlay,
-  NotebookPen,
+  NotebookText,
   Settings,
   Smartphone,
   TriangleAlert,
@@ -48,9 +48,9 @@ const ROOM_KEY = "literoom:live-room";
 const ROOM_PATTERN = /^[A-Z0-9]{4}$/;
 const AUTO_STRUCTURE_IDLE_MS = 120_000;
 
-const TABS: { id: Tab; label: string; short: string; icon: typeof NotebookPen }[] =
+const TABS: { id: Tab; label: string; short: string; icon: typeof NotebookText }[] =
   [
-    { id: "live", label: "Room notes", short: "Notes", icon: NotebookPen },
+    { id: "live", label: "Room notes", short: "Notes", icon: NotebookText },
     { id: "verses", label: "Scripture verse", short: "Scripture", icon: BookOpen },
     { id: "projector", label: "Projector", short: "Projector", icon: MonitorPlay },
   ];
@@ -627,16 +627,14 @@ export function LiveFeed() {
       <div className="live-page room-notes min-h-screen">
         <div className="mx-auto flex min-h-screen w-full max-w-[520px] flex-col px-5 pb-12">
           <header className="flex h-12 shrink-0 items-center gap-2 border-b border-[var(--live-hairline)]">
-            <span className="flex size-7 shrink-0 items-center justify-center overflow-hidden rounded-[6px] bg-[var(--live-surface)] ring-1 ring-[var(--live-hairline)]">
-              <Image
-                src="/single-icon.png"
-                alt=""
-                width={28}
-                height={28}
-                className="size-full object-cover"
-                priority
-              />
-            </span>
+            <Image
+              src="/single-icon.png"
+              alt="Lite Room"
+              width={30}
+              height={30}
+              className="size-[30px] shrink-0 rounded-[7px] object-cover"
+              priority
+            />
             <span className="text-[13px] font-bold tracking-[-0.01em] text-[var(--live-ink)]">
               Lite Room
             </span>
@@ -647,7 +645,7 @@ export function LiveFeed() {
 
           <div className="flex flex-1 flex-col justify-center py-10">
             <span className="flex size-14 items-center justify-center rounded-[12px] bg-[var(--live-surface)] ring-1 ring-[var(--live-hairline)]">
-              <NotebookPen className="size-6 text-[var(--live-accent-light)]" />
+              <NotebookText className="size-6 text-[var(--live-accent-light)]" />
             </span>
 
             <h1 className="mt-5 text-[34px] font-bold leading-[1.12] tracking-[-0.03em] text-[var(--live-ink)]">
@@ -745,16 +743,14 @@ export function LiveFeed() {
         <header className="sticky top-0 z-30 border-b border-[var(--live-hairline)] bg-[var(--live-bg)]">
           <div className="flex h-12 items-center justify-between gap-2 px-3">
             <div className="flex min-w-0 items-center gap-1.5">
-              <span className="flex size-7 shrink-0 items-center justify-center overflow-hidden rounded-[6px] bg-[var(--live-surface)] ring-1 ring-[var(--live-hairline)]">
-                <Image
-                  src="/single-icon.png"
-                  alt=""
-                  width={28}
-                  height={28}
-                  className="size-full object-cover"
-                  priority
-                />
-              </span>
+              <Image
+                src="/single-icon.png"
+                alt="Lite Room"
+                width={30}
+                height={30}
+                className="size-[30px] shrink-0 rounded-[7px] object-cover"
+                priority
+              />
               <ChevronRight className="size-3 shrink-0 text-[var(--live-faint)]" />
               <span className="truncate text-[13px] font-bold tracking-[-0.01em] text-[var(--live-ink)]">
                 Room {roomCode}
@@ -882,9 +878,9 @@ export function LiveFeed() {
                 aria-selected={active}
                 aria-label={item.label}
                 onClick={() => selectTab(item.id)}
-                className={`relative -mb-px flex h-10 flex-1 items-center justify-center gap-1.5 text-[12.5px] font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--live-accent-ring)] ${
+                className={`flex h-10 flex-1 items-center justify-center gap-1.5 text-[12.5px] font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--live-accent-ring)] ${
                   active
-                    ? "text-[var(--live-ink)] after:absolute after:inset-x-2 after:bottom-0 after:h-[2px] after:rounded-full after:bg-[var(--live-accent)]"
+                    ? "text-[var(--live-accent-light)]"
                     : "text-[var(--live-faint)] hover:text-[var(--live-muted)]"
                 }`}
               >
@@ -1088,7 +1084,7 @@ export function LiveFeed() {
           onClick={cycleTab}
           aria-label={`Show ${TAB_LABEL[nextTab]}`}
           title={`Show ${TAB_LABEL[nextTab]}`}
-          className="pointer-events-auto flex size-12 items-center justify-center rounded-full border border-[var(--live-hairline-strong)] bg-[var(--live-surface)] p-2 shadow-[0_10px_28px_rgba(0,0,0,0.55)] transition-colors hover:bg-[var(--live-soft)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--live-accent-ring)] active:scale-95"
+          className="pointer-events-auto flex size-12 items-center justify-center rounded-full bg-[var(--live-surface)] p-2 shadow-[0_10px_28px_rgba(0,0,0,0.55)] transition-colors hover:bg-[var(--live-soft)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--live-accent-ring)] active:scale-95"
         >
           <img
             src="/single-icon.png"

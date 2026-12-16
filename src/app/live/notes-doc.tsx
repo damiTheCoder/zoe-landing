@@ -14,11 +14,10 @@ import {
   Hash,
   Lightbulb,
   ListTree,
-  NotebookPen,
+  NotebookText,
   PencilLine,
   Plus,
   Radio,
-  Sparkles,
   Trash2,
 } from "lucide-react";
 
@@ -142,9 +141,9 @@ function PageHeader({
       <div className="flex items-start justify-between gap-3">
         <span className="flex size-12 items-center justify-center rounded-[10px] bg-[var(--live-surface)] ring-1 ring-[var(--live-hairline)]">
           {showOutline ? (
-            <Sparkles className="size-5 text-[var(--live-accent-light)]" />
+            <MuseIcon className="h-5 w-7 text-[var(--live-accent-light)]" />
           ) : (
-            <NotebookPen className="size-5 text-[var(--live-accent-light)]" />
+            <NotebookText className="size-5 text-[var(--live-accent-light)]" />
           )}
         </span>
         <span className="mt-1 text-[10.5px] font-bold uppercase tracking-[0.14em] text-[var(--live-faint)]">
@@ -229,9 +228,8 @@ function ViewSwitch({
   onViewChange: (view: "live" | "outline") => void;
 }) {
   const tabClass =
-    "relative -mb-px inline-flex h-9 items-center gap-1.5 px-2.5 text-[12.5px] font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--live-accent-ring)]";
-  const activeClass =
-    "text-[var(--live-ink)] after:absolute after:inset-x-2 after:bottom-0 after:h-[2px] after:rounded-full after:bg-[var(--live-accent)]";
+    "inline-flex h-9 items-center gap-1.5 px-2.5 text-[12.5px] font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--live-accent-ring)]";
+  const activeClass = "text-[var(--live-accent-light)]";
   const idleClass =
     "text-[var(--live-faint)] hover:text-[var(--live-muted)]";
 
@@ -430,7 +428,7 @@ function LiveBody({
       <section className="mt-6 border-t border-[var(--live-hairline)] pt-5">
         {structured && isStale ? (
           <div className="mb-3 flex items-start gap-2.5 rounded-[8px] bg-[#11162c] px-3.5 py-3 ring-1 ring-[var(--live-accent)]/15">
-            <Sparkles className="mt-0.5 size-3.5 shrink-0 text-[var(--live-accent-light)]" />
+            <MuseIcon className="mt-0.5 h-3.5 w-5 shrink-0 text-[var(--live-accent-light)]" />
             <p className="text-[12px] leading-relaxed text-[#c3cdff]">
               New lines or notes arrived after your outline was saved. Update it
               to keep everything together.
@@ -445,7 +443,7 @@ function LiveBody({
             disabled={!canStructure}
             className="inline-flex h-9 shrink-0 items-center justify-center gap-2 rounded-[6px] bg-[var(--live-accent)] px-3.5 text-[12.5px] font-bold text-white transition-colors hover:bg-[var(--live-accent-strong)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--live-accent-ring)] active:translate-y-px disabled:cursor-not-allowed disabled:opacity-35"
           >
-            <Sparkles className="size-3.5" />
+            <MuseIcon className="h-3.5 w-5" />
             {structureLabel}
           </button>
           <p className="min-w-[170px] flex-1 text-[11.5px] leading-[1.5] text-[var(--live-faint)]">
@@ -614,7 +612,7 @@ function OutlineBody({
       {isStale ? (
         <div className="mb-4 flex items-center justify-between gap-3 rounded-[8px] bg-[#11162c] px-3.5 py-2.5 ring-1 ring-[var(--live-accent)]/15">
           <p className="flex items-start gap-2 text-[12px] leading-snug text-[#c3cdff]">
-            <Sparkles className="mt-0.5 size-3.5 shrink-0 text-[var(--live-accent-light)]" />
+            <MuseIcon className="mt-0.5 h-3.5 w-5 shrink-0 text-[var(--live-accent-light)]" />
             New lines or notes came in after this outline was saved.
           </p>
           <button
@@ -731,7 +729,7 @@ function OutlineSection({
               key={note.id}
               className="flex gap-2.5 rounded-[6px] bg-[#11162c] px-3 py-2.5 ring-1 ring-[var(--live-accent)]/15"
             >
-              <NotebookPen className="mt-0.5 size-3.5 shrink-0 text-[var(--live-accent-light)]" />
+              <NotebookText className="mt-0.5 size-4 shrink-0 text-[var(--live-accent-light)]" />
               <div className="min-w-0">
                 <p className="text-[9.5px] font-bold uppercase tracking-[0.14em] text-[var(--live-accent-light)]">
                   From your notes
@@ -749,5 +747,21 @@ function OutlineSection({
         </div>
       ) : null}
     </section>
+  );
+}
+
+
+/* Muse mark (Meta Muse mark, inherits currentColor) ----------------------- */
+
+function MuseIcon({ className }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 256 174"
+      fill="currentColor"
+      aria-hidden="true"
+      className={className}
+    >
+      <path d="M63.043 0c9.243 0 15.854 7.218 15.854 18.542c0 11.322-1.826 21.536-4.854 43.22c-2.172 15.192-5.895 38.387-7.448 48.031c2.982-5.702 9.969-19.029 11.208-21.531c14.635-29.536 29.887-55.921 34.282-62.907c5.829-9.328 10.955-13.063 18.885-13.063c4.119 0 9.02 2.08 11.448 4.854c3.293 3.765 3.98 9.834 3.865 16.448c-.172 10.146-1.488 26.324-3.292 44.355c-.803 8.028-2.352 24.414-3.396 35.407c9.369-16.761 26.707-47.59 33.699-58.355c6.094-9.384 12.221-15.427 20.458-15.428c7.107 0 15.866 5.023 15.344 18.376c-.767 19.708-3.61 62.633-4.906 81.897c8.718-12.69 20.165-31.472 24.459-38.532c4.34-7.14 8.794-12.909 15.552-13.105c6.935-.2 11.58 4.514 11.792 11.792c.21 7.28-4.128 15.467-9.886 24.761c-6.248 10.086-13.241 20.88-21.75 30.959c-8.508 10.077-16.328 17.74-28.26 17.74c-10.688 0-18.208-7.103-18.73-20.105c-.272-6.813 1.017-21.465 1.99-32.917c1.125-13.26 2.486-26.064 3.437-34.532c-9.394 17.202-29.166 53.221-38.063 67.282c-8.706 13.757-12.947 18.603-22.136 18.605c-9.191 0-13.224-6.62-13.354-16.584c-.147-10.806 7.97-75.694 10.719-97.313c-4.456 9.535-15.41 32.944-22.282 46.865c-6.647 13.47-17.795 36.747-25.885 50.157c-5.83 9.66-12.377 16.874-22.084 16.875c-9.708 0-15.188-6.526-15.188-17.021s3.039-27.98 6.303-49.668a1998 1998 0 0 1 5.593-34.052c1.539-8.776 4.211-24.216 5.854-33.698c-7.465 11.625-20.901 32.55-24.99 38.854c-4.545 7.012-8.625 12.124-15.385 12.125C4.436 88.334 0 82.512 0 75.751s3.439-11.973 9.02-21.146c7.17-11.788 20.056-27.856 27.116-36.292C44.456 8.37 52.772 0 63.043 0" />
+    </svg>
   );
 }
