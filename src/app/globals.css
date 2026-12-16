@@ -22,8 +22,13 @@
   font-style: italic;
   font-display: swap;
 }
+/* Every word on the room notes page uses the app's Glacial Indifference face. */
+.room-notes,
+.room-notes *,
+.room-notes *::placeholder {
+  font-family: "Glacial Indifference", ui-sans-serif, system-ui, sans-serif;
+}
 .room-notes {
-  font-family: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
   letter-spacing: -0.01em;
 }
 

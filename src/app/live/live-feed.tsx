@@ -432,7 +432,7 @@ export function LiveFeed() {
               autoCapitalize="characters"
               spellCheck={false}
               maxLength={4}
-              className="mt-3 h-16 w-full rounded-[20px] border border-transparent bg-[var(--live-soft)] pl-[0.34em] text-center font-mono text-[28px] font-semibold uppercase tracking-[0.34em] text-[var(--live-ink)] outline-none placeholder:text-[var(--live-faint)] focus:border-[#2f4bff]/70 focus:ring-4 focus:ring-[#2f4bff]/25"
+              className="mt-3 h-16 w-full rounded-[20px] border border-transparent bg-[var(--live-soft)] pl-[0.34em] text-center text-[28px] font-bold uppercase tracking-[0.34em] text-[var(--live-ink)] outline-none placeholder:text-[var(--live-faint)] focus:border-[#2f4bff]/70 focus:ring-4 focus:ring-[#2f4bff]/25"
             />
 
             {joinError ? (
@@ -555,7 +555,7 @@ export function LiveFeed() {
               <span className="text-[10.5px] font-semibold uppercase tracking-[0.18em] text-[var(--live-subtle)]">
                 Room
               </span>
-              <span className="font-mono text-[18px] font-semibold tracking-[0.22em] text-[var(--live-ink)]">
+              <span className="text-[18px] font-bold tracking-[0.22em] text-[var(--live-ink)]">
                 {roomCode}
               </span>
             </div>
@@ -602,7 +602,7 @@ export function LiveFeed() {
           </h1>
           <p className="mt-3 text-[14px] text-[var(--live-subtle)]">
             Room{" "}
-            <span className="font-mono font-medium tracking-[0.16em] text-[var(--live-muted)]">
+            <span className="font-medium tracking-[0.16em] text-[var(--live-muted)]">
               {roomCode}
             </span>
           </p>
@@ -675,7 +675,7 @@ export function LiveFeed() {
                   <ol className="space-y-5">
                     {notes.map((note) => (
                       <li key={note.id} className="flex gap-3.5">
-                        <span className="mt-1 w-10 shrink-0 font-mono text-[10px] text-[var(--live-faint)]">
+                        <span className="mt-1 w-10 shrink-0 text-[10px] tracking-[0.02em] text-[var(--live-faint)]">
                           {note.time}
                         </span>
                         <p className="text-[14.5px] leading-[1.65] text-[var(--live-muted)]">
