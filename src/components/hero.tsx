@@ -16,7 +16,7 @@ export function Hero() {
               New
             </span>
             <span className="text-[14px] text-white/75 underline decoration-white/35 underline-offset-[5px] transition-colors group-hover:text-white group-hover:decoration-white sm:text-[15px]">
-              Lite Room 1.1.5 — ₦750 per hour of prepaid AI credit after a 14-day free trial
+              Lite Room 1.1.6 — ₦750 per hour of prepaid AI credit after a 14-day free trial
             </span>
           </a>
 

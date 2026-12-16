@@ -7,24 +7,25 @@ import WebSocket from "ws";
 export const maxDuration = 300;
 
 /**
- * WebSocket relay for Qwen3-ASR-Flash-Realtime. The desktop app never receives
- * the provider key: it sends a short-lived HMAC session token in the upgrade
- * request, this route verifies and rate limits it, then opens the upstream
- * socket with `QWEN_API_KEY` in the Authorization header.
+ * WebSocket relay for Soniox real-time transcription (`stt-rt-v6`). The desktop
+ * app never receives the provider key: it sends a short-lived HMAC session
+ * token in the upgrade request, this route verifies and rate limits it, then
+ * opens the upstream socket with `SONIOX_API_KEY` in the Authorization header.
+ *
+ * Frames are relayed untouched in both directions. The client sends the
+ * session configuration as a JSON text frame followed by raw PCM16 audio as
+ * binary frames; Soniox replies with JSON token responses as text frames.
  */
 const SECRET =
   process.env.LICENSE_SIGNING_SECRET ??
   "lr_act_9f4c1e7b2a6d8053c1b7e9f24a8d6035";
-const QWEN_KEY = process.env.QWEN_API_KEY ?? "";
-const QWEN_MODEL = "qwen3-asr-flash-realtime";
-const QWEN_WORKSPACE_ID = process.env.QWEN_WORKSPACE_ID ?? "";
-// Beijing requires the workspace in the host. Without it, fall back to the
-// China (Beijing) generic endpoint.
-const DEFAULT_QWEN_URL = QWEN_WORKSPACE_ID
-  ? `wss://${QWEN_WORKSPACE_ID}.cn-beijing.maas.aliyuncs.com/api-ws/v1/realtime`
-  : "wss://dashscope.aliyuncs.com/api-ws/v1/realtime";
-const QWEN_URL =
-  process.env.QWEN_WS_URL ?? `${DEFAULT_QWEN_URL}?model=${QWEN_MODEL}`;
+const SONIOX_KEY = (process.env.SONIOX_API_KEY ?? "")
+  // Dashboard edits can leave a trailing newline or other control character,
+  // which Node refuses to put in the Authorization header.
+  .replace(/[^\x21-\x7e]/g, "")
+  .trim();
+const SONIOX_URL =
+  process.env.SONIOX_WS_URL ?? "wss://stt-rt.soniox.com/transcribe-websocket";
 
 // The relay function lives for at most five minutes, so a long service opens
 // a new session roughly every four and a half minutes. Allow a full two-hour
@@ -34,18 +35,15 @@ const MAX_SESSIONS_PER_HOUR = 60;
 type Usage = { count: number; resetAt: number };
 const usage = new Map<string, Usage>();
 
-function asText(data: WebSocketData): string {
-  if (typeof data === "string") return data;
-  if (Buffer.isBuffer(data)) return data.toString("utf8");
-  if (data instanceof ArrayBuffer) return Buffer.from(data).toString("utf8");
-  if (Array.isArray(data)) return Buffer.concat(data).toString("utf8");
-  return String(data);
-}
-
-function upstreamUrl() {
-  if (QWEN_URL.includes("model=")) return QWEN_URL;
-  const separator = QWEN_URL.includes("?") ? "&" : "?";
-  return `${QWEN_URL}${separator}model=${QWEN_MODEL}`;
+function toBuffer(data: WebSocketData): Buffer {
+  if (Buffer.isBuffer(data)) return data;
+  if (Array.isArray(data)) return Buffer.concat(data);
+  if (data instanceof ArrayBuffer) return Buffer.from(data);
+  const view: unknown = data;
+  if (ArrayBuffer.isView(view)) {
+    return Buffer.from(view.buffer, view.byteOffset, view.byteLength);
+  }
+  return Buffer.from(String(data), "utf8");
 }
 
 function verifyToken(token: string) {
@@ -102,7 +100,7 @@ export async function GET(request: Request) {
 
   await connection();
 
-  if (!QWEN_KEY) {
+  if (!SONIOX_KEY) {
     return new Response("Transcription proxy is not configured.", {
       status: 503,
     });
@@ -121,10 +119,10 @@ export async function GET(request: Request) {
   return upgradeWebSocket((ws) => {
     let upstream: WebSocket | null = null;
     let connecting = false;
-    // The client sends session.update as soon as the relay accepts the
-    // upgrade, which can precede the upstream socket opening. Buffer those
-    // frames instead of dropping the first few hundred milliseconds of audio.
-    const pending: string[] = [];
+    // The client sends the Soniox start request as soon as the relay accepts
+    // the upgrade, which can precede the upstream socket opening. Buffer those
+    // frames (text and binary, in order) instead of dropping the first audio.
+    const pending: { data: Buffer; binary: boolean }[] = [];
 
     const closeBoth = (code: number, reason: string) => {
       try {
@@ -146,43 +144,46 @@ export async function GET(request: Request) {
       connecting = true;
 
       try {
-        upstream = new WebSocket(upstreamUrl(), {
-        headers: {
-          Authorization: `Bearer ${QWEN_KEY}`,
-          "OpenAI-Beta": "realtime=v1",
-        },
+        upstream = new WebSocket(SONIOX_URL, {
+          headers: {
+            Authorization: `Bearer ${SONIOX_KEY}`,
+          },
           maxPayload: 8 * 1024 * 1024,
         });
       } catch (error) {
-        console.error("qwen upstream construction failed", error);
+        console.error("soniox upstream construction failed", error);
         closeBoth(1011, "Upstream error");
         return;
       }
 
       const connectTimer = setTimeout(() => {
-        console.error("qwen upstream connect timeout");
+        console.error("soniox upstream connect timeout");
         closeBoth(1011, "Upstream connect timeout");
       }, 12_000);
 
       upstream.on("open", () => {
         clearTimeout(connectTimer);
         for (const frame of pending) {
-          upstream?.send(frame);
+          upstream?.send(frame.data, { binary: frame.binary });
         }
         pending.length = 0;
       });
 
       upstream.on("unexpected-response", (_request, response) => {
         clearTimeout(connectTimer);
-        console.error("qwen upstream rejected", response.statusCode);
+        console.error("soniox upstream rejected", response.statusCode);
         closeBoth(1011, `Upstream HTTP ${response.statusCode}`);
       });
 
       upstream.on("message", (message, isBinary) => {
         try {
-          // Provider events are JSON text; keep them text on the client hop so
-          // the Python client parses them instead of ignoring binary frames.
-          ws.send(isBinary ? message : message.toString());
+          // Soniox responses are JSON text; keep them text on the client hop
+          // so the Python client parses them instead of ignoring binary.
+          if (isBinary) {
+            ws.send(toBuffer(message), { binary: true });
+          } else {
+            ws.send(toBuffer(message).toString("utf8"));
+          }
         } catch {
           // Client went away.
         }
@@ -194,7 +195,11 @@ export async function GET(request: Request) {
           // 1005/1006/1015 are reserved and must not be sent on the wire;
           // surface an abnormal provider close as 1011 instead.
           const safe =
-            code >= 1000 && code <= 1014 && code !== 1004 && code !== 1005 && code !== 1006
+            code >= 1000 &&
+            code <= 1014 &&
+            code !== 1004 &&
+            code !== 1005 &&
+            code !== 1006
               ? code
               : 1011;
           ws.close(safe, reason.toString());
@@ -205,21 +210,21 @@ export async function GET(request: Request) {
 
       upstream.on("error", (error) => {
         clearTimeout(connectTimer);
-        console.error("qwen upstream error", error.message);
+        console.error("soniox upstream error", error.message);
         closeBoth(1011, "Upstream error");
       });
     };
 
-    ws.on("message", (data: WebSocketData) => {
-      // Every client frame is JSON text (session.update, audio append,
-      // session.finish). Vercel hands it to us as a Buffer, so decode it before
-      // forwarding or DashScope closes the socket on a binary frame.
-      const text = asText(data);
+    ws.on("message", (data: WebSocketData, isBinary: boolean) => {
+      // Text frames carry the JSON start request; binary frames carry raw
+      // PCM16 audio. Preserve both frame types on the upstream hop — Soniox
+      // rejects audio sent as text and start requests sent as binary.
+      const buffer = toBuffer(data);
       if (upstream && upstream.readyState === WebSocket.OPEN) {
-        upstream.send(text);
+        upstream.send(buffer, { binary: isBinary });
         return;
       }
-      if (pending.length < 400) pending.push(text);
+      if (pending.length < 400) pending.push({ data: buffer, binary: isBinary });
       connectUpstream();
     });
 
