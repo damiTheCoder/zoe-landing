@@ -11,14 +11,15 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#000000",
+  themeColor: "#0c0b0b",
+  colorScheme: "dark",
   width: "device-width",
   initialScale: 1,
 };
 
 export default function LivePage() {
   return (
-    <main className="min-h-screen bg-black text-[#f5f5f7]">
+    <main className="min-h-screen bg-[#0c0b0b] text-[#f6f3f3]">
       <LiveFeed />
     </main>
   );

@@ -1,7 +1,6 @@
 @import "tailwindcss";
 
-/* The app's brand face, used for the in-app mockups so they match the
-   desktop software and the room notes page. */
+/* Glacial is used for the in-app mockups so they match the desktop software. */
 @font-face {
   font-family: "Glacial Indifference";
   src: url("/fonts/GlacialIndifference-Regular.otf") format("opentype");
@@ -24,8 +23,8 @@
   font-display: swap;
 }
 .room-notes {
-  font-family: "Glacial Indifference", var(--font-geist-sans), ui-sans-serif,
-    system-ui, sans-serif;
+  font-family: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  letter-spacing: -0.01em;
 }
 
 
@@ -299,36 +298,27 @@ body {
   }
 }
 
-/* Live room light/dark themes */
+/* Live room: warm near-black surfaces with a quiet rose accent. */
+html:has(.live-page),
+body:has(.live-page) {
+  background-color: #0c0b0b;
+}
 .live-page {
-  --live-bg: #f6f7fb;
-  --live-surface: #ffffff;
-  --live-soft: #f1f4fb;
-  --live-blue-soft: #e9efff;
-  --live-line: rgba(11, 16, 32, 0.08);
-  --live-orange: #c2410c;
-  --live-ink: #0b1020;
-  --live-muted: #5b6478;
-  --live-subtle: #8a93a6;
-  --live-faint: #a6aec0;
+  --live-bg: #0c0b0b;
+  --live-surface: #171515;
+  --live-soft: #211f1f;
+  --live-accent: #7c2538;
+  --live-accent-strong: #942e46;
+  --live-accent-ring: rgba(165, 58, 82, 0.6);
+  --live-ink: #f6f3f3;
+  --live-muted: #c8c2c2;
+  --live-subtle: #958f8f;
+  --live-faint: #716b6b;
   background: var(--live-bg);
   color: var(--live-ink);
 }
-.live-page[data-theme="dark"] {
-  --live-bg: #000000;
-  --live-surface: #0d0d0f;
-  --live-soft: #161618;
-  --live-blue-soft: rgba(47, 75, 255, 0.18);
-  --live-line: rgba(255, 255, 255, 0.1);
-  --live-orange: #fb923c;
-  --live-ink: #f5f5f7;
-  --live-muted: #b3b3bb;
-  --live-subtle: #8e8e96;
-  --live-faint: #6b6b73;
-}
 .live-surface { background: var(--live-surface); }
 .live-soft { background: var(--live-soft); }
-.live-blue-soft { background: var(--live-blue-soft); }
 .live-muted { color: var(--live-muted); }
 .live-subtle { color: var(--live-subtle); }
 .live-faint { color: var(--live-faint); }
@@ -344,30 +334,8 @@ body {
     transform: translateY(0);
   }
 }
-@keyframes live-tab-ripple {
-  from {
-    opacity: 0.5;
-    transform: scale(0.55);
-  }
-  to {
-    opacity: 0;
-    transform: scale(1.35);
-  }
-}
-@keyframes live-fab-ripple {
-  from {
-    opacity: 0.6;
-    transform: scale(0.35);
-  }
-  to {
-    opacity: 0;
-    transform: scale(2.4);
-  }
-}
 @media (prefers-reduced-motion: reduce) {
-  [style*="live-panel-in"],
-  [style*="live-tab-ripple"],
-  [style*="live-fab-ripple"] {
+  [style*="live-panel-in"] {
     animation: none !important;
   }
 }
