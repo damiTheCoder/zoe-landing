@@ -1,16 +1,23 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import type { LucideIcon } from "lucide-react";
 import {
   ArrowUp,
   AudioLines,
   BookOpen,
-  CheckCircle2,
+  CalendarDays,
+  Check,
+  ChevronRight,
   Download,
   GripVertical,
+  Hash,
   Lightbulb,
+  ListTree,
   NotebookPen,
   PencilLine,
+  Plus,
+  Radio,
   Sparkles,
   Trash2,
 } from "lucide-react";
@@ -25,6 +32,7 @@ import type {
 type Props = {
   roomCode: string;
   connected: boolean;
+  serviceDate: string;
   title: string;
   onTitleChange: (value: string) => void;
   transcript: TranscriptLine[];
@@ -45,6 +53,7 @@ type Props = {
 export function NotesDocument({
   roomCode,
   connected,
+  serviceDate,
   title,
   onTitleChange,
   transcript,
@@ -61,78 +70,46 @@ export function NotesDocument({
   onUpdateNote,
   onDeleteNote,
 }: Props) {
-  const transcriptRef = useRef<HTMLDivElement | null>(null);
   const showOutline = view === "outline" && structured !== null;
 
-  useEffect(() => {
-    if (showOutline) return;
-    const element = transcriptRef.current;
-    if (element) element.scrollTop = element.scrollHeight;
-  }, [transcript.length, showOutline]);
-
   return (
-    <article className="rounded-[28px] bg-[var(--live-surface)] p-5">
-      <div className="flex items-center justify-between gap-3">
-        <div className="flex min-w-0 items-center gap-2.5">
-          <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-[var(--live-soft)] text-[var(--live-accent-light)] ring-1 ring-white/[0.05]">
-            {showOutline ? (
-              <Sparkles className="size-4" />
-            ) : (
-              <NotebookPen className="size-4" />
-            )}
-          </span>
-          <span className="truncate text-[10px] font-bold uppercase tracking-[0.16em] text-[var(--live-subtle)]">
-            {showOutline ? "Saved outline" : `Room ${roomCode}`}
-          </span>
-        </div>
+    <article className="pb-4">
+      <PageHeader
+        roomCode={roomCode}
+        connected={connected}
+        serviceDate={serviceDate}
+        title={title}
+        onTitleChange={onTitleChange}
+        showOutline={showOutline}
+        structured={structured}
+      />
 
-        {structured ? (
-          showOutline ? (
-            <button
-              type="button"
-              onClick={() => onViewChange("live")}
-              className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full bg-[var(--live-soft)] px-3 text-[11px] font-bold text-[var(--live-muted)] transition-colors hover:bg-[#232838] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--live-accent-ring)]"
-            >
-              <PencilLine className="size-3.5" />
-              Live
-            </button>
-          ) : (
-            <button
-              type="button"
-              onClick={() => onViewChange("outline")}
-              className={`inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full px-3 text-[11px] font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--live-accent-ring)] ${
-                autoOutlineReady && !isStale
-                  ? "bg-[var(--live-accent)]/15 text-[var(--live-accent-light)] hover:bg-[var(--live-accent)]/25"
-                  : "bg-[var(--live-soft)] text-[var(--live-muted)] hover:bg-[#232838] hover:text-white"
-              }`}
-            >
-              <Sparkles className="size-3.5" />
-              {autoOutlineReady && !isStale ? "Outline ready" : "Outline"}
-            </button>
-          )
-        ) : null}
-      </div>
+      {structured ? (
+        <ViewSwitch
+          showOutline={showOutline}
+          isStale={isStale}
+          autoOutlineReady={autoOutlineReady}
+          onViewChange={onViewChange}
+        />
+      ) : null}
 
       {showOutline && structured ? (
-        <OutlineDocument
+        <OutlineBody
           structured={structured}
           isStale={isStale}
           onStructure={onStructure}
           onDownload={onDownloadStructured}
         />
       ) : (
-        <LiveDocument
-          connected={connected}
-          title={title}
-          onTitleChange={onTitleChange}
+        <LiveBody
           transcript={transcript}
-          transcriptRef={transcriptRef}
           personalNotes={personalNotes}
           onAddNote={onAddNote}
           onUpdateNote={onUpdateNote}
           onDeleteNote={onDeleteNote}
           structured={structured}
           isStale={isStale}
+          autoOutlineReady={autoOutlineReady}
           canStructure={canStructure}
           onStructure={onStructure}
         />
@@ -141,78 +118,216 @@ export function NotesDocument({
   );
 }
 
-/* Live document ----------------------------------------------------------- */
+/* Notion page header ------------------------------------------------------ */
 
-function LiveDocument({
+function PageHeader({
+  roomCode,
   connected,
+  serviceDate,
   title,
   onTitleChange,
-  transcript,
-  transcriptRef,
-  personalNotes,
-  onAddNote,
-  onUpdateNote,
-  onDeleteNote,
+  showOutline,
   structured,
-  isStale,
-  canStructure,
-  onStructure,
 }: {
+  roomCode: string;
   connected: boolean;
+  serviceDate: string;
   title: string;
   onTitleChange: (value: string) => void;
-  transcript: TranscriptLine[];
-  transcriptRef: React.RefObject<HTMLDivElement | null>;
-  personalNotes: PersonalNote[];
-  onAddNote: (text: string) => void;
-  onUpdateNote: (id: number, text: string) => void;
-  onDeleteNote: (id: number) => void;
+  showOutline: boolean;
   structured: StructuredNotes | null;
-  isStale: boolean;
-  canStructure: boolean;
-  onStructure: () => void;
 }) {
   return (
-    <>
+    <header className="pt-5">
+      <div className="flex items-start justify-between gap-3">
+        <span className="flex size-12 items-center justify-center rounded-[10px] bg-[var(--live-surface)] ring-1 ring-[var(--live-hairline)]">
+          {showOutline ? (
+            <Sparkles className="size-5 text-[var(--live-accent-light)]" />
+          ) : (
+            <NotebookPen className="size-5 text-[var(--live-accent-light)]" />
+          )}
+        </span>
+        <span className="mt-1 text-[10.5px] font-bold uppercase tracking-[0.14em] text-[var(--live-faint)]">
+          {showOutline ? "Saved outline" : "Live notes"}
+        </span>
+      </div>
+
       <input
         value={title}
         onChange={(event) => onTitleChange(event.target.value)}
         aria-label="Note title"
         placeholder="Untitled notes"
         maxLength={80}
-        className="mt-4 w-full bg-transparent text-[31px] font-bold leading-[1.12] tracking-[-0.025em] text-[var(--live-ink)] outline-none placeholder:text-[var(--live-faint)]"
+        className="mt-3 w-full bg-transparent text-[32px] font-bold leading-[1.15] tracking-[-0.03em] text-[var(--live-ink)] outline-none placeholder:text-[var(--live-faint)]"
       />
 
-      <div className="mt-2 flex items-center gap-2 text-[11px] text-[var(--live-subtle)]">
-        <span className="relative flex size-1.5">
-          {connected ? (
-            <span className="absolute inline-flex size-full animate-ping rounded-full bg-emerald-400 opacity-50" />
-          ) : null}
-          <span
-            className={`relative inline-flex size-1.5 rounded-full ${
-              connected ? "bg-emerald-400" : "bg-amber-400"
-            }`}
-          />
-        </span>
-        <span className="font-medium">
-          {connected ? "Listening live" : "Connecting"}
-        </span>
-        <span className="text-[var(--live-faint)]">·</span>
-        <span>
-          {transcript.length === 0
-            ? "Waiting for the sermon"
-            : `${transcript.length} ${transcript.length === 1 ? "line" : "lines"}`}
-        </span>
-      </div>
+      <dl className="mt-3.5 space-y-[7px]">
+        <PropertyRow icon={CalendarDays} label="Date">
+          {serviceDate || "Today"}
+        </PropertyRow>
+        <PropertyRow icon={Hash} label="Room">
+          <span className="font-bold tracking-[0.14em] text-[var(--live-ink)]">
+            {roomCode}
+          </span>
+        </PropertyRow>
+        <PropertyRow icon={Radio} label="Status">
+          <span className="inline-flex items-center gap-1.5">
+            <span
+              className={`size-1.5 rounded-full ${
+                connected ? "bg-emerald-400" : "bg-amber-400"
+              }`}
+            />
+            {connected ? "Live, listening" : "Connecting"}
+          </span>
+        </PropertyRow>
+        {showOutline && structured ? (
+          <PropertyRow icon={ListTree} label="Outline">
+            {structured.stats.sections}{" "}
+            {structured.stats.sections === 1 ? "section" : "sections"} ·{" "}
+            {structured.stats.points}{" "}
+            {structured.stats.points === 1 ? "point" : "points"} ·{" "}
+            {structured.stats.scriptures}{" "}
+            {structured.stats.scriptures === 1 ? "scripture" : "scriptures"}
+          </PropertyRow>
+        ) : null}
+      </dl>
+    </header>
+  );
+}
 
+function PropertyRow({
+  icon: Icon,
+  label,
+  children,
+}: {
+  icon: LucideIcon;
+  label: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <div className="grid grid-cols-[18px_66px_minmax(0,1fr)] items-center gap-1.5">
+      <Icon className="size-3.5 text-[var(--live-faint)]" />
+      <dt className="text-[12px] text-[var(--live-faint)]">{label}</dt>
+      <dd className="truncate text-[12px] text-[var(--live-muted)]">
+        {children}
+      </dd>
+    </div>
+  );
+}
+
+/* Live / Outline view tabs ------------------------------------------------ */
+
+function ViewSwitch({
+  showOutline,
+  isStale,
+  autoOutlineReady,
+  onViewChange,
+}: {
+  showOutline: boolean;
+  isStale: boolean;
+  autoOutlineReady: boolean;
+  onViewChange: (view: "live" | "outline") => void;
+}) {
+  const tabClass =
+    "relative -mb-px inline-flex h-9 items-center gap-1.5 px-2.5 text-[12.5px] font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--live-accent-ring)]";
+  const activeClass =
+    "text-[var(--live-ink)] after:absolute after:inset-x-2 after:bottom-0 after:h-[2px] after:rounded-full after:bg-[var(--live-accent)]";
+  const idleClass =
+    "text-[var(--live-faint)] hover:text-[var(--live-muted)]";
+
+  return (
+    <div className="mt-5 flex items-center justify-between gap-2 border-b border-[var(--live-hairline)]">
+      <div role="tablist" aria-label="Notes view" className="flex items-center">
+        <button
+          type="button"
+          role="tab"
+          aria-selected={!showOutline}
+          onClick={() => onViewChange("live")}
+          className={`${tabClass} ${!showOutline ? activeClass : idleClass}`}
+        >
+          <PencilLine className="size-3.5" />
+          Live notes
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={showOutline}
+          onClick={() => onViewChange("outline")}
+          className={`${tabClass} ${showOutline ? activeClass : idleClass}`}
+        >
+          <ListTree className="size-3.5" />
+          Outline
+          {isStale ? (
+            <span
+              aria-label="Needs update"
+              className="ml-0.5 size-1.5 rounded-full bg-amber-400"
+            />
+          ) : null}
+          {autoOutlineReady && !isStale ? (
+            <span className="ml-0.5 text-[9.5px] font-bold uppercase tracking-[0.1em] text-[var(--live-accent-light)]">
+              Ready
+            </span>
+          ) : null}
+        </button>
+      </div>
+      <span className="pb-2.5 text-[10.5px] text-[var(--live-faint)]">
+        {showOutline ? "Saved" : "Editing"}
+      </span>
+    </div>
+  );
+}
+
+/* Live editor ------------------------------------------------------------- */
+
+function LiveBody({
+  transcript,
+  personalNotes,
+  onAddNote,
+  onUpdateNote,
+  onDeleteNote,
+  structured,
+  isStale,
+  autoOutlineReady,
+  canStructure,
+  onStructure,
+}: {
+  transcript: TranscriptLine[];
+  personalNotes: PersonalNote[];
+  onAddNote: (text: string) => void;
+  onUpdateNote: (id: number, text: string) => void;
+  onDeleteNote: (id: number) => void;
+  structured: StructuredNotes | null;
+  isStale: boolean;
+  autoOutlineReady: boolean;
+  canStructure: boolean;
+  onStructure: () => void;
+}) {
+  const [showAllTranscript, setShowAllTranscript] = useState(false);
+  const collapsedCount = 5;
+  const hiddenTranscriptLines = Math.max(
+    0,
+    transcript.length - collapsedCount,
+  );
+  const visibleTranscript =
+    showAllTranscript || hiddenTranscriptLines === 0
+      ? transcript
+      : transcript.slice(-collapsedCount);
+
+  const structureLabel = structured
+    ? isStale
+      ? "Update outline & save"
+      : "Structure notes again"
+    : "Structure & save notes";
+
+  return (
+    <>
       {/* Live transcript -------------------------------------------------- */}
-      <section className="mt-5 border-t border-white/[0.06] pt-5">
+      <section className="mt-5">
         <div className="flex items-center justify-between gap-3">
-          <h2 className="flex items-center gap-2 text-[13.5px] font-bold tracking-[-0.01em] text-[var(--live-ink)]">
-            <AudioLines className="size-4 text-[var(--live-accent-light)]" />
+          <h2 className="text-[17px] font-bold tracking-[-0.015em] text-[var(--live-ink)]">
             Live transcript
           </h2>
-          <span className="text-[10.5px] text-[var(--live-faint)]">
+          <span className="text-[11px] text-[var(--live-faint)]">
             {transcript.length === 0
               ? "Waiting"
               : `${transcript.length} ${transcript.length === 1 ? "line" : "lines"}`}
@@ -220,56 +335,80 @@ function LiveDocument({
         </div>
 
         {transcript.length === 0 ? (
-          <div className="mt-3 flex items-center gap-3 rounded-2xl bg-[var(--live-soft)] px-4 py-4">
-            <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-[var(--live-surface)] text-[var(--live-subtle)]">
-              <AudioLines className="size-4" />
-            </span>
-            <p className="text-[12.5px] leading-relaxed text-[var(--live-faint)]">
+          <div className="mt-2.5 flex items-center gap-2.5 rounded-[6px] border border-dashed border-white/[0.09] px-3 py-3">
+            <AudioLines className="size-4 shrink-0 text-[var(--live-faint)]" />
+            <p className="text-[13px] leading-relaxed text-[var(--live-faint)]">
               The pastor&apos;s words will appear here as they speak.
             </p>
           </div>
         ) : (
-          <div
-            ref={transcriptRef}
-            className="mt-3 max-h-[37vh] overflow-y-auto pr-1"
-          >
-            <ol className="space-y-3">
-              {transcript.map((line) => (
-                <li key={line.id} className="flex gap-3">
-                  <span className="mt-[3px] w-9 shrink-0 text-[10px] tracking-[0.02em] text-[var(--live-faint)]">
-                    {line.time}
-                  </span>
-                  <p className="text-[13.5px] leading-[1.65] text-[var(--live-muted)]">
-                    {line.text}
-                  </p>
-                </li>
-              ))}
+          <div className="mt-1.5">
+            {hiddenTranscriptLines > 0 ? (
+              <button
+                type="button"
+                onClick={() => setShowAllTranscript((value) => !value)}
+                aria-expanded={showAllTranscript}
+                className="flex items-center gap-1 rounded-[5px] px-2 py-1 text-[11.5px] font-medium text-[var(--live-faint)] transition-colors hover:bg-white/[0.035] hover:text-[var(--live-muted)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--live-accent-ring)]"
+              >
+                <ChevronRight
+                  className={`size-3.5 transition-transform duration-150 ${
+                    showAllTranscript ? "rotate-90" : ""
+                  }`}
+                />
+                {showAllTranscript
+                  ? "Hide earlier lines"
+                  : `Show ${hiddenTranscriptLines} earlier ${
+                      hiddenTranscriptLines === 1 ? "line" : "lines"
+                    }`}
+              </button>
+            ) : null}
+            <ol className="space-y-0.5 py-1">
+              {visibleTranscript.map((line, index) => {
+                const latest = index === visibleTranscript.length - 1;
+                return (
+                  <li
+                    key={line.id}
+                    className="flex gap-3 rounded-[5px] px-2 py-1.5 transition-colors hover:bg-white/[0.035]"
+                  >
+                    <span className="mt-[3px] w-9 shrink-0 text-[10.5px] leading-[1.5] tracking-[0.02em] text-[var(--live-faint)]">
+                      {line.time}
+                    </span>
+                    <p
+                      className={`text-[14px] leading-[1.65] ${
+                        latest
+                          ? "text-[var(--live-ink)]"
+                          : "text-[var(--live-muted)]"
+                      }`}
+                    >
+                      {line.text}
+                    </p>
+                  </li>
+                );
+              })}
             </ol>
           </div>
         )}
       </section>
 
       {/* Personal notes --------------------------------------------------- */}
-      <section className="mt-5 border-t border-white/[0.06] pt-5">
+      <section className="mt-6">
         <div className="flex items-center justify-between gap-3">
-          <h2 className="flex items-center gap-2 text-[13.5px] font-bold tracking-[-0.01em] text-[var(--live-ink)]">
-            <NotebookPen className="size-4 text-[var(--live-accent-light)]" />
+          <h2 className="text-[17px] font-bold tracking-[-0.015em] text-[var(--live-ink)]">
             My notes
           </h2>
-          <span className="text-[10.5px] text-[var(--live-faint)]">
+          <span className="text-[11px] text-[var(--live-faint)]">
             {personalNotes.length > 0
-              ? `${personalNotes.length} saved`
+              ? `${personalNotes.length} ${personalNotes.length === 1 ? "note" : "notes"} · saved on this device`
               : "Private to you"}
           </span>
         </div>
 
         {personalNotes.length === 0 ? (
-          <p className="mt-2 text-[12px] leading-relaxed text-[var(--live-faint)]">
-            Capture what stands out as you listen. Your notes are saved on this
-            device.
+          <p className="mt-2 text-[12.5px] leading-relaxed text-[var(--live-faint)]">
+            Capture what stands out as you listen. Notes stay on this device.
           </p>
         ) : (
-          <ul className="mt-2.5 -mx-1.5 space-y-0.5">
+          <ul className="mt-1 space-y-0.5">
             {personalNotes.map((note) => (
               <NoteBlock
                 key={note.id}
@@ -282,42 +421,52 @@ function LiveDocument({
         )}
 
         <NoteComposer onAdd={onAddNote} />
+        <p className="mt-1.5 px-2 text-[10.5px] text-[var(--live-faint)]">
+          Enter to save · Shift + Enter for a new line
+        </p>
       </section>
 
       {/* Structure & save ------------------------------------------------- */}
-      <section className="mt-5 border-t border-white/[0.06] pt-5">
+      <section className="mt-6 border-t border-[var(--live-hairline)] pt-5">
         {structured && isStale ? (
-          <div className="mb-3 flex items-start gap-2.5 rounded-2xl bg-[#141a36] p-3.5">
-            <Sparkles className="mt-0.5 size-4 shrink-0 text-[var(--live-accent-light)]" />
-            <p className="text-[11.5px] leading-relaxed text-[#b9c6ff]">
+          <div className="mb-3 flex items-start gap-2.5 rounded-[8px] bg-[#11162c] px-3.5 py-3 ring-1 ring-[var(--live-accent)]/15">
+            <Sparkles className="mt-0.5 size-3.5 shrink-0 text-[var(--live-accent-light)]" />
+            <p className="text-[12px] leading-relaxed text-[#c3cdff]">
               New lines or notes arrived after your outline was saved. Update it
               to keep everything together.
             </p>
           </div>
         ) : null}
-        <button
-          type="button"
-          onClick={onStructure}
-          disabled={!canStructure}
-          className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-full bg-[var(--live-accent)] text-[13px] font-bold text-white transition-colors hover:bg-[var(--live-accent-strong)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--live-accent-ring)] active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-35"
-        >
-          <Sparkles className="size-4" />
-          {structured
-            ? isStale
-              ? "Update outline & save"
-              : "Structure notes again"
-            : "Structure & save notes"}
-        </button>
-        <p className="mt-2.5 text-center text-[11px] leading-relaxed text-[var(--live-faint)]">
-          Turns the transcript{personalNotes.length > 0 ? " and your notes" : ""}{" "}
-          into a saved outline with headings, key points and scriptures.
-        </p>
+
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-2.5">
+          <button
+            type="button"
+            onClick={onStructure}
+            disabled={!canStructure}
+            className="inline-flex h-9 shrink-0 items-center justify-center gap-2 rounded-[6px] bg-[var(--live-accent)] px-3.5 text-[12.5px] font-bold text-white transition-colors hover:bg-[var(--live-accent-strong)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--live-accent-ring)] active:translate-y-px disabled:cursor-not-allowed disabled:opacity-35"
+          >
+            <Sparkles className="size-3.5" />
+            {structureLabel}
+          </button>
+          <p className="min-w-[170px] flex-1 text-[11.5px] leading-[1.5] text-[var(--live-faint)]">
+            Turns the transcript{personalNotes.length > 0 ? " and your notes" : ""}{" "}
+            into a saved outline with headings, key points and scriptures.
+          </p>
+        </div>
+
+        {structured && !isStale ? (
+          <p className="mt-2.5 flex items-center gap-1.5 text-[11px] text-[var(--live-faint)]">
+            <Check className="size-3.5 text-emerald-400/80" />
+            Outline saved{autoOutlineReady ? " automatically" : ""} on this
+            device · {structured.createdLabel}
+          </p>
+        ) : null}
       </section>
     </>
   );
 }
 
-/* Notes composer & editable block ----------------------------------------- */
+/* Note composer & editable block ----------------------------------------- */
 
 function useAutoResize(value: string) {
   const ref = useRef<HTMLTextAreaElement | null>(null);
@@ -333,6 +482,7 @@ function useAutoResize(value: string) {
 function NoteComposer({ onAdd }: { onAdd: (text: string) => void }) {
   const [draft, setDraft] = useState("");
   const ref = useAutoResize(draft);
+  const ready = draft.trim().length > 0;
 
   const submit = () => {
     const text = draft.trim();
@@ -348,8 +498,11 @@ function NoteComposer({ onAdd }: { onAdd: (text: string) => void }) {
         event.preventDefault();
         submit();
       }}
-      className="mt-3 flex items-end gap-2 rounded-[20px] bg-[var(--live-soft)] p-1.5 pl-4 ring-1 ring-transparent transition-shadow focus-within:ring-[var(--live-accent)]/60"
+      className="mt-2 flex items-start gap-1 rounded-[6px] bg-[var(--live-soft)]/70 px-2 py-1.5 ring-1 ring-transparent transition-shadow focus-within:bg-[var(--live-soft)] focus-within:ring-[var(--live-accent)]/45"
     >
+      <span className="mt-[10px] flex size-4 shrink-0 items-center justify-center text-[var(--live-faint)]">
+        <Plus className="size-4" />
+      </span>
       <textarea
         ref={ref}
         rows={1}
@@ -367,13 +520,17 @@ function NoteComposer({ onAdd }: { onAdd: (text: string) => void }) {
         }}
         placeholder="Write a personal note…"
         aria-label="Write a personal note"
-        className="max-h-32 min-h-[40px] flex-1 resize-none bg-transparent py-2.5 text-[13.5px] leading-[1.5] text-[var(--live-ink)] outline-none placeholder:text-[var(--live-faint)]"
+        className="max-h-32 min-h-[38px] flex-1 resize-none bg-transparent px-1 py-[7px] text-[16px] leading-[1.5] text-[var(--live-ink)] outline-none placeholder:text-[var(--live-faint)]"
       />
       <button
         type="submit"
-        disabled={!draft.trim()}
+        disabled={!ready}
         aria-label="Add note"
-        className="mb-0.5 flex size-9 shrink-0 items-center justify-center rounded-full bg-[var(--live-accent)] text-white transition-colors hover:bg-[var(--live-accent-strong)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--live-accent-ring)] disabled:bg-[#232838] disabled:text-[var(--live-faint)]"
+        className={`mt-[3px] flex size-8 shrink-0 items-center justify-center rounded-[5px] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--live-accent-ring)] ${
+          ready
+            ? "bg-[var(--live-accent)] text-white hover:bg-[var(--live-accent-strong)]"
+            : "cursor-default text-[var(--live-faint)]"
+        }`}
       >
         <ArrowUp className="size-4" />
       </button>
@@ -393,11 +550,13 @@ function NoteBlock({
   const ref = useAutoResize(note.text);
 
   return (
-    <li className="group relative flex items-start gap-1 rounded-xl px-1.5 py-2 transition-colors focus-within:bg-[var(--live-soft)] sm:hover:bg-[var(--live-soft)]">
-      <GripVertical
+    <li className="group relative flex items-start gap-1 rounded-[6px] px-1 py-1 transition-colors hover:bg-white/[0.035] focus-within:bg-white/[0.035]">
+      <span
         aria-hidden="true"
-        className="mt-[5px] size-3.5 shrink-0 text-[var(--live-faint)] opacity-45"
-      />
+        className="mt-[8px] flex size-4 shrink-0 items-center justify-center text-[var(--live-faint)] opacity-30 transition-opacity group-hover:opacity-70 group-focus-within:opacity-70"
+      >
+        <GripVertical className="size-3.5" />
+      </span>
       <div className="min-w-0 flex-1">
         <textarea
           ref={ref}
@@ -419,9 +578,9 @@ function NoteBlock({
             }
             if (event.key === "Escape") event.currentTarget.blur();
           }}
-          className="block w-full resize-none overflow-hidden bg-transparent text-[13.5px] leading-[1.65] text-[var(--live-ink)] outline-none"
+          className="block w-full resize-none overflow-hidden bg-transparent px-1 py-1 text-[16px] leading-[1.5] text-[var(--live-ink)] outline-none"
         />
-        <span className="mt-1 block text-[10px] tracking-[0.02em] text-[var(--live-faint)]">
+        <span className="mt-0.5 block px-1 text-[10.5px] tracking-[0.02em] text-[var(--live-faint)]">
           {note.time}
         </span>
       </div>
@@ -429,7 +588,7 @@ function NoteBlock({
         type="button"
         onClick={() => onDelete(note.id)}
         aria-label="Delete note"
-        className="mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-full text-[var(--live-faint)] transition-colors hover:bg-white/[0.06] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--live-accent-ring)] sm:opacity-0 sm:group-focus-within:opacity-100 sm:group-hover:opacity-100"
+        className="-mr-0.5 mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-[5px] text-[var(--live-faint)] opacity-55 transition hover:bg-white/[0.07] hover:text-white hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--live-accent-ring)]"
       >
         <Trash2 className="size-3.5" />
       </button>
@@ -439,7 +598,7 @@ function NoteBlock({
 
 /* Structured outline ------------------------------------------------------ */
 
-function OutlineDocument({
+function OutlineBody({
   structured,
   isStale,
   onStructure,
@@ -450,36 +609,18 @@ function OutlineDocument({
   onStructure: () => void;
   onDownload: () => void;
 }) {
-  const { stats } = structured;
-  const statParts = [
-    `${stats.sections} ${stats.sections === 1 ? "section" : "sections"}`,
-    `${stats.points} ${stats.points === 1 ? "point" : "points"}`,
-    `${stats.scriptures} ${stats.scriptures === 1 ? "scripture" : "scriptures"}`,
-  ];
-  if (stats.personalNotes > 0) {
-    statParts.push(
-      `${stats.personalNotes} ${stats.personalNotes === 1 ? "personal note" : "personal notes"}`,
-    );
-  }
-
   return (
-    <>
-      <h1 className="mt-4 text-[29px] font-bold leading-[1.14] tracking-[-0.025em] text-[var(--live-ink)]">
-        {structured.title}
-      </h1>
-      <p className="mt-2 text-[11.5px] text-[var(--live-faint)]">
-        {statParts.join(" · ")}
-      </p>
-
+    <div className="pt-5">
       {isStale ? (
-        <div className="mt-4 flex items-center justify-between gap-3 rounded-2xl bg-[#141a36] p-3.5">
-          <p className="text-[11.5px] leading-snug text-[#b9c6ff]">
+        <div className="mb-4 flex items-center justify-between gap-3 rounded-[8px] bg-[#11162c] px-3.5 py-2.5 ring-1 ring-[var(--live-accent)]/15">
+          <p className="flex items-start gap-2 text-[12px] leading-snug text-[#c3cdff]">
+            <Sparkles className="mt-0.5 size-3.5 shrink-0 text-[var(--live-accent-light)]" />
             New lines or notes came in after this outline was saved.
           </p>
           <button
             type="button"
             onClick={onStructure}
-            className="shrink-0 rounded-full bg-[var(--live-accent)] px-3.5 py-1.5 text-[11px] font-bold text-white transition-colors hover:bg-[var(--live-accent-strong)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--live-accent-ring)]"
+            className="inline-flex h-8 shrink-0 items-center rounded-[5px] bg-[var(--live-accent)] px-3 text-[11.5px] font-bold text-white transition-colors hover:bg-[var(--live-accent-strong)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--live-accent-ring)]"
           >
             Update
           </button>
@@ -487,42 +628,42 @@ function OutlineDocument({
       ) : null}
 
       {structured.bigIdea ? (
-        <div className="mt-5 flex gap-3 rounded-2xl bg-[#141a36] p-4">
-          <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-[var(--live-accent)]/20 text-[var(--live-accent-light)]">
-            <Lightbulb className="size-4" />
+        <div className="flex gap-2.5 rounded-[8px] bg-[#11162c] px-3.5 py-3 ring-1 ring-[var(--live-accent)]/15">
+          <span className="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-[5px] bg-[var(--live-accent)]/20 text-[var(--live-accent-light)]">
+            <Lightbulb className="size-3.5" />
           </span>
           <div className="min-w-0">
-            <p className="text-[9.5px] font-bold uppercase tracking-[0.16em] text-[var(--live-accent-light)]">
+            <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-[var(--live-accent-light)]">
               Big idea
             </p>
-            <p className="mt-1.5 text-[13.5px] leading-[1.65] text-[#e4e9ff]">
+            <p className="mt-1 text-[14px] leading-[1.65] text-[#e8ecff]">
               {structured.bigIdea}
             </p>
           </div>
         </div>
       ) : null}
 
-      <div className="mt-6 space-y-7">
+      <div className="mt-7 space-y-7">
         {structured.sections.map((section, index) => (
           <OutlineSection key={section.id} section={section} index={index} />
         ))}
       </div>
 
-      <div className="mt-7 border-t border-white/[0.06] pt-5">
+      <div className="mt-8 flex flex-wrap items-center justify-between gap-x-3 gap-y-2.5 border-t border-[var(--live-hairline)] pt-5">
         <button
           type="button"
           onClick={onDownload}
-          className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-full bg-[var(--live-accent)] text-[12px] font-bold text-white transition-colors hover:bg-[var(--live-accent-strong)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--live-accent-ring)]"
+          className="inline-flex h-9 items-center justify-center gap-2 rounded-[6px] bg-[var(--live-accent)] px-3.5 text-[12.5px] font-bold text-white transition-colors hover:bg-[var(--live-accent-strong)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--live-accent-ring)]"
         >
-          <Download className="size-4" />
+          <Download className="size-3.5" />
           Download .md
         </button>
-        <p className="mt-3 flex items-center justify-center gap-1.5 text-[10.5px] text-[var(--live-faint)]">
-          <CheckCircle2 className="size-3.5 text-emerald-400/80" />
+        <p className="flex items-center gap-1.5 text-[11px] text-[var(--live-faint)]">
+          <Check className="size-3.5 text-emerald-400/80" />
           Saved on this device · {structured.createdLabel}
         </p>
       </div>
-    </>
+    </div>
   );
 }
 
@@ -535,21 +676,21 @@ function OutlineSection({
 }) {
   return (
     <section>
-      <div className="flex items-baseline gap-2.5">
-        <span className="w-4 shrink-0 text-[10.5px] font-bold text-[var(--live-faint)]">
+      <div className="flex items-baseline gap-2">
+        <span className="w-4 shrink-0 text-[10.5px] font-bold tracking-[0.04em] text-[var(--live-faint)]">
           {String(index + 1).padStart(2, "0")}
         </span>
-        <h2 className="text-[19px] font-bold leading-tight tracking-[-0.015em] text-[var(--live-ink)]">
+        <h2 className="text-[19px] font-bold leading-snug tracking-[-0.015em] text-[var(--live-ink)]">
           {section.heading}
         </h2>
       </div>
 
       {section.points.length > 0 ? (
-        <ul className="mt-3 space-y-2.5 pl-[26px]">
+        <ul className="mt-2.5 space-y-1.5 pl-[26px]">
           {section.points.map((point, pointIndex) => (
             <li
               key={pointIndex}
-              className="relative text-[13.5px] leading-[1.65] text-[var(--live-muted)] before:absolute before:-left-3.5 before:top-[9px] before:size-1 before:rounded-full before:bg-[var(--live-accent-light)]"
+              className="relative text-[14px] leading-[1.68] text-[var(--live-muted)] before:absolute before:-left-3 before:top-[9px] before:size-[5px] before:rounded-full before:bg-[var(--live-subtle)]"
             >
               {point}
             </li>
@@ -558,24 +699,24 @@ function OutlineSection({
       ) : null}
 
       {section.scriptures.length > 0 ? (
-        <div className="mt-3.5 space-y-2.5 pl-[26px]">
+        <div className="mt-3 space-y-3 pl-[26px]">
           {section.scriptures.map((scripture, scriptureIndex) => (
             <blockquote
               key={`${scripture.reference}-${scriptureIndex}`}
-              className="rounded-2xl bg-[var(--live-soft)] p-4"
+              className="border-l-[3px] border-[var(--live-subtle)]/50 pl-3.5"
             >
-              <div className="flex flex-wrap items-center gap-2">
-                <BookOpen className="size-3.5 shrink-0 text-[var(--live-accent-light)]" />
-                <span className="text-[11.5px] font-bold text-[var(--live-ink)]">
+              <div className="flex flex-wrap items-center gap-1.5">
+                <BookOpen className="size-3.5 shrink-0 text-[var(--live-faint)]" />
+                <span className="text-[12px] font-bold text-[var(--live-ink)]">
                   {scripture.reference}
                 </span>
                 {scripture.translation ? (
-                  <span className="rounded-full bg-white/[0.06] px-2 py-0.5 text-[9px] font-bold uppercase tracking-[0.1em] text-[var(--live-subtle)]">
+                  <span className="rounded-[4px] bg-white/[0.07] px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-[0.08em] text-[var(--live-subtle)]">
                     {scripture.translation}
                   </span>
                 ) : null}
               </div>
-              <p className="mt-2 text-[13px] leading-[1.65] text-[var(--live-muted)]">
+              <p className="mt-1.5 text-[13.5px] leading-[1.65] text-[var(--live-muted)]">
                 {scripture.text}
               </p>
             </blockquote>
@@ -584,22 +725,25 @@ function OutlineSection({
       ) : null}
 
       {section.personalNotes.length > 0 ? (
-        <div className="mt-3.5 space-y-2.5 pl-[26px]">
+        <div className="mt-3 space-y-2 pl-[26px]">
           {section.personalNotes.map((note) => (
             <div
               key={note.id}
-              className="rounded-2xl border-l-2 border-[var(--live-accent)] bg-[#10162a] px-4 py-3"
+              className="flex gap-2.5 rounded-[6px] bg-[#11162c] px-3 py-2.5 ring-1 ring-[var(--live-accent)]/15"
             >
-              <p className="flex items-center gap-1.5 text-[9.5px] font-bold uppercase tracking-[0.14em] text-[var(--live-accent-light)]">
-                <NotebookPen className="size-3" />
-                From your notes
-                <span className="font-medium normal-case tracking-normal text-[var(--live-faint)]">
-                  · {note.time}
-                </span>
-              </p>
-              <p className="mt-1.5 text-[13px] leading-[1.6] text-[var(--live-ink)]">
-                {note.text}
-              </p>
+              <NotebookPen className="mt-0.5 size-3.5 shrink-0 text-[var(--live-accent-light)]" />
+              <div className="min-w-0">
+                <p className="text-[9.5px] font-bold uppercase tracking-[0.14em] text-[var(--live-accent-light)]">
+                  From your notes
+                  <span className="font-medium normal-case tracking-normal text-[var(--live-faint)]">
+                    {" "}
+                    · {note.time}
+                  </span>
+                </p>
+                <p className="mt-1 text-[13.5px] leading-[1.6] text-[var(--live-ink)]">
+                  {note.text}
+                </p>
+              </div>
             </div>
           ))}
         </div>

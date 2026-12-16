@@ -312,6 +312,8 @@ body:has(.live-page) {
   --live-bg: #07080d;
   --live-surface: #11131b;
   --live-soft: #1a1d27;
+  --live-hairline: rgba(255, 255, 255, 0.075);
+  --live-hairline-strong: rgba(255, 255, 255, 0.13);
   --live-accent: #2f4bff;
   --live-accent-strong: #2540e0;
   --live-accent-light: #7c9bff;
@@ -322,6 +324,10 @@ body:has(.live-page) {
   --live-faint: #6c778f;
   background: var(--live-bg);
   color: var(--live-ink);
+}
+.room-notes ::selection {
+  background: rgba(47, 75, 255, 0.38);
+  color: #ffffff;
 }
 .live-surface { background: var(--live-surface); }
 .live-soft { background: var(--live-soft); }
