@@ -4,7 +4,6 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import {
   ArrowRight,
-  AudioLines,
   BookOpen,
   Download,
   LogOut,
@@ -16,23 +15,25 @@ import {
 } from "lucide-react";
 
 import {
+  contentSignature,
+  plainNotesExport,
+  structureNotes,
+  structuredToMarkdown,
+  type PersonalNote,
+  type StructuredNotes,
+  type TranscriptLine,
+  type VerseItem,
+} from "@/lib/notes-structure";
+import {
   getBrowserSupabase,
   isLiveConfigured,
 } from "@/lib/supabase-browser";
+import { NotesDocument } from "./notes-doc";
 
 type LiveMessage =
   | { type: "VERSE"; reference: string; text: string; translation?: string }
   | { type: "TRANSCRIPT"; text: string }
   | { type: "CLEAR" };
-
-type Note = { id: number; time: string; text: string };
-type VerseItem = {
-  id: number;
-  reference: string;
-  text: string;
-  translation?: string;
-  time: string;
-};
 
 type Tab = "live" | "verses" | "projector";
 
@@ -43,15 +44,16 @@ type BeforeInstallPromptEvent = Event & {
 
 const ROOM_KEY = "literoom:live-room";
 const ROOM_PATTERN = /^[A-Z0-9]{4}$/;
+const AUTO_STRUCTURE_IDLE_MS = 120_000;
 
 const TABS: { id: Tab; label: string; short: string }[] = [
-  { id: "live", label: "Live transcription", short: "Transcription" },
+  { id: "live", label: "Room notes", short: "Notes" },
   { id: "verses", label: "Scripture verse", short: "Scripture" },
   { id: "projector", label: "Projector", short: "Projector" },
 ];
 
 const TAB_LABEL: Record<Tab, string> = {
-  live: "live transcription",
+  live: "room notes",
   verses: "scripture verses",
   projector: "the projector",
 };
@@ -62,6 +64,18 @@ function noteKey(roomCode: string) {
 
 function verseKey(roomCode: string) {
   return `literoom:live-verses:${roomCode}`;
+}
+
+function personalKey(roomCode: string) {
+  return `literoom:live-personal:${roomCode}`;
+}
+
+function structuredKey(roomCode: string) {
+  return `literoom:live-structured:${roomCode}`;
+}
+
+function titleKey(roomCode: string) {
+  return `literoom:live-title:${roomCode}`;
 }
 
 function roomChannelName(roomCode: string) {
@@ -86,6 +100,25 @@ function loadStored<T>(key: string): T[] {
   }
 }
 
+function loadStoredObject<T>(key: string): T | null {
+  try {
+    const raw = localStorage.getItem(key);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as T;
+    return parsed && typeof parsed === "object" ? parsed : null;
+  } catch {
+    return null;
+  }
+}
+
+function loadStoredString(key: string): string | null {
+  try {
+    return localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+}
+
 function readStoredRoom(): string | null {
   try {
     const saved = (localStorage.getItem(ROOM_KEY) ?? "").toUpperCase();
@@ -100,7 +133,7 @@ export function LiveFeed() {
   const [codeInput, setCodeInput] = useState("");
   const [joinError, setJoinError] = useState("");
   const [tab, setTab] = useState<Tab>("live");
-  const [notes, setNotes] = useState<Note[]>([]);
+  const [notes, setNotes] = useState<TranscriptLine[]>([]);
   const [verses, setVerses] = useState<VerseItem[]>([]);
   const [current, setCurrent] = useState<VerseItem | null>(null);
   const [connected, setConnected] = useState(false);
@@ -111,8 +144,31 @@ export function LiveFeed() {
     useState<BeforeInstallPromptEvent | null>(null);
   const [showInstall, setShowInstall] = useState(false);
   const [showIosHint, setShowIosHint] = useState(false);
+  const [personalNotes, setPersonalNotes] = useState<PersonalNote[]>([]);
+  const [structured, setStructured] = useState<StructuredNotes | null>(null);
+  const [docTitle, setDocTitle] = useState("Live service");
+  const [notesView, setNotesView] = useState<"live" | "outline">("live");
+  const [autoOutlineReady, setAutoOutlineReady] = useState(false);
 
-  const notesEndRef = useRef<HTMLDivElement | null>(null);
+  const latestRef = useRef({
+    notes,
+    verses,
+    personalNotes,
+    structured,
+    docTitle,
+    serviceDate,
+  });
+
+  useEffect(() => {
+    latestRef.current = {
+      notes,
+      verses,
+      personalNotes,
+      structured,
+      docTitle,
+      serviceDate,
+    };
+  }, [notes, verses, personalNotes, structured, docTitle, serviceDate]);
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -179,14 +235,41 @@ export function LiveFeed() {
       setNotes([]);
       setVerses([]);
       setCurrent(null);
+      setPersonalNotes([]);
+      setStructured(null);
+      setDocTitle("Live service");
+      setNotesView("live");
+      setAutoOutlineReady(false);
       setLoadedRoom(null);
       return;
     }
-    setNotes(loadStored<Note>(noteKey(roomCode)));
+    const storedNotes = loadStored<TranscriptLine>(noteKey(roomCode));
     const storedVerses = loadStored<VerseItem>(verseKey(roomCode));
+    const storedPersonal = loadStored<PersonalNote>(personalKey(roomCode));
+    const storedStructured = loadStoredObject<StructuredNotes>(
+      structuredKey(roomCode),
+    );
+    const validStructured =
+      storedStructured && Array.isArray(storedStructured.sections)
+        ? storedStructured
+        : null;
+    setNotes(storedNotes);
     setVerses(storedVerses);
     // Keep mirroring the last projected verse after a reload.
     setCurrent(storedVerses[storedVerses.length - 1] ?? null);
+    setPersonalNotes(storedPersonal);
+    setStructured(validStructured);
+    setDocTitle(loadStoredString(titleKey(roomCode)) ?? "Live service");
+    // Reopen the saved outline when nothing new has arrived since it was
+    // saved (or after the live stream was cleared). Otherwise stay on the
+    // live document so the newest lines are visible.
+    const upToDate =
+      validStructured !== null &&
+      (storedNotes.length === 0 ||
+        validStructured.sourceSignature ===
+          contentSignature(storedNotes, storedPersonal, storedVerses));
+    setNotesView(upToDate ? "outline" : "live");
+    setAutoOutlineReady(false);
     setLoadedRoom(roomCode);
   }, [roomCode]);
 
@@ -198,14 +281,31 @@ export function LiveFeed() {
         verseKey(roomCode),
         JSON.stringify(verses.slice(-60)),
       );
+      localStorage.setItem(
+        personalKey(roomCode),
+        JSON.stringify(personalNotes.slice(-200)),
+      );
+      if (structured) {
+        localStorage.setItem(
+          structuredKey(roomCode),
+          JSON.stringify(structured),
+        );
+      } else {
+        localStorage.removeItem(structuredKey(roomCode));
+      }
+      localStorage.setItem(titleKey(roomCode), docTitle);
     } catch {
       // Storage can be unavailable; the session still works.
     }
-  }, [notes, verses, roomCode, loadedRoom]);
-
-  useEffect(() => {
-    notesEndRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
-  }, [notes.length, tab]);
+  }, [
+    notes,
+    verses,
+    personalNotes,
+    structured,
+    docTitle,
+    roomCode,
+    loadedRoom,
+  ]);
 
   useEffect(() => {
     if (!roomCode) return;
@@ -256,9 +356,38 @@ export function LiveFeed() {
         }
 
         if (message.type === "CLEAR") {
+          // When a service wraps up, structure and save what was captured
+          // before clearing the live stream for the next session.
+          const latest = latestRef.current;
+          const hasContent =
+            latest.notes.length > 0 ||
+            latest.personalNotes.length > 0 ||
+            latest.verses.length > 0;
+          if (hasContent) {
+            const doc = structureNotes({
+              roomCode,
+              title: latest.docTitle,
+              serviceDate: latest.serviceDate,
+              transcript: latest.notes,
+              personalNotes: latest.personalNotes,
+              verses: latest.verses,
+            });
+            setStructured(doc);
+            setNotesView("outline");
+            setAutoOutlineReady(false);
+            try {
+              localStorage.setItem(
+                structuredKey(roomCode),
+                JSON.stringify(doc),
+              );
+            } catch {
+              // Storage can be unavailable; state still holds the outline.
+            }
+          }
           setCurrent(null);
           setNotes([]);
           setVerses([]);
+          setPersonalNotes([]);
         }
       })
       .subscribe((status) => setConnected(status === "SUBSCRIBED"));
@@ -267,6 +396,140 @@ export function LiveFeed() {
       void client.removeChannel(channel);
     };
   }, [roomCode]);
+
+  // If the sermon goes quiet after transcription, structure and save the
+  // notes automatically so nothing is lost once the phone is put away.
+  useEffect(() => {
+    if (!roomCode || loadedRoom !== roomCode) return;
+    if (notes.length < 4) return;
+    const signature = contentSignature(notes, personalNotes, verses);
+    if (structured?.sourceSignature === signature) return;
+
+    const timer = window.setTimeout(() => {
+      const latest = latestRef.current;
+      if (latest.notes.length < 4) return;
+      const latestSignature = contentSignature(
+        latest.notes,
+        latest.personalNotes,
+        latest.verses,
+      );
+      if (latest.structured?.sourceSignature === latestSignature) return;
+      const doc = structureNotes({
+        roomCode,
+        title: latest.docTitle,
+        serviceDate: latest.serviceDate,
+        transcript: latest.notes,
+        personalNotes: latest.personalNotes,
+        verses: latest.verses,
+      });
+      setStructured(doc);
+      setAutoOutlineReady(true);
+      try {
+        localStorage.setItem(structuredKey(roomCode), JSON.stringify(doc));
+      } catch {
+        // Storage can be unavailable; state still holds the outline.
+      }
+    }, AUTO_STRUCTURE_IDLE_MS);
+
+    return () => window.clearTimeout(timer);
+  }, [notes, personalNotes, verses, structured, roomCode, loadedRoom]);
+
+  const addPersonalNote = useCallback((text: string) => {
+    const clean = text.trim();
+    if (!clean) return;
+    setPersonalNotes((list) => [
+      ...list.slice(-199),
+      { id: Date.now() + Math.random(), time: clockTime(), text: clean },
+    ]);
+  }, []);
+
+  const updatePersonalNote = useCallback((id: number, text: string) => {
+    setPersonalNotes((list) =>
+      list.map((note) => (note.id === id ? { ...note, text } : note)),
+    );
+  }, []);
+
+  const deletePersonalNote = useCallback((id: number) => {
+    setPersonalNotes((list) => list.filter((note) => note.id !== id));
+  }, []);
+
+  const structureAndSave = useCallback(() => {
+    if (!roomCode) return;
+    const doc = structureNotes({
+      roomCode,
+      title: docTitle,
+      serviceDate,
+      transcript: notes,
+      personalNotes,
+      verses,
+    });
+    setStructured(doc);
+    setAutoOutlineReady(false);
+    setNotesView("outline");
+    try {
+      localStorage.setItem(structuredKey(roomCode), JSON.stringify(doc));
+    } catch {
+      // Storage can be unavailable; state still holds the outline.
+    }
+  }, [roomCode, docTitle, serviceDate, notes, personalNotes, verses]);
+
+  const handleStructure = useCallback(() => {
+    structureAndSave();
+  }, [structureAndSave]);
+
+  const changeNotesView = useCallback((next: "live" | "outline") => {
+    setNotesView(next);
+    if (next === "live") setAutoOutlineReady(false);
+  }, []);
+
+  const saveFile = useCallback(
+    (filename: string, content: string, mime: string) => {
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = filename;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+    },
+    [],
+  );
+
+  const downloadStructured = useCallback(() => {
+    if (!roomCode || !structured) return;
+    saveFile(
+      `lite-room-notes-${roomCode}.md`,
+      structuredToMarkdown(structured, roomCode),
+      "text/markdown;charset=utf-8",
+    );
+  }, [roomCode, structured, saveFile]);
+
+  const downloadNotes = useCallback(() => {
+    if (structured) {
+      downloadStructured();
+      return;
+    }
+    saveFile(
+      `lite-room-notes-${roomCode ?? "service"}.txt`,
+      plainNotesExport({
+        roomCode,
+        title: docTitle,
+        transcript: notes,
+        personalNotes,
+      }),
+      "text/plain;charset=utf-8",
+    );
+  }, [
+    structured,
+    downloadStructured,
+    roomCode,
+    docTitle,
+    notes,
+    personalNotes,
+    saveFile,
+  ]);
 
   const joinRoom = useCallback(
     (event: React.FormEvent) => {
@@ -297,6 +560,11 @@ export function LiveFeed() {
     setNotes([]);
     setVerses([]);
     setCurrent(null);
+    setPersonalNotes([]);
+    setStructured(null);
+    setDocTitle("Live service");
+    setNotesView("live");
+    setAutoOutlineReady(false);
     setShowSettings(false);
     setTab("live");
     try {
@@ -305,25 +573,6 @@ export function LiveFeed() {
       // Nothing else to clean up.
     }
   }, []);
-
-  const downloadNotes = useCallback(() => {
-    const header = `Lite Room — Live Service Notes\nRoom ${roomCode ?? "—"}\n${new Date().toLocaleString(
-      "en-NG",
-    )}\n\n`;
-    const body =
-      notes.length > 0
-        ? notes.map((note) => `${note.time}  ${note.text}`).join("\n")
-        : "No notes were captured.";
-    const blob = new Blob([header, body], { type: "text/plain;charset=utf-8" });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = `lite-room-notes-${roomCode ?? "service"}.txt`;
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    URL.revokeObjectURL(url);
-  }, [notes, roomCode]);
 
   const playClick = useCallback(() => {
     try {
@@ -470,6 +719,17 @@ export function LiveFeed() {
 
   const nextTab: Tab =
     tab === "live" ? "verses" : tab === "verses" ? "projector" : "live";
+  const canStructure =
+    notes.length > 0 || personalNotes.length > 0 || verses.length > 0;
+  const hasLiveContent = canStructure;
+  const liveSignature = contentSignature(notes, personalNotes, verses);
+  const normalizedTitle = docTitle.trim() || "Live service";
+  const isStale = Boolean(
+    structured &&
+      hasLiveContent &&
+      (liveSignature !== structured.sourceSignature ||
+        structured.title !== normalizedTitle),
+  );
 
   return (
     <div className="live-page room-notes min-h-screen">
@@ -580,36 +840,33 @@ export function LiveFeed() {
           </div>
         ) : null}
 
-        {/* Service header ------------------------------------------------ */}
-        <section className="mt-10">
-          <div className="flex items-center justify-between gap-3">
-            <span className="text-[10.5px] font-semibold uppercase tracking-[0.2em] text-[var(--live-subtle)]">
+        {/* Service meta ------------------------------------------------- */}
+        <div className="mt-7 flex items-end justify-between gap-3">
+          <div>
+            <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[var(--live-subtle)]">
               {serviceDate}
-            </span>
-            <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-[var(--live-subtle)]">
-              <span
-                className={
-                  connected
-                    ? "size-1.5 rounded-full bg-emerald-400"
-                    : "size-1.5 rounded-full bg-amber-400"
-                }
-              />
-              {connected ? "Live" : "Connecting"}
-            </span>
+            </p>
+            <p className="mt-1.5 text-[13px] font-medium text-[var(--live-muted)]">
+              Room{" "}
+              <span className="font-bold tracking-[0.16em] text-[var(--live-ink)]">
+                {roomCode}
+              </span>
+            </p>
           </div>
-          <h1 className="mt-4 text-[34px] font-semibold leading-none tracking-[-0.04em] text-[var(--live-ink)]">
-            Live service
-          </h1>
-          <p className="mt-3 text-[14px] text-[var(--live-subtle)]">
-            Room{" "}
-            <span className="font-medium tracking-[0.16em] text-[var(--live-muted)]">
-              {roomCode}
-            </span>
-          </p>
-        </section>
+          <span className="inline-flex items-center gap-1.5 pb-0.5 text-[11px] font-medium text-[var(--live-subtle)]">
+            <span
+              className={
+                connected
+                  ? "size-1.5 rounded-full bg-emerald-400"
+                  : "size-1.5 rounded-full bg-amber-400"
+              }
+            />
+            {connected ? "Live" : "Connecting"}
+          </span>
+        </div>
 
-        {/* Tabs: a quiet pill for the three live pages ------------------- */}
-        <div className="mt-7 rounded-full bg-[var(--live-surface)] p-1">
+        {/* Tabs: a quiet pill for the three room pages ------------------- */}
+        <div className="mt-3.5 rounded-full bg-[var(--live-surface)] p-1">
           <div className="grid grid-cols-3" role="tablist">
             {TABS.map((item) => (
               <button
@@ -633,88 +890,47 @@ export function LiveFeed() {
 
         <div
           key={tab}
-          className="mt-5 flex flex-1 flex-col"
+          className="mt-4 flex flex-1 flex-col"
           style={{ animation: "live-panel-in 240ms ease-out" }}
         >
           {tab === "live" ? (
-            <div className="flex flex-1 flex-col">
-              <div className="flex items-center justify-between px-1">
-                <div className="flex items-center gap-2">
-                  <span className="relative flex size-2">
-                    <span
-                      className={`absolute inline-flex size-full rounded-full opacity-50 ${
-                        connected ? "animate-ping bg-emerald-400" : "bg-amber-400"
-                      }`}
-                    />
-                    <span
-                      className={`relative inline-flex size-2 rounded-full ${
-                        connected ? "bg-emerald-400" : "bg-amber-400"
-                      }`}
-                    />
-                  </span>
-                  <span className="text-[10.5px] font-semibold uppercase tracking-[0.18em] text-[var(--live-subtle)]">
-                    {connected ? "Listening live" : "Connecting"}
-                  </span>
-                </div>
-                <span className="text-[11px] text-[var(--live-faint)]">
-                  {notes.length === 0 ? "Waiting" : `${notes.length} lines`}
-                </span>
-              </div>
-
-              <div className="mt-3 max-h-[54vh] min-h-[280px] overflow-y-auto rounded-[26px] bg-[var(--live-surface)] p-5">
-                {notes.length === 0 ? (
-                  <div className="flex min-h-[220px] flex-col items-center justify-center text-center">
-                    <span className="flex size-12 items-center justify-center rounded-full bg-[var(--live-soft)] text-[var(--live-subtle)]">
-                      <AudioLines className="size-5" />
-                    </span>
-                    <p className="mt-4 max-w-[230px] text-[13.5px] leading-relaxed text-[var(--live-faint)]">
-                      The pastor&apos;s words will appear here as they speak.
-                    </p>
-                  </div>
-                ) : (
-                  <ol className="space-y-5">
-                    {notes.map((note) => (
-                      <li key={note.id} className="flex gap-3.5">
-                        <span className="mt-1 w-10 shrink-0 text-[10px] tracking-[0.02em] text-[var(--live-faint)]">
-                          {note.time}
-                        </span>
-                        <p className="text-[14.5px] leading-[1.65] text-[var(--live-muted)]">
-                          {note.text}
-                        </p>
-                      </li>
-                    ))}
-                  </ol>
-                )}
-                <div ref={notesEndRef} />
-              </div>
-
-              {notes.length > 0 ? (
-                <button
-                  type="button"
-                  onClick={downloadNotes}
-                  className="mt-3 inline-flex h-11 w-full items-center justify-center gap-2 rounded-full bg-[var(--live-surface)] text-[12px] font-medium text-[var(--live-muted)] transition-colors hover:bg-[var(--live-soft)] hover:text-white"
-                >
-                  <Download className="size-4" />
-                  Download notes
-                </button>
-              ) : null}
-            </div>
+            <NotesDocument
+              roomCode={roomCode}
+              connected={connected}
+              title={docTitle}
+              onTitleChange={setDocTitle}
+              transcript={notes}
+              personalNotes={personalNotes}
+              structured={structured}
+              view={notesView}
+              onViewChange={changeNotesView}
+              isStale={isStale}
+              autoOutlineReady={autoOutlineReady}
+              canStructure={canStructure}
+              onStructure={handleStructure}
+              onDownloadStructured={downloadStructured}
+              onAddNote={addPersonalNote}
+              onUpdateNote={updatePersonalNote}
+              onDeleteNote={deletePersonalNote}
+            />
           ) : null}
 
           {tab === "verses" ? (
             <div className="flex flex-1 flex-col">
-              <div className="flex items-center justify-between px-1">
-                <span className="text-[10.5px] font-semibold uppercase tracking-[0.18em] text-[var(--live-subtle)]">
-                  Detected verses
-                </span>
-                <span className="text-[11px] text-[var(--live-faint)]">
-                  {verses.length === 0 ? "None yet" : `${verses.length} found`}
-                </span>
+              <div className="px-1">
+                <h1 className="text-[26px] font-bold leading-tight tracking-[-0.02em] text-[var(--live-ink)]">
+                  Scripture
+                </h1>
+                <p className="mt-1 text-[11.5px] text-[var(--live-faint)]">
+                  {verses.length === 0
+                    ? "Verses detected during the sermon will collect here."
+                    : `${verses.length} ${verses.length === 1 ? "verse" : "verses"} detected`}
+                </p>
               </div>
 
-              <div className="mt-3 space-y-2.5">
+              <div className="mt-3.5 space-y-2.5">
                 {verses.length === 0 ? (
-                  <div className="flex min-h-[280px] flex-col items-center justify-center rounded-[26px] bg-[var(--live-surface)] p-5 text-center">
+                  <div className="flex min-h-[260px] flex-col items-center justify-center rounded-[26px] bg-[var(--live-surface)] p-5 text-center">
                     <span className="flex size-12 items-center justify-center rounded-full bg-[var(--live-soft)] text-[var(--live-subtle)]">
                       <BookOpen className="size-5" />
                     </span>
@@ -764,11 +980,16 @@ export function LiveFeed() {
 
           {tab === "projector" ? (
             <div className="flex flex-1 flex-col">
-              <div className="flex items-center justify-between px-1">
-                <span className="text-[10.5px] font-semibold uppercase tracking-[0.18em] text-[var(--live-subtle)]">
-                  Projector output
-                </span>
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--live-surface)] px-3 py-1 text-[10px] font-medium text-[var(--live-muted)]">
+              <div className="flex items-end justify-between gap-3 px-1">
+                <div>
+                  <h1 className="text-[26px] font-bold leading-tight tracking-[-0.02em] text-[var(--live-ink)]">
+                    Projector
+                  </h1>
+                  <p className="mt-1 text-[11.5px] text-[var(--live-faint)]">
+                    Mirrors what the congregation sees.
+                  </p>
+                </div>
+                <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-[var(--live-surface)] px-3 py-1.5 text-[10px] font-medium text-[var(--live-muted)]">
                   <span
                     className={`size-1.5 rounded-full ${
                       current ? "bg-emerald-400" : "bg-[var(--live-faint)]"
@@ -778,7 +999,7 @@ export function LiveFeed() {
                 </span>
               </div>
 
-              <div className="relative mt-3 aspect-video w-full overflow-hidden rounded-[26px] bg-[#050505] ring-1 ring-white/[0.08]">
+              <div className="relative mt-3.5 aspect-video w-full overflow-hidden rounded-[26px] bg-[#050505] ring-1 ring-white/[0.08]">
                 <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_120%,rgba(77,153,255,0.22),transparent_60%)]" />
 
                 {current ? (
@@ -813,10 +1034,6 @@ export function LiveFeed() {
                   Lite Room
                 </div>
               </div>
-
-              <p className="mt-3 text-center text-[11px] leading-relaxed text-[var(--live-faint)]">
-                Mirrors what the congregation sees on the projector.
-              </p>
 
               {verses.length > 0 ? (
                 <div className="mt-5">
