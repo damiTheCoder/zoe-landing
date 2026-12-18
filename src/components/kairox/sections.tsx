@@ -172,13 +172,13 @@ export function KairoxSections() {
       {/* Hero ------------------------------------------------------------ */}
       <section
         id="hero"
-        className="relative isolate -mt-16 overflow-hidden bg-black"
+        className="relative isolate -mt-16 overflow-hidden bg-black font-alan"
       >
         <div className="relative mx-auto flex min-h-[500px] w-full max-w-[1200px] flex-col items-center justify-center px-5 pb-20 pt-28 text-center sm:px-6 md:min-h-[660px] md:pb-28 md:pt-32">
-          <h1 className="mx-auto max-w-[900px] text-balance font-script text-[34px] leading-[1.3] text-white md:text-[62px] md:leading-[1.24]">
+          <h1 className="mx-auto max-w-[900px] text-balance text-[38px] font-normal leading-[1.06] tracking-[-0.035em] text-white md:text-[66px]">
             The verse is on screen before they finish the sentence.
           </h1>
-          <p className="mx-auto mt-6 max-w-[540px] text-[14px] leading-relaxed text-white/65 md:text-[16px]">
+          <p className="mx-auto mt-6 max-w-[560px] text-[15px] leading-relaxed text-white/65 md:text-[17px]">
             Lite Room listens to the sermon, recognises the reference and
             presents the right verse instantly — offline, on your own laptop.
           </p>
@@ -206,50 +206,51 @@ export function KairoxSections() {
       {/* Problem --------------------------------------------------------- */}
       <section id="services" className="bg-black">
         <div className="mx-auto w-full max-w-[1200px] px-5 py-20 sm:px-6 md:py-28">
-          <div className="grid gap-10 md:grid-cols-[1fr_1fr] md:items-start">
-            <div>
-              <h2 className="max-w-[520px] text-[30px] font-normal leading-[1.06] tracking-[-0.04em] text-white md:text-[52px]">
-                Sunday shouldn&apos;t be spent typing references.
-              </h2>
-              <p className="mt-6 max-w-[430px] text-[14.5px] leading-relaxed text-white/55 md:text-[15.5px]">
-                Hunting through a Bible app, typing the reference, fixing the
-                slide, doing it again three times a service. Lite Room takes
-                that work so you can stay with the room.
-              </p>
-            </div>
+          <div className="grid gap-12 lg:grid-cols-[1.42fr_1fr] lg:items-start lg:gap-14">
+            <h2 className="max-w-[700px] font-serif-display text-[44px] font-normal leading-[0.98] tracking-[-0.015em] text-[#f4f0e8] sm:text-[58px] md:text-[66px] xl:text-[76px]">
+              Sunday shouldn&apos;t be
+              <br />
+              <em className="italic">spent typing references.</em>
+            </h2>
 
-            <div className="overflow-hidden rounded-2xl bg-white/[0.045] ring-1 ring-white/[0.08]">
-              <div className="bg-[#0a0b10] px-4 py-7">
-                <img
-                  src="/diagrams/isometric-stack.svg"
-                  alt="Layers of repeated service work stacked into one heap"
-                  className="mx-auto w-full invert opacity-90"
-                />
+            <div className="lg:pt-6">
+              <div className="flex items-center" aria-hidden="true">
+                <span className="size-[84px] rounded-full bg-[radial-gradient(circle_at_32%_30%,#ffe08a_0%,#f6b23a_44%,#e08a12_76%,#b96a0a_100%)] shadow-[0_0_44px_-10px_rgba(246,178,58,0.6)] xl:size-[94px]" />
+                <span className="-ml-5 flex size-[84px] items-center justify-center rounded-full bg-[radial-gradient(circle_at_72%_78%,#4d1715_0%,#1c0d0c_58%,#090505_100%)] ring-1 ring-white/[0.08] xl:-ml-6 xl:size-[94px]">
+                  <BookOpen className="size-6 text-[#f4f0e8] xl:size-7" strokeWidth={1.7} />
+                </span>
               </div>
-              <ul>
+
+              <h3 className="mt-9 text-balance text-[21px] font-semibold leading-snug tracking-[-0.01em] text-[#f4f0e8] md:text-[24px]">
+                Your Sunday spends{" "}
+                <span className="text-[#e2aea6]">≈20 min</span> on this
+              </h3>
+
+              <div className="mt-4 max-w-[460px] space-y-2 text-[15.5px] leading-[1.6] text-[#e9e4dc]/80 md:text-[16px]">
+                <p>
+                  Hunting through a Bible app, typing the reference, fixing the
+                  slide, doing it again three times a service.
+                </p>
+                <p>
+                  Lite Room takes that work, so you can stay with the room.
+                </p>
+              </div>
+
+              <ul className="mt-9 flex flex-col items-start gap-3">
                 {problems.map((problem) => (
                   <li
                     key={problem.label}
-                    className="flex items-center justify-between px-5 py-4"
+                    className="flex flex-wrap items-center gap-2.5"
                   >
-                    <span className="text-[13.5px] text-white/75">
+                    <span className="inline-flex h-[52px] items-center justify-center rounded-full border border-[#f4f0e8]/55 px-5 text-[11.5px] font-medium uppercase tracking-[0.08em] text-[#f4f0e8] sm:px-7 sm:text-[12.5px]">
                       {problem.label}
                     </span>
-                    <span className="text-[12px] font-medium text-white/40">
+                    <span className="inline-flex h-[52px] min-w-[86px] items-center justify-center rounded-full bg-[#7b2c2e] px-5 text-[13px] font-medium text-[#f6e7e2] sm:min-w-[96px]">
                       {problem.hours}
                     </span>
                   </li>
                 ))}
               </ul>
-              <div className="bg-[#0B1020] px-5 py-6">
-                <div className="text-[34px] font-normal leading-none tracking-[-0.04em] text-white">
-                  ≈20 min
-                </div>
-                <p className="mt-2 max-w-[260px] text-[12px] leading-relaxed text-white/50">
-                  Given back to the service every Sunday, on work the AI can
-                  do.
-                </p>
-              </div>
             </div>
           </div>
         </div>
