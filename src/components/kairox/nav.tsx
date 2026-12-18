@@ -41,7 +41,7 @@ export function KairoxNav() {
   return (
     <header
       className={`sticky top-0 z-50 transition-colors duration-300 ${
-        solid ? "bg-white/90 backdrop-blur" : "bg-transparent"
+        solid ? "bg-black/85 backdrop-blur" : "bg-transparent"
       }`}
     >
       <div className="mx-auto flex h-16 w-full max-w-[1200px] items-center justify-between px-5 sm:px-6">
@@ -51,39 +51,27 @@ export function KairoxNav() {
             alt=""
             className="h-8 w-8 object-contain"
           />
-          <span
-            className={`text-[17px] font-semibold tracking-[-0.02em] ${
-              solid ? "text-black" : "text-white"
-            }`}
-          >
+          <span className="text-[17px] font-semibold tracking-[-0.02em] text-white">
             Lite Room
           </span>
         </Link>
 
-        <nav className="hidden items-center gap-8 md:flex">
+        <nav className="hidden items-center gap-8 lg:flex">
           {links.map((link) => (
             <a
               key={link.href}
               href={link.href}
-              className={`text-[13px] font-medium transition-opacity ${
-                solid
-                  ? "text-black hover:opacity-60"
-                  : "text-white/85 hover:text-white"
-              }`}
+              className="text-[13px] font-medium text-white/70 transition-colors hover:text-white"
             >
               {link.label}
             </a>
           ))}
         </nav>
 
-        <div className="hidden items-center gap-5 md:flex">
+        <div className="hidden items-center gap-5 lg:flex">
           <Link
             href="/live"
-            className={`text-[13px] font-medium transition-opacity ${
-              solid
-                ? "text-black hover:opacity-60"
-                : "text-white/85 hover:text-white"
-            }`}
+            className="text-[13px] font-medium text-white/70 transition-colors hover:text-white"
           >
             Live service
           </Link>
@@ -99,23 +87,21 @@ export function KairoxNav() {
           type="button"
           onClick={() => setOpen((value) => !value)}
           aria-label={open ? "Close menu" : "Open menu"}
-          className={`inline-flex size-9 items-center justify-center rounded-full transition-colors md:hidden ${
-            solid ? "bg-[#F3F6FF] text-black" : "bg-white/10 text-white"
-          }`}
+          className="inline-flex size-9 items-center justify-center rounded-full bg-white/10 text-white transition-colors lg:hidden"
         >
           {open ? <X className="size-4" /> : <Menu className="size-4" />}
         </button>
       </div>
 
       {open ? (
-        <div className="bg-white px-5 pb-5 pt-2 md:hidden">
+        <div className="border-t border-white/10 bg-black px-5 pb-5 pt-2 lg:hidden">
           <nav className="flex flex-col">
             {links.map((link) => (
               <a
                 key={link.href}
                 href={link.href}
                 onClick={() => setOpen(false)}
-                className="py-3 text-[15px] text-black"
+                className="py-3 text-[15px] text-white/80"
               >
                 {link.label}
               </a>
@@ -123,7 +109,7 @@ export function KairoxNav() {
             <Link
               href="/live"
               onClick={() => setOpen(false)}
-              className="py-3 text-[15px] text-black"
+              className="py-3 text-[15px] text-white/80"
             >
               Live service
             </Link>
