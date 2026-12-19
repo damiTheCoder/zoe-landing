@@ -174,6 +174,14 @@ export function KairoxSections() {
         id="hero"
         className="relative isolate -mt-16 overflow-hidden bg-black"
       >
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10">
+          <img
+            src="/hero-mountain.jpg"
+            alt=""
+            className="h-full w-full object-cover object-[50%_40%]"
+          />
+          <div className="absolute inset-0 bg-[linear-gradient(to_bottom,rgba(2,4,12,0.42)_0%,rgba(2,4,12,0.16)_32%,rgba(2,4,12,0.38)_62%,rgba(0,0,0,0.86)_84%,#000000_100%)]" />
+        </div>
         <div className="relative mx-auto flex min-h-[500px] w-full max-w-[1200px] flex-col items-center justify-center px-6 pb-20 pt-28 text-center sm:px-8 md:min-h-[640px] md:pb-28 md:pt-32 lg:px-12">
           <h1 className="mx-auto max-w-[880px] font-serif-display text-[40px] font-normal leading-[1.02] tracking-[-0.015em] text-white sm:text-[54px] md:text-[64px]">
             The verse is on screen{" "}

@@ -399,18 +399,18 @@ body:has(.live-page[data-theme="white"]) {
 /* Hero product preview: sits bent forward, then straightens as it scrolls in. */
 .preview-tilt {
   --preview-tilt: 0;
-  transform: perspective(1700px) rotateX(calc(var(--preview-tilt) * -16deg))
-    translateY(calc(var(--preview-tilt) * 18px))
-    scale(calc(1 - var(--preview-tilt) * 0.045));
+  transform: perspective(1400px) rotateX(calc(var(--preview-tilt) * 28deg))
+    translateY(calc(var(--preview-tilt) * 36px))
+    scale(calc(1 - var(--preview-tilt) * 0.05));
   transform-origin: 50% 100%;
   backface-visibility: hidden;
   will-change: transform;
 }
 @media (max-width: 639px) {
   .preview-tilt {
-    transform: perspective(1200px) rotateX(calc(var(--preview-tilt) * -10deg))
-      translateY(calc(var(--preview-tilt) * 14px))
-      scale(calc(1 - var(--preview-tilt) * 0.12));
+    transform: perspective(1100px) rotateX(calc(var(--preview-tilt) * 24deg))
+      translateY(calc(var(--preview-tilt) * 24px))
+      scale(calc(1 - var(--preview-tilt) * 0.06));
   }
 }
 @media (prefers-reduced-motion: reduce) {
