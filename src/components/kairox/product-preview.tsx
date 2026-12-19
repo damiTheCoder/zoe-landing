@@ -163,13 +163,8 @@ export function ProductPreviewSection() {
         Lite Room live transcription and recent scripture detections
       </h2>
       <div className="mx-auto w-full max-w-[1200px] px-5 pb-8 pt-2 sm:px-6 md:pb-10">
-        <div className="relative overflow-hidden rounded-[28px] bg-black p-2 shadow-[0_60px_120px_-70px_rgba(47,75,255,0.55)] sm:p-3">
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 bg-[radial-gradient(70%_60%_at_6%_0%,rgba(47,75,255,0.34),transparent_62%),radial-gradient(55%_50%_at_100%_100%,rgba(26,42,176,0.28),transparent_70%)]"
-          />
-
-          <div className="relative overflow-hidden rounded-[20px] bg-[#0a0a0d]">
+        <div className="overflow-hidden rounded-[28px] bg-black p-2 sm:p-3">
+          <div className="overflow-hidden rounded-[20px] bg-[#0a0a0d]">
             {/* App bar: the product's logo and brand tabs */}
             <div className="flex h-14 items-center gap-3 px-4 sm:gap-5 sm:px-5">
               <div className="flex shrink-0 items-center gap-2.5">
@@ -311,8 +306,6 @@ export function ProductPreviewSection() {
               </div>
             </div>
 
-            {/* Brand accent along the bottom edge */}
-            <div className="h-1 w-full bg-[linear-gradient(90deg,#1a2ab0_0%,#2F4BFF_45%,#7C9BFF_100%)]" />
           </div>
         </div>
       </div>
