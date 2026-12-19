@@ -1,3 +1,6 @@
+"use client";
+
+import { useEffect, useRef } from "react";
 import {
   AudioLines,
   BookOpen,
@@ -154,17 +157,65 @@ function DetectionCard({
 }
 
 export function ProductPreviewSection() {
+  const sectionRef = useRef<HTMLElement | null>(null);
+  const frameRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    const section = sectionRef.current;
+    const frame = frameRef.current;
+    if (!section || !frame) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      frame.style.setProperty("--preview-tilt", "0");
+      return;
+    }
+
+    let raf = 0;
+    const update = () => {
+      raf = 0;
+      const rect = section.getBoundingClientRect();
+      const vh = window.innerHeight;
+      // Fully bent as it enters from the bottom, straight once its top edge
+      // nears the top of the viewport.
+      const start = vh * 1.05;
+      const end = vh * 0.08;
+      const raw = (start - rect.top) / Math.max(1, start - end);
+      const progress = Math.min(1, Math.max(0, raw));
+      const eased =
+        progress < 0.5
+          ? 4 * progress * progress * progress
+          : 1 - Math.pow(-2 * progress + 2, 3) / 2;
+      frame.style.setProperty("--preview-tilt", (1 - eased).toFixed(3));
+    };
+    const onScroll = () => {
+      if (raf) return;
+      raf = requestAnimationFrame(update);
+    };
+
+    update();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    return () => {
+      if (raf) cancelAnimationFrame(raf);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
+  }, []);
+
   return (
     <section
+      ref={sectionRef}
       aria-labelledby="preview-heading"
       className="relative -mb-px bg-black"
     >
       <h2 id="preview-heading" className="sr-only">
         Lite Room live transcription and recent scripture detections
       </h2>
-      <div className="mx-auto w-full max-w-[1200px] px-5 pb-8 pt-2 sm:px-6 md:pb-10">
-        <div className="overflow-hidden rounded-[28px] bg-black p-2 sm:p-3">
-          <div className="overflow-hidden rounded-[20px] bg-[#0a0a0d]">
+      <div className="mx-auto w-full max-w-[1200px] px-2 pb-8 pt-2 sm:px-6 md:pb-10">
+        <div
+          ref={frameRef}
+          className="preview-tilt overflow-hidden rounded-[18px] bg-black p-1.5 sm:rounded-[28px] sm:p-3"
+        >
+          <div className="overflow-hidden rounded-[13px] bg-[#0a0a0d] sm:rounded-[20px]">
             {/* App bar: the product's logo and brand tabs */}
             <div className="flex h-14 items-center gap-3 px-4 sm:gap-5 sm:px-5">
               <div className="flex shrink-0 items-center gap-2.5">
