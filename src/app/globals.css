@@ -304,6 +304,10 @@ html:has(.live-page),
 body:has(.live-page) {
   background-color: #07080d;
 }
+html:has(.live-page[data-theme="white"]),
+body:has(.live-page[data-theme="white"]) {
+  background-color: #ffffff;
+}
 .live-page {
   --live-bg: #07080d;
   --live-surface: #11131b;
@@ -318,8 +322,52 @@ body:has(.live-page) {
   --live-muted: #bcc5d8;
   --live-subtle: #909bb3;
   --live-faint: #6c778f;
+  --live-hover: rgba(255, 255, 255, 0.04);
+  --live-hover-strong: rgba(255, 255, 255, 0.07);
+  --live-card: #11162c;
+  --live-card-ink: #c3cdff;
+  --live-card-body: #e8ecff;
+  --live-chip: rgba(255, 255, 255, 0.07);
+  --live-dash: rgba(255, 255, 255, 0.09);
+  --live-danger: #f0a0ad;
+  --live-danger-muted: #c98995;
+  --live-danger-bg: rgba(50, 24, 30, 0.7);
+  --live-success: #34d399;
+  --live-warn: #fbbf24;
+  --live-float-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+  color-scheme: dark;
   background: var(--live-bg);
   color: var(--live-ink);
+}
+/* White notes theme: a bright Notion-style page on the same brand blue. */
+.live-page[data-theme="white"] {
+  --live-bg: #ffffff;
+  --live-surface: #f4f6fb;
+  --live-soft: #eceff6;
+  --live-hairline: rgba(15, 23, 42, 0.09);
+  --live-hairline-strong: rgba(15, 23, 42, 0.17);
+  --live-accent: #2f4bff;
+  --live-accent-strong: #2540e0;
+  --live-accent-light: #2f4bff;
+  --live-accent-ring: rgba(47, 75, 255, 0.55);
+  --live-ink: #0f1324;
+  --live-muted: #3c445c;
+  --live-subtle: #646c81;
+  --live-faint: #6b7389;
+  --live-hover: rgba(15, 23, 42, 0.045);
+  --live-hover-strong: rgba(15, 23, 42, 0.075);
+  --live-card: #eef1ff;
+  --live-card-ink: #27367f;
+  --live-card-body: #1c2440;
+  --live-chip: rgba(15, 23, 42, 0.07);
+  --live-dash: rgba(15, 23, 42, 0.16);
+  --live-danger: #c02b45;
+  --live-danger-muted: #a64b5a;
+  --live-danger-bg: rgba(192, 43, 69, 0.08);
+  --live-success: #0b8a5f;
+  --live-warn: #b45309;
+  --live-float-shadow: 0 10px 26px rgba(15, 23, 42, 0.16);
+  color-scheme: light;
 }
 .room-notes ::selection {
   background: rgba(47, 75, 255, 0.38);

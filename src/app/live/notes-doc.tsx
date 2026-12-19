@@ -173,7 +173,9 @@ function PageHeader({
           <span className="inline-flex items-center gap-1.5">
             <span
               className={`size-1.5 rounded-full ${
-                connected ? "bg-emerald-400" : "bg-amber-400"
+                connected
+                  ? "bg-[var(--live-success)]"
+                  : "bg-[var(--live-warn)]"
               }`}
             />
             {connected ? "Live, listening" : "Connecting"}
@@ -258,7 +260,7 @@ function ViewSwitch({
           {isStale ? (
             <span
               aria-label="Needs update"
-              className="ml-0.5 size-1.5 rounded-full bg-amber-400"
+              className="ml-0.5 size-1.5 rounded-full bg-[var(--live-warn)]"
             />
           ) : null}
           {autoOutlineReady && !isStale ? (
@@ -333,7 +335,7 @@ function LiveBody({
         </div>
 
         {transcript.length === 0 ? (
-          <div className="mt-2.5 flex items-center gap-2.5 rounded-[6px] border border-dashed border-white/[0.09] px-3 py-3">
+          <div className="mt-2.5 flex items-center gap-2.5 rounded-[6px] border border-dashed border-[var(--live-dash)] px-3 py-3">
             <AudioLines className="size-4 shrink-0 text-[var(--live-faint)]" />
             <p className="text-[13px] leading-relaxed text-[var(--live-faint)]">
               The pastor&apos;s words will appear here as they speak.
@@ -346,7 +348,7 @@ function LiveBody({
                 type="button"
                 onClick={() => setShowAllTranscript((value) => !value)}
                 aria-expanded={showAllTranscript}
-                className="flex items-center gap-1 rounded-[5px] px-2 py-1 text-[11.5px] font-medium text-[var(--live-faint)] transition-colors hover:bg-white/[0.035] hover:text-[var(--live-muted)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--live-accent-ring)]"
+                className="flex items-center gap-1 rounded-[5px] px-2 py-1 text-[11.5px] font-medium text-[var(--live-faint)] transition-colors hover:bg-[var(--live-hover)] hover:text-[var(--live-muted)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--live-accent-ring)]"
               >
                 <ChevronRight
                   className={`size-3.5 transition-transform duration-150 ${
@@ -366,7 +368,7 @@ function LiveBody({
                 return (
                   <li
                     key={line.id}
-                    className="flex gap-3 rounded-[5px] px-2 py-1.5 transition-colors hover:bg-white/[0.035]"
+                    className="flex gap-3 rounded-[5px] px-2 py-1.5 transition-colors hover:bg-[var(--live-hover)]"
                   >
                     <span className="mt-[3px] w-9 shrink-0 text-[10.5px] leading-[1.5] tracking-[0.02em] text-[var(--live-faint)]">
                       {line.time}
@@ -427,9 +429,9 @@ function LiveBody({
       {/* Structure & save ------------------------------------------------- */}
       <section className="mt-6 border-t border-[var(--live-hairline)] pt-5">
         {structured && isStale ? (
-          <div className="mb-3 flex items-start gap-2.5 rounded-[8px] bg-[#11162c] px-3.5 py-3 ring-1 ring-[var(--live-accent)]/15">
+          <div className="mb-3 flex items-start gap-2.5 rounded-[8px] bg-[var(--live-card)] px-3.5 py-3 ring-1 ring-[var(--live-accent)]/15">
             <MuseIcon className="mt-0.5 h-3.5 w-5 shrink-0 text-[var(--live-accent-light)]" />
-            <p className="text-[12px] leading-relaxed text-[#c3cdff]">
+            <p className="text-[12px] leading-relaxed text-[var(--live-card-ink)]">
               New lines or notes arrived after your outline was saved. Update it
               to keep everything together.
             </p>
@@ -454,7 +456,7 @@ function LiveBody({
 
         {structured && !isStale ? (
           <p className="mt-2.5 flex items-center gap-1.5 text-[11px] text-[var(--live-faint)]">
-            <Check className="size-3.5 text-emerald-400/80" />
+            <Check className="size-3.5 text-[var(--live-success)]" />
             Outline saved{autoOutlineReady ? " automatically" : ""} on this
             device · {structured.createdLabel}
           </p>
@@ -548,7 +550,7 @@ function NoteBlock({
   const ref = useAutoResize(note.text);
 
   return (
-    <li className="group relative flex items-start gap-1 rounded-[6px] px-1 py-1 transition-colors hover:bg-white/[0.035] focus-within:bg-white/[0.035]">
+    <li className="group relative flex items-start gap-1 rounded-[6px] px-1 py-1 transition-colors hover:bg-[var(--live-hover)] focus-within:bg-[var(--live-hover)]">
       <span
         aria-hidden="true"
         className="mt-[8px] flex size-4 shrink-0 items-center justify-center text-[var(--live-faint)] opacity-30 transition-opacity group-hover:opacity-70 group-focus-within:opacity-70"
@@ -586,7 +588,7 @@ function NoteBlock({
         type="button"
         onClick={() => onDelete(note.id)}
         aria-label="Delete note"
-        className="-mr-0.5 mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-[5px] text-[var(--live-faint)] opacity-55 transition hover:bg-white/[0.07] hover:text-white hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--live-accent-ring)]"
+        className="-mr-0.5 mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-[5px] text-[var(--live-faint)] opacity-55 transition hover:bg-[var(--live-hover-strong)] hover:text-[var(--live-ink)] hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--live-accent-ring)]"
       >
         <Trash2 className="size-3.5" />
       </button>
@@ -610,8 +612,8 @@ function OutlineBody({
   return (
     <div className="pt-5">
       {isStale ? (
-        <div className="mb-4 flex items-center justify-between gap-3 rounded-[8px] bg-[#11162c] px-3.5 py-2.5 ring-1 ring-[var(--live-accent)]/15">
-          <p className="flex items-start gap-2 text-[12px] leading-snug text-[#c3cdff]">
+        <div className="mb-4 flex items-center justify-between gap-3 rounded-[8px] bg-[var(--live-card)] px-3.5 py-2.5 ring-1 ring-[var(--live-accent)]/15">
+          <p className="flex items-start gap-2 text-[12px] leading-snug text-[var(--live-card-ink)]">
             <MuseIcon className="mt-0.5 h-3.5 w-5 shrink-0 text-[var(--live-accent-light)]" />
             New lines or notes came in after this outline was saved.
           </p>
@@ -626,7 +628,7 @@ function OutlineBody({
       ) : null}
 
       {structured.bigIdea ? (
-        <div className="flex gap-2.5 rounded-[8px] bg-[#11162c] px-3.5 py-3 ring-1 ring-[var(--live-accent)]/15">
+        <div className="flex gap-2.5 rounded-[8px] bg-[var(--live-card)] px-3.5 py-3 ring-1 ring-[var(--live-accent)]/15">
           <span className="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-[5px] bg-[var(--live-accent)]/20 text-[var(--live-accent-light)]">
             <Lightbulb className="size-3.5" />
           </span>
@@ -634,7 +636,7 @@ function OutlineBody({
             <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-[var(--live-accent-light)]">
               Big idea
             </p>
-            <p className="mt-1 text-[14px] leading-[1.65] text-[#e8ecff]">
+            <p className="mt-1 text-[14px] leading-[1.65] text-[var(--live-card-body)]">
               {structured.bigIdea}
             </p>
           </div>
@@ -657,7 +659,7 @@ function OutlineBody({
           Download .md
         </button>
         <p className="flex items-center gap-1.5 text-[11px] text-[var(--live-faint)]">
-          <Check className="size-3.5 text-emerald-400/80" />
+          <Check className="size-3.5 text-[var(--live-success)]" />
           Saved on this device · {structured.createdLabel}
         </p>
       </div>
@@ -709,7 +711,7 @@ function OutlineSection({
                   {scripture.reference}
                 </span>
                 {scripture.translation ? (
-                  <span className="rounded-[4px] bg-white/[0.07] px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-[0.08em] text-[var(--live-subtle)]">
+                  <span className="rounded-[4px] bg-[var(--live-chip)] px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-[0.08em] text-[var(--live-subtle)]">
                     {scripture.translation}
                   </span>
                 ) : null}
@@ -727,7 +729,7 @@ function OutlineSection({
           {section.personalNotes.map((note) => (
             <div
               key={note.id}
-              className="flex gap-2.5 rounded-[6px] bg-[#11162c] px-3 py-2.5 ring-1 ring-[var(--live-accent)]/15"
+              className="flex gap-2.5 rounded-[6px] bg-[var(--live-card)] px-3 py-2.5 ring-1 ring-[var(--live-accent)]/15"
             >
               <NotebookText className="mt-0.5 size-4 shrink-0 text-[var(--live-accent-light)]" />
               <div className="min-w-0">

@@ -9,9 +9,11 @@ import {
   Download,
   LogOut,
   MonitorPlay,
+  Moon,
   NotebookText,
   Settings,
   Smartphone,
+  Sun,
   TriangleAlert,
   X,
 } from "lucide-react";
@@ -39,12 +41,15 @@ type LiveMessage =
 
 type Tab = "live" | "verses" | "projector";
 
+type RoomTheme = "dark" | "white";
+
 type BeforeInstallPromptEvent = Event & {
   prompt: () => Promise<void>;
   userChoice: Promise<{ outcome: "accepted" | "dismissed" }>;
 };
 
 const ROOM_KEY = "literoom:live-room";
+const THEME_KEY = "literoom:live-theme";
 const ROOM_PATTERN = /^[A-Z0-9]{4}$/;
 const AUTO_STRUCTURE_IDLE_MS = 120_000;
 
@@ -152,6 +157,7 @@ export function LiveFeed() {
   const [docTitle, setDocTitle] = useState("Live service");
   const [notesView, setNotesView] = useState<"live" | "outline">("live");
   const [autoOutlineReady, setAutoOutlineReady] = useState(false);
+  const [theme, setTheme] = useState<RoomTheme>("dark");
 
   const latestRef = useRef({
     notes,
@@ -191,6 +197,11 @@ export function LiveFeed() {
     if (linkedTab === "verses" || linkedTab === "projector") {
       setTab(linkedTab);
     }
+    try {
+      if (localStorage.getItem(THEME_KEY) === "white") setTheme("white");
+    } catch {
+      // The default dark theme still works.
+    }
     setServiceDate(
       new Date().toLocaleDateString("en-GB", {
         day: "numeric",
@@ -222,6 +233,25 @@ export function LiveFeed() {
       window.removeEventListener("appinstalled", onInstalled);
     };
   }, []);
+
+  const toggleTheme = useCallback(() => {
+    setTheme((current) => {
+      const next: RoomTheme = current === "dark" ? "white" : "dark";
+      try {
+        localStorage.setItem(THEME_KEY, next);
+      } catch {
+        // Theme still applies for this session.
+      }
+      return next;
+    });
+  }, []);
+
+  useEffect(() => {
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) {
+      meta.setAttribute("content", theme === "white" ? "#ffffff" : "#07080d");
+    }
+  }, [theme]);
 
   const installApp = useCallback(async () => {
     if (!installEvent) return;
@@ -624,7 +654,10 @@ export function LiveFeed() {
 
   if (!roomCode) {
     return (
-      <div className="live-page room-notes min-h-screen">
+      <div
+        className="live-page room-notes min-h-screen"
+        data-theme={theme}
+      >
         <div className="mx-auto flex min-h-screen w-full max-w-[520px] flex-col px-5 pb-12">
           <header className="flex h-12 shrink-0 items-center gap-2 border-b border-[var(--live-hairline)]">
             <Image
@@ -641,6 +674,7 @@ export function LiveFeed() {
             <span className="ml-auto text-[11px] text-[var(--live-faint)]">
               Live service
             </span>
+            <ThemeToggle theme={theme} onToggle={toggleTheme} />
           </header>
 
           <div className="flex flex-1 flex-col justify-center py-10">
@@ -686,7 +720,7 @@ export function LiveFeed() {
               />
 
               {joinError ? (
-                <p className="mt-2.5 flex items-center gap-1.5 text-[12px] font-medium text-[#ff9e9e]">
+                <p className="mt-2.5 flex items-center gap-1.5 text-[12px] font-medium text-[var(--live-danger)]">
                   <TriangleAlert className="size-3.5" />
                   {joinError}
                 </p>
@@ -707,9 +741,9 @@ export function LiveFeed() {
             </form>
 
             {!isLiveConfigured ? (
-              <div className="mt-5 flex items-start gap-2.5 rounded-[8px] bg-[#11162c] px-3.5 py-3 ring-1 ring-[var(--live-accent)]/15">
+              <div className="mt-5 flex items-start gap-2.5 rounded-[8px] bg-[var(--live-card)] px-3.5 py-3 ring-1 ring-[var(--live-accent)]/15">
                 <TriangleAlert className="mt-0.5 size-3.5 shrink-0 text-[var(--live-accent-light)]" />
-                <p className="text-[12px] leading-relaxed text-[#c3cdff]">
+                <p className="text-[12px] leading-relaxed text-[var(--live-card-ink)]">
                   Live sync is not configured. Add the Supabase keys to the
                   landing project.
                 </p>
@@ -737,7 +771,10 @@ export function LiveFeed() {
   const activeTab = TABS.find((item) => item.id === tab) ?? TABS[0];
 
   return (
-    <div className="live-page room-notes min-h-screen">
+    <div
+      className="live-page room-notes min-h-screen"
+      data-theme={theme}
+    >
       <div className="mx-auto flex min-h-screen w-full max-w-[560px] flex-col">
         {/* Notion-style app bar ------------------------------------------- */}
         <header className="sticky top-0 z-30 border-b border-[var(--live-hairline)] bg-[var(--live-bg)]">
@@ -761,15 +798,18 @@ export function LiveFeed() {
               </span>
             </div>
 
-            <button
-              type="button"
-              onClick={() => setShowSettings((value) => !value)}
-              aria-label="Room settings"
-              aria-expanded={showSettings}
-              className="flex size-8 shrink-0 items-center justify-center rounded-[6px] text-[var(--live-muted)] transition-colors hover:bg-white/[0.06] hover:text-[var(--live-ink)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--live-accent-ring)]"
-            >
-              <Settings className="size-4" strokeWidth={1.9} />
-            </button>
+            <div className="flex shrink-0 items-center gap-0.5">
+              <ThemeToggle theme={theme} onToggle={toggleTheme} />
+              <button
+                type="button"
+                onClick={() => setShowSettings((value) => !value)}
+                aria-label="Room settings"
+                aria-expanded={showSettings}
+                className="flex size-8 shrink-0 items-center justify-center rounded-[6px] text-[var(--live-muted)] transition-colors hover:bg-[var(--live-hover-strong)] hover:text-[var(--live-ink)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--live-accent-ring)]"
+              >
+                <Settings className="size-4" strokeWidth={1.9} />
+              </button>
+            </div>
           </div>
 
           {showSettings ? (
@@ -780,7 +820,7 @@ export function LiveFeed() {
                   downloadNotes();
                   setShowSettings(false);
                 }}
-                className="flex w-full items-center gap-2.5 rounded-[6px] px-2.5 py-2 text-left transition-colors hover:bg-white/[0.055] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--live-accent-ring)]"
+                className="flex w-full items-center gap-2.5 rounded-[6px] px-2.5 py-2 text-left transition-colors hover:bg-[var(--live-hover-strong)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--live-accent-ring)]"
               >
                 <Download className="size-4 shrink-0 text-[var(--live-subtle)]" />
                 <span className="min-w-0 flex-1">
@@ -797,14 +837,14 @@ export function LiveFeed() {
               <button
                 type="button"
                 onClick={leaveRoom}
-                className="flex w-full items-center gap-2.5 rounded-[6px] px-2.5 py-2 text-left text-[#f0a0ad] transition-colors hover:bg-[#32181e]/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--live-accent-ring)]"
+                className="flex w-full items-center gap-2.5 rounded-[6px] px-2.5 py-2 text-left text-[var(--live-danger)] transition-colors hover:bg-[var(--live-danger-bg)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--live-accent-ring)]"
               >
                 <LogOut className="size-4 shrink-0" />
                 <span className="min-w-0 flex-1">
                   <span className="block text-[13px] font-medium">
                     Leave room
                   </span>
-                  <span className="block text-[11px] text-[#c98995]">
+                  <span className="block text-[11px] text-[var(--live-danger-muted)]">
                     Forget {roomCode} on this device
                   </span>
                 </span>
@@ -830,7 +870,7 @@ export function LiveFeed() {
               type="button"
               onClick={() => setShowInstall(false)}
               aria-label="Dismiss install prompt"
-              className="flex size-7 shrink-0 items-center justify-center rounded-[5px] text-[var(--live-faint)] transition-colors hover:bg-white/[0.06] hover:text-white"
+              className="flex size-7 shrink-0 items-center justify-center rounded-[5px] text-[var(--live-faint)] transition-colors hover:bg-[var(--live-hover-strong)] hover:text-[var(--live-ink)]"
             >
               <X className="size-3.5" />
             </button>
@@ -854,7 +894,7 @@ export function LiveFeed() {
                 }
               }}
               aria-label="Dismiss install hint"
-              className="flex size-7 shrink-0 items-center justify-center rounded-[5px] text-[var(--live-faint)] transition-colors hover:bg-white/[0.06] hover:text-white"
+              className="flex size-7 shrink-0 items-center justify-center rounded-[5px] text-[var(--live-faint)] transition-colors hover:bg-[var(--live-hover-strong)] hover:text-[var(--live-ink)]"
             >
               <X className="size-3.5" />
             </button>
@@ -994,7 +1034,9 @@ export function LiveFeed() {
                   <span className="mt-1 inline-flex items-center gap-1.5 rounded-[4px] border border-[var(--live-hairline)] px-2 py-1 text-[10px] font-bold uppercase tracking-[0.1em] text-[var(--live-subtle)]">
                     <span
                       className={`size-1.5 rounded-full ${
-                        current ? "bg-emerald-400" : "bg-[var(--live-faint)]"
+                        current
+                          ? "bg-[var(--live-success)]"
+                          : "bg-[var(--live-faint)]"
                       }`}
                     />
                     {current ? "On screen" : "Idle"}
@@ -1084,7 +1126,7 @@ export function LiveFeed() {
           onClick={cycleTab}
           aria-label={`Show ${TAB_LABEL[nextTab]}`}
           title={`Show ${TAB_LABEL[nextTab]}`}
-          className="pointer-events-auto flex size-12 items-center justify-center rounded-full bg-[var(--live-surface)] p-2 shadow-[0_10px_28px_rgba(0,0,0,0.55)] transition-colors hover:bg-[var(--live-soft)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--live-accent-ring)] active:scale-95"
+          className="pointer-events-auto flex size-12 items-center justify-center rounded-full bg-[var(--live-surface)] p-2 shadow-[var(--live-float-shadow)] transition-colors hover:bg-[var(--live-soft)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--live-accent-ring)] active:scale-95"
         >
           <img
             src="/single-icon.png"
@@ -1096,4 +1138,32 @@ export function LiveFeed() {
       </div>
     </div>
   );
+/* White / dark notes toggle ---------------------------------------------- */
+
+function ThemeToggle({
+  theme,
+  onToggle,
+}: {
+  theme: RoomTheme;
+  onToggle: () => void;
+}) {
+  const white = theme === "white";
+  return (
+    <button
+      type="button"
+      onClick={onToggle}
+      aria-label={white ? "Switch to dark notes" : "Switch to white notes"}
+      aria-pressed={white}
+      title={white ? "Dark notes" : "White notes"}
+      className="flex size-8 shrink-0 items-center justify-center rounded-[6px] text-[var(--live-muted)] transition-colors hover:bg-[var(--live-hover-strong)] hover:text-[var(--live-ink)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--live-accent-ring)]"
+    >
+      {white ? (
+        <Moon className="size-4" strokeWidth={1.9} />
+      ) : (
+        <Sun className="size-4" strokeWidth={1.9} />
+      )}
+    </button>
+  );
+}
+
 }

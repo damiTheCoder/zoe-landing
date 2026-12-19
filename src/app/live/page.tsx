@@ -19,7 +19,7 @@ export const viewport: Viewport = {
 
 export default function LivePage() {
   return (
-    <main className="min-h-screen bg-[#07080d] text-[#f4f6fb]">
+    <main className="min-h-screen">
       <LiveFeed />
     </main>
   );
