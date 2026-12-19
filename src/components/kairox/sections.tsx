@@ -205,7 +205,7 @@ export function KairoxSections() {
       <section id="services" className="bg-black">
         <div className="mx-auto w-full max-w-[1200px] px-6 py-16 sm:px-8 md:py-24 lg:px-12">
           <div className="grid gap-10 lg:grid-cols-[1.3fr_1fr] lg:items-start lg:gap-14">
-            <h2 className="max-w-[600px] font-serif-display text-[36px] font-normal leading-[1.0] tracking-[-0.015em] text-white sm:text-[44px] md:text-[50px] xl:text-[58px]">
+            <h2 className="max-w-[620px] font-serif-display text-[36px] font-normal leading-[1.02] tracking-[-0.015em] text-white sm:text-[44px] md:text-[52px]">
               Sunday shouldn&apos;t be
               <br />
               <em className="italic">spent typing references.</em>
@@ -257,10 +257,10 @@ export function KairoxSections() {
       {/* Solution -------------------------------------------------------- */}
       <section id="solutions" className="brand-surface">
         <div className="mx-auto w-full max-w-[1200px] px-5 py-20 sm:px-6 md:py-28">
-          <h2 className="max-w-[620px] text-[30px] font-normal leading-[1.06] tracking-[-0.04em] text-white md:text-[52px]">
+          <h2 className="max-w-[620px] font-serif-display text-[36px] font-normal leading-[1.02] tracking-[-0.015em] text-white sm:text-[44px] md:text-[52px]">
             How Lite Room
             <br />
-            runs your Sunday.
+            <em className="italic">runs your Sunday.</em>
           </h2>
           <p className="mt-5 max-w-[470px] text-[14px] leading-relaxed text-white/50 md:text-[15px]">
             Four things happen while you preach. Press Record once and the rest
@@ -314,10 +314,10 @@ export function KairoxSections() {
         <div className="mx-auto w-full max-w-[1200px] px-5 py-20 sm:px-6 md:py-28">
           <div className="grid gap-12 md:grid-cols-[1fr_1fr] md:items-center">
             <div>
-              <h2 className="max-w-[440px] text-[30px] font-normal leading-[1.06] tracking-[-0.04em] text-white md:text-[52px]">
+              <h2 className="max-w-[480px] font-serif-display text-[36px] font-normal leading-[1.02] tracking-[-0.015em] text-white sm:text-[44px] md:text-[52px]">
                 One laptop.
                 <br />
-                Your whole service.
+                <em className="italic">Your whole service.</em>
               </h2>
               <p className="mt-6 max-w-[400px] text-[14.5px] leading-relaxed text-white/55">
                 No account managers, no hand-offs. Lite Room is built and used
@@ -357,10 +357,10 @@ export function KairoxSections() {
       {/* Process --------------------------------------------------------- */}
       <section id="process" className="bg-black">
         <div className="mx-auto w-full max-w-[1200px] px-5 py-20 sm:px-6 md:py-28">
-          <h2 className="max-w-[560px] text-[30px] font-normal leading-[1.06] tracking-[-0.04em] text-white md:text-[52px]">
+          <h2 className="max-w-[640px] font-serif-display text-[36px] font-normal leading-[1.02] tracking-[-0.015em] text-white sm:text-[44px] md:text-[52px]">
             From download
             <br />
-            to Sunday in one afternoon.
+            <em className="italic">to Sunday in one afternoon.</em>
           </h2>
           <p className="mt-5 max-w-[460px] text-[14.5px] leading-relaxed text-white/55">
             Install once, set up your service, and let the AI handle the
@@ -388,8 +388,11 @@ export function KairoxSections() {
       {/* Industries ------------------------------------------------------ */}
       <section id="industries" className="brand-surface">
         <div className="mx-auto w-full max-w-[1200px] px-5 py-20 sm:px-6 md:py-28">
-          <h2 className="max-w-[640px] text-[30px] font-normal leading-[1.06] tracking-[-0.04em] text-white md:text-[52px]">
-            Who it&apos;s for. Six kinds of churches, the same Sunday.
+          <h2 className="max-w-[720px] font-serif-display text-[36px] font-normal leading-[1.02] tracking-[-0.015em] text-white sm:text-[44px] md:text-[52px]">
+            Who it&apos;s for.{" "}
+            <em className="italic">
+              Six kinds of churches, the same Sunday.
+            </em>
           </h2>
 
           <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -420,10 +423,10 @@ export function KairoxSections() {
       {/* Testimonials ---------------------------------------------------- */}
       <section className="bg-black">
         <div className="mx-auto w-full max-w-[1200px] px-5 py-20 sm:px-6 md:py-28">
-          <h2 className="max-w-[560px] text-[30px] font-normal leading-[1.06] tracking-[-0.04em] text-white md:text-[52px]">
+          <h2 className="max-w-[600px] font-serif-display text-[36px] font-normal leading-[1.02] tracking-[-0.015em] text-white sm:text-[44px] md:text-[52px]">
             Churches that stopped
             <br />
-            typing references.
+            <em className="italic">typing references.</em>
           </h2>
 
           <div className="mt-12 grid gap-4 lg:grid-cols-3">
@@ -478,10 +481,10 @@ export function KairoxSections() {
       {/* Pricing --------------------------------------------------------- */}
       <section id="pricing" className="bg-black">
         <div className="mx-auto w-full max-w-[1200px] px-5 py-20 sm:px-6 md:py-28">
-          <h2 className="max-w-[600px] text-[30px] font-normal leading-[1.06] tracking-[-0.04em] text-white md:text-[52px]">
+          <h2 className="max-w-[640px] font-serif-display text-[36px] font-normal leading-[1.02] tracking-[-0.015em] text-white sm:text-[44px] md:text-[52px]">
             Prepaid AI Credits:
             <br />
-            ₦750 per hour.
+            <em className="italic">₦750 per hour.</em>
           </h2>
           <p className="mt-5 max-w-[500px] text-[14.5px] leading-relaxed text-white/55">
             <span className="font-medium text-white">
@@ -584,8 +587,8 @@ export function KairoxSections() {
       {/* FAQ ------------------------------------------------------------- */}
       <section id="faq" className="bg-black">
         <div className="mx-auto w-full max-w-[880px] px-5 py-20 sm:px-6 md:py-28">
-          <h2 className="text-[30px] font-normal leading-[1.06] tracking-[-0.04em] text-white md:text-[52px]">
-            Questions, answered.
+          <h2 className="font-serif-display text-[36px] font-normal leading-[1.02] tracking-[-0.015em] text-white sm:text-[44px] md:text-[52px]">
+            Questions, <em className="italic">answered.</em>
           </h2>
           <p className="mt-4 text-[14px] text-white/55">
             Anything else? Write to hello@literoom.app and a person answers
@@ -618,10 +621,10 @@ export function KairoxSections() {
         <div className="mx-auto w-full max-w-[1200px] px-5 py-20 sm:px-6 md:py-28">
           <div className="grid gap-10 md:grid-cols-[1.1fr_0.9fr] md:items-end">
             <div>
-              <h2 className="max-w-[560px] text-[30px] font-normal leading-[1.06] tracking-[-0.04em] text-white md:text-[52px]">
+              <h2 className="max-w-[620px] font-serif-display text-[36px] font-normal leading-[1.02] tracking-[-0.015em] text-white sm:text-[44px] md:text-[52px]">
                 Start your next service
                 <br />
-                with Lite Room.
+                <em className="italic">with Lite Room.</em>
               </h2>
               <p className="mt-5 max-w-[430px] text-[14px] leading-relaxed text-white/50 md:text-[15px]">
                 Install once, run it offline. The AI finds the verse while you

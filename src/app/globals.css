@@ -265,6 +265,15 @@ body {
   }
 }
 
+/* Landing page hierarchy: Instrument Serif carries the major headings, while
+   supporting copy and h3/h4 use the app's Glacial Indifference face. */
+.landing-page p,
+.landing-page h3,
+.landing-page h4,
+.landing-page summary {
+  font-family: "Glacial Indifference", ui-sans-serif, system-ui, sans-serif;
+}
+
 /* Landing surfaces: every page sits on black, with cards just a shade above. */
 .brand-surface {
   background: #000000;
