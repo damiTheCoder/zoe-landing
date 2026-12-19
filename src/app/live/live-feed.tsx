@@ -1,6 +1,12 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type ComponentType,
+} from "react";
 import Image from "next/image";
 import {
   ArrowRight,
@@ -32,7 +38,7 @@ import {
   getBrowserSupabase,
   isLiveConfigured,
 } from "@/lib/supabase-browser";
-import { NotesDocument } from "./notes-doc";
+import { MuseIcon, NotesDocument } from "./notes-doc";
 
 type LiveMessage =
   | { type: "VERSE"; reference: string; text: string; translation?: string }
@@ -53,12 +59,35 @@ const THEME_KEY = "literoom:live-theme";
 const ROOM_PATTERN = /^[A-Z0-9]{4}$/;
 const AUTO_STRUCTURE_IDLE_MS = 120_000;
 
-const TABS: { id: Tab; label: string; short: string; icon: typeof NotebookPen }[] =
-  [
-    { id: "live", label: "Room notes", short: "Notes", icon: NotebookPen },
-    { id: "verses", label: "Scripture verse", short: "Scripture", icon: BookOpen },
-    { id: "projector", label: "Projector", short: "Projector", icon: MonitorPlay },
-  ];
+const TABS: {
+  id: Tab;
+  label: string;
+  short: string;
+  icon: ComponentType<{ className?: string; strokeWidth?: number }>;
+  iconClass: string;
+}[] = [
+  {
+    id: "live",
+    label: "Room notes",
+    short: "Notes",
+    icon: MuseIcon,
+    iconClass: "h-[17px] w-[25px]",
+  },
+  {
+    id: "verses",
+    label: "Scripture verse",
+    short: "Scripture",
+    icon: BookOpen,
+    iconClass: "size-[18px]",
+  },
+  {
+    id: "projector",
+    label: "Projector",
+    short: "Projector",
+    icon: MonitorPlay,
+    iconClass: "size-[18px]",
+  },
+];
 
 function noteKey(roomCode: string) {
   return `literoom:live-notes:${roomCode}`;
@@ -839,8 +868,8 @@ export function LiveFeed() {
           ) : null}
         </header>
 
-        {/* Live audio: top-right, directly below the app bar --------------- */}
-        <div className="flex justify-end px-3 pt-2.5">
+        {/* Live audio: full-width waveform directly below the app bar ------ */}
+        <div className="px-4 pb-1 pt-2.5">
           <LiveAudioIndicator connected={connected} />
         </div>
 
@@ -1075,12 +1104,20 @@ export function LiveFeed() {
       </div>
 
       {/* Bottom navigation: the three room pages ------------------------- */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-x-0 bottom-0 z-30 h-32"
+        style={{
+          background:
+            "linear-gradient(to top, var(--live-bg) 0%, var(--live-bg) 42%, transparent 100%)",
+        }}
+      />
       <nav
         role="tablist"
         aria-label="Room pages"
         className="pointer-events-none fixed inset-x-0 bottom-0 z-40 flex justify-center px-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))]"
       >
-        <div className="pointer-events-auto grid w-full max-w-[420px] grid-cols-3 gap-1 rounded-[22px] border border-[var(--live-hairline-strong)] bg-[var(--live-surface)] p-1.5 shadow-[var(--live-float-shadow)] backdrop-blur-xl">
+        <div className="pointer-events-auto grid w-full max-w-[420px] grid-cols-3 gap-1">
           {TABS.map((item) => {
             const Icon = item.icon;
             const active = tab === item.id;
@@ -1094,14 +1131,14 @@ export function LiveFeed() {
                 aria-controls="room-page-panel"
                 aria-label={item.label}
                 onClick={() => selectTab(item.id)}
-                className={`flex h-[52px] flex-col items-center justify-center gap-1 rounded-[16px] text-[10.5px] font-bold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--live-accent-ring)] ${
+                className={`flex h-[52px] flex-col items-center justify-center gap-1 rounded-[16px] text-[10.5px] font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--live-accent-ring)] ${
                   active
-                    ? "bg-[var(--live-accent)] text-white shadow-[0_8px_18px_-8px_var(--live-accent-ring)]"
-                    : "text-[var(--live-subtle)] hover:bg-[var(--live-hover)] hover:text-[var(--live-ink)]"
+                    ? "text-[var(--live-accent-light)]"
+                    : "text-[var(--live-subtle)] hover:text-[var(--live-ink)]"
                 }`}
               >
                 <Icon
-                  className="size-[18px]"
+                  className={item.iconClass}
                   strokeWidth={active ? 2.2 : 1.85}
                 />
                 <span className="leading-none">{item.short}</span>
@@ -1117,8 +1154,14 @@ export function LiveFeed() {
 
 /* Live audio indicator ---------------------------------------------------- */
 
+const AUDIO_WAVE_LENGTH = 56;
+const AUDIO_WAVE_BARS = Array.from({ length: AUDIO_WAVE_LENGTH }, (_, index) => {
+  const swell = 0.5 + 0.5 * Math.abs(Math.sin(index * 0.29 + 0.6));
+  const detail = 0.32 * Math.abs(Math.sin(index * 1.07 + 0.25));
+  return Math.round(6 + 16 * Math.min(1, swell * 0.78 + detail));
+});
+
 function LiveAudioIndicator({ connected }: { connected: boolean }) {
-  const bars = [7, 12, 16, 10, 14, 8, 11, 6];
   return (
     <div
       role="status"
@@ -1126,36 +1169,23 @@ function LiveAudioIndicator({ connected }: { connected: boolean }) {
       aria-label={
         connected ? "Live audio connected" : "Connecting to live audio"
       }
-      className="pointer-events-none flex h-7 items-center gap-2 rounded-full border border-[var(--live-hairline)] bg-[var(--live-surface)] px-2.5"
+      className="pointer-events-none flex h-7 w-full items-center gap-[3px]"
     >
-      <span
-        className={`size-1.5 shrink-0 rounded-full ${
-          connected ? "bg-[var(--live-success)]" : "bg-[var(--live-warn)]"
-        }`}
-      />
-      <span className="text-[9px] font-bold uppercase tracking-[0.14em] text-[var(--live-faint)]">
-        {connected ? "Live audio" : "Connecting"}
-      </span>
-      <span aria-hidden="true" className="flex h-4 items-center gap-[2.5px]">
-        {bars.map((height, index) => (
-          <span
-            key={index}
-            className={`block w-[2.5px] rounded-full ${
-              connected
-                ? "bg-[var(--live-accent-light)]"
-                : "bg-[var(--live-faint)]"
-            }`}
-            style={{
-              height: `${height}px`,
-              opacity: connected ? 0.95 : 0.55,
-              transformOrigin: "center",
-              animation: `live-wave ${0.72 + (index % 4) * 0.14}s ease-in-out ${
-                index * 0.06
-              }s infinite`,
-            }}
-          />
-        ))}
-      </span>
+      {AUDIO_WAVE_BARS.map((height, index) => (
+        <span
+          key={index}
+          aria-hidden="true"
+          className="block min-w-0 flex-1 rounded-full bg-[var(--live-subtle)]"
+          style={{
+            height: `${height}px`,
+            opacity: connected ? 0.9 : 0.5,
+            transformOrigin: "center",
+            animation: `live-wave ${0.72 + (index % 4) * 0.14}s ease-in-out ${
+              index * 0.045
+            }s infinite`,
+          }}
+        />
+      ))}
     </div>
   );
 }

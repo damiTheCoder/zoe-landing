@@ -746,7 +746,7 @@ function OutlineSection({
 
 /* Muse mark (Meta Muse mark, inherits currentColor) ----------------------- */
 
-function MuseIcon({ className }: { className?: string }) {
+export function MuseIcon({ className }: { className?: string }) {
   return (
     <svg
       viewBox="0 0 256 174"
