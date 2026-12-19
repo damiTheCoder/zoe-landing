@@ -1,16 +1,10 @@
-import fs from "node:fs";
-import path from "node:path";
-
 import Link from "next/link";
 import {
   ArrowRight,
   BookOpen,
   Check,
-  Lock,
   Minus,
   Plus,
-  Presentation,
-  Radio,
 } from "lucide-react";
 
 import {
@@ -22,15 +16,6 @@ import {
 import { ProductPreviewSection } from "@/components/kairox/product-preview";
 
 const SUBSCRIBE_URL = "https://paystack.shop/pay/79rwwcpkrb";
-
-// The four Kairox workflow illustrations, inlined so their strokes can draw
-// themselves in when the section scrolls into view.
-const workflowArt = [1, 2, 3, 4].map((index) =>
-  fs.readFileSync(
-    path.join(process.cwd(), "public", "diagrams", `workflow-${index}.svg`),
-    "utf8",
-  ),
-);
 
 function Eyebrow({ children }: { children: React.ReactNode }) {
   return (
@@ -49,28 +34,32 @@ const problems = [
 
 const workflows = [
   {
-    icon: BookOpen,
     title: "Scripture detection",
     body: "Say the reference and the verse appears. The AI listens while you speak, finds it in your offline Bible and sends it to the projector.",
     tags: ["LIVE AI", "OFFLINE BIBLE"],
+    image: "/workflows/scripture-detection.jpg",
+    imageClass: "object-center",
   },
   {
-    icon: Radio,
     title: "Live congregation notes",
     body: "Everyone joins with a 4-character room code and follows the sermon notes and current verse on their phones.",
     tags: ["ROOM CODE", "/LIVE"],
+    image: "/workflows/congregation-notes.jpg",
+    imageClass: "object-center",
   },
   {
-    icon: Presentation,
     title: "Slides, songs & timer",
     body: "Slides, song lyrics, countdowns and backgrounds live in the same window as the verses.",
     tags: ["SLIDES", "SONGS"],
+    image: "/workflows/slides-songs.jpg",
+    imageClass: "object-[50%_32%]",
   },
   {
-    icon: Lock,
     title: "Private by design",
     body: "Audio and scripture stay on your machine. No cloud account, no verse leaving the building.",
     tags: ["LOCAL", "PRIVATE"],
+    image: "/workflows/private-by-design.jpg",
+    imageClass: "object-center",
   },
 ];
 
@@ -279,31 +268,40 @@ export function KairoxSections() {
           </p>
 
           <div className="mt-12 grid gap-4 sm:grid-cols-2">
-            {workflows.map((workflow, index) => (
+            {workflows.map((workflow) => (
               <article
                 key={workflow.title}
-                className="brand-card group rounded-2xl p-6 md:p-8"
+                className="group overflow-hidden rounded-2xl bg-[#0a0b10]"
               >
-                <div
-                  className="workflow-art h-[190px] w-full"
-                  style={{ "--draw-delay": `${index * 0.25}s` } as React.CSSProperties}
-                  dangerouslySetInnerHTML={{ __html: workflowArt[index] }}
-                />
-                <h3 className="mt-4 text-[21px] font-medium tracking-[-0.02em] text-white">
-                  {workflow.title}
-                </h3>
-                <p className="mt-2 max-w-[360px] text-[13.5px] leading-relaxed text-white/55">
-                  {workflow.body}
-                </p>
-                <div className="mt-6 flex flex-wrap gap-2">
-                  {workflow.tags.map((tag) => (
-                    <span
-                      key={tag}
-                      className="rounded-sm bg-white/10 px-2 py-1 text-[9.5px] font-semibold uppercase tracking-[0.14em] text-white/45"
-                    >
-                      {tag}
-                    </span>
-                  ))}
+                <div className="relative h-[200px] w-full overflow-hidden sm:h-[220px]">
+                  <img
+                    src={workflow.image}
+                    alt=""
+                    loading="lazy"
+                    className={`h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04] ${workflow.imageClass}`}
+                  />
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_bottom,rgba(10,11,16,0)_0%,rgba(10,11,16,0.16)_42%,rgba(10,11,16,0.68)_76%,#0a0b10_100%)]"
+                  />
+                </div>
+                <div className="p-6 pt-4 md:p-8 md:pt-5">
+                  <h3 className="text-[21px] font-medium tracking-[-0.02em] text-white">
+                    {workflow.title}
+                  </h3>
+                  <p className="mt-2 max-w-[360px] text-[13.5px] leading-relaxed text-white/55">
+                    {workflow.body}
+                  </p>
+                  <div className="mt-6 flex flex-wrap gap-2">
+                    {workflow.tags.map((tag) => (
+                      <span
+                        key={tag}
+                        className="rounded-sm bg-white/10 px-2 py-1 text-[9.5px] font-semibold uppercase tracking-[0.14em] text-white/45"
+                      >
+                        {tag}
+                      </span>
+                    ))}
+                  </div>
                 </div>
               </article>
             ))}
