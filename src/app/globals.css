@@ -31,6 +31,15 @@
 .room-notes {
   letter-spacing: -0.01em;
 }
+/* Room notes headings echo the landing hero's Instrument Serif. */
+.room-notes h1,
+.room-notes h2,
+.room-notes h3,
+.room-notes .room-notes-title {
+  font-family: var(--font-serif-display), "Instrument Serif", Georgia, serif;
+  font-weight: 400;
+  letter-spacing: -0.015em;
+}
 
 
 :root {

@@ -148,7 +148,7 @@ function PageHeader({
         aria-label="Note title"
         placeholder="Untitled notes"
         maxLength={80}
-        className="mt-1.5 w-full bg-transparent text-[32px] font-bold leading-[1.15] tracking-[-0.03em] text-[var(--live-ink)] outline-none placeholder:text-[var(--live-faint)]"
+        className="room-notes-title mt-1.5 w-full bg-transparent text-[34px] font-bold leading-[1.12] tracking-[-0.03em] text-[var(--live-ink)] outline-none placeholder:text-[var(--live-faint)]"
       />
 
       <dl className="mt-3.5 space-y-[7px]">
