@@ -14,7 +14,7 @@ import {
   Hash,
   Lightbulb,
   ListTree,
-  NotebookText,
+  NotebookPen,
   PencilLine,
   Plus,
   Radio,
@@ -137,19 +137,10 @@ function PageHeader({
   structured: StructuredNotes | null;
 }) {
   return (
-    <header className="pt-5">
-      <div className="flex items-start justify-between gap-3">
-        <span className="flex size-12 items-center justify-center rounded-[10px] bg-[var(--live-surface)] ring-1 ring-[var(--live-hairline)]">
-          {showOutline ? (
-            <MuseIcon className="h-5 w-7 text-[var(--live-accent-light)]" />
-          ) : (
-            <NotebookText className="size-5 text-[var(--live-accent-light)]" />
-          )}
-        </span>
-        <span className="mt-1 text-[10.5px] font-bold uppercase tracking-[0.14em] text-[var(--live-faint)]">
-          {showOutline ? "Saved outline" : "Live notes"}
-        </span>
-      </div>
+    <header className="pt-4">
+      <span className="text-[10.5px] font-bold uppercase tracking-[0.14em] text-[var(--live-faint)]">
+        {showOutline ? "Saved outline" : "Live notes"}
+      </span>
 
       <input
         value={title}
@@ -157,7 +148,7 @@ function PageHeader({
         aria-label="Note title"
         placeholder="Untitled notes"
         maxLength={80}
-        className="mt-3 w-full bg-transparent text-[32px] font-bold leading-[1.15] tracking-[-0.03em] text-[var(--live-ink)] outline-none placeholder:text-[var(--live-faint)]"
+        className="mt-1.5 w-full bg-transparent text-[32px] font-bold leading-[1.15] tracking-[-0.03em] text-[var(--live-ink)] outline-none placeholder:text-[var(--live-faint)]"
       />
 
       <dl className="mt-3.5 space-y-[7px]">
@@ -731,7 +722,7 @@ function OutlineSection({
               key={note.id}
               className="flex gap-2.5 rounded-[6px] bg-[var(--live-card)] px-3 py-2.5 ring-1 ring-[var(--live-accent)]/15"
             >
-              <NotebookText className="mt-0.5 size-4 shrink-0 text-[var(--live-accent-light)]" />
+              <NotebookPen className="mt-0.5 size-4 shrink-0 text-[var(--live-accent-light)]" />
               <div className="min-w-0">
                 <p className="text-[9.5px] font-bold uppercase tracking-[0.14em] text-[var(--live-accent-light)]">
                   From your notes

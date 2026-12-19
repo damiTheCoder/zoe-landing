@@ -10,7 +10,7 @@ import {
   LogOut,
   MonitorPlay,
   Moon,
-  NotebookText,
+  NotebookPen,
   Settings,
   Smartphone,
   Sun,
@@ -53,18 +53,12 @@ const THEME_KEY = "literoom:live-theme";
 const ROOM_PATTERN = /^[A-Z0-9]{4}$/;
 const AUTO_STRUCTURE_IDLE_MS = 120_000;
 
-const TABS: { id: Tab; label: string; short: string; icon: typeof NotebookText }[] =
+const TABS: { id: Tab; label: string; short: string; icon: typeof NotebookPen }[] =
   [
-    { id: "live", label: "Room notes", short: "Notes", icon: NotebookText },
+    { id: "live", label: "Room notes", short: "Notes", icon: NotebookPen },
     { id: "verses", label: "Scripture verse", short: "Scripture", icon: BookOpen },
     { id: "projector", label: "Projector", short: "Projector", icon: MonitorPlay },
   ];
-
-const TAB_LABEL: Record<Tab, string> = {
-  live: "room notes",
-  verses: "scripture verses",
-  projector: "the projector",
-};
 
 function noteKey(roomCode: string) {
   return `literoom:live-notes:${roomCode}`;
@@ -646,12 +640,6 @@ export function LiveFeed() {
     [playClick],
   );
 
-  const cycleTab = useCallback(() => {
-    const next: Tab =
-      tab === "live" ? "verses" : tab === "verses" ? "projector" : "live";
-    selectTab(next);
-  }, [selectTab, tab]);
-
   if (!roomCode) {
     return (
       <div
@@ -679,7 +667,7 @@ export function LiveFeed() {
 
           <div className="flex flex-1 flex-col justify-center py-10">
             <span className="flex size-14 items-center justify-center rounded-[12px] bg-[var(--live-surface)] ring-1 ring-[var(--live-hairline)]">
-              <NotebookText className="size-6 text-[var(--live-accent-light)]" />
+              <NotebookPen className="size-6 text-[var(--live-accent-light)]" />
             </span>
 
             <h1 className="mt-5 text-[34px] font-bold leading-[1.12] tracking-[-0.03em] text-[var(--live-ink)]">
@@ -755,8 +743,6 @@ export function LiveFeed() {
     );
   }
 
-  const nextTab: Tab =
-    tab === "live" ? "verses" : tab === "verses" ? "projector" : "live";
   const canStructure =
     notes.length > 0 || personalNotes.length > 0 || verses.length > 0;
   const hasLiveContent = canStructure;
@@ -853,6 +839,11 @@ export function LiveFeed() {
           ) : null}
         </header>
 
+        {/* Live audio: top-right, directly below the app bar --------------- */}
+        <div className="flex justify-end px-3 pt-2.5">
+          <LiveAudioIndicator connected={connected} />
+        </div>
+
         {showInstall ? (
           <div className="flex items-center gap-2 border-b border-[var(--live-hairline)] px-3 py-2">
             <Smartphone className="size-3.5 shrink-0 text-[var(--live-subtle)]" />
@@ -901,39 +892,12 @@ export function LiveFeed() {
           </div>
         ) : null}
 
-        {/* Notion-style view tabs ---------------------------------------- */}
-        <nav
-          role="tablist"
-          aria-label="Room pages"
-          className="flex shrink-0 border-b border-[var(--live-hairline)] px-2"
-        >
-          {TABS.map((item) => {
-            const Icon = item.icon;
-            const active = tab === item.id;
-            return (
-              <button
-                key={item.id}
-                type="button"
-                role="tab"
-                aria-selected={active}
-                aria-label={item.label}
-                onClick={() => selectTab(item.id)}
-                className={`flex h-10 flex-1 items-center justify-center gap-1.5 text-[12.5px] font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--live-accent-ring)] ${
-                  active
-                    ? "text-[var(--live-accent-light)]"
-                    : "text-[var(--live-faint)] hover:text-[var(--live-muted)]"
-                }`}
-              >
-                <Icon className="size-3.5" />
-                {item.short}
-              </button>
-            );
-          })}
-        </nav>
-
         <div
           key={tab}
-          className="flex flex-1 flex-col px-4 pb-32"
+          id="room-page-panel"
+          role="tabpanel"
+          aria-labelledby={`room-tab-${tab}`}
+          className="flex flex-1 flex-col px-4 pb-36"
           style={{ animation: "live-panel-in 200ms ease-out" }}
         >
           {tab === "live" ? (
@@ -962,10 +926,7 @@ export function LiveFeed() {
           {tab === "verses" ? (
             <div className="flex flex-1 flex-col">
               <header className="pb-4 pt-5">
-                <span className="flex size-12 items-center justify-center rounded-[10px] bg-[var(--live-surface)] ring-1 ring-[var(--live-hairline)]">
-                  <BookOpen className="size-5 text-[var(--live-accent-light)]" />
-                </span>
-                <h1 className="mt-3 text-[30px] font-bold leading-[1.15] tracking-[-0.03em] text-[var(--live-ink)]">
+                <h1 className="text-[30px] font-bold leading-[1.15] tracking-[-0.03em] text-[var(--live-ink)]">
                   Scripture
                 </h1>
                 <p className="mt-1.5 text-[12.5px] leading-relaxed text-[var(--live-faint)]">
@@ -1027,11 +988,11 @@ export function LiveFeed() {
           {tab === "projector" ? (
             <div className="flex flex-1 flex-col">
               <header className="pb-4 pt-5">
-                <div className="flex items-start justify-between gap-3">
-                  <span className="flex size-12 items-center justify-center rounded-[10px] bg-[var(--live-surface)] ring-1 ring-[var(--live-hairline)]">
-                    <MonitorPlay className="size-5 text-[var(--live-accent-light)]" />
-                  </span>
-                  <span className="mt-1 inline-flex items-center gap-1.5 rounded-[4px] border border-[var(--live-hairline)] px-2 py-1 text-[10px] font-bold uppercase tracking-[0.1em] text-[var(--live-subtle)]">
+                <div className="flex items-center justify-between gap-3">
+                  <h1 className="text-[30px] font-bold leading-[1.15] tracking-[-0.03em] text-[var(--live-ink)]">
+                    Projector
+                  </h1>
+                  <span className="inline-flex items-center gap-1.5 rounded-[4px] border border-[var(--live-hairline)] px-2 py-1 text-[10px] font-bold uppercase tracking-[0.1em] text-[var(--live-subtle)]">
                     <span
                       className={`size-1.5 rounded-full ${
                         current
@@ -1042,9 +1003,6 @@ export function LiveFeed() {
                     {current ? "On screen" : "Idle"}
                   </span>
                 </div>
-                <h1 className="mt-3 text-[30px] font-bold leading-[1.15] tracking-[-0.03em] text-[var(--live-ink)]">
-                  Projector
-                </h1>
                 <p className="mt-1.5 text-[12.5px] leading-relaxed text-[var(--live-faint)]">
                   Mirrors what the congregation sees.
                 </p>
@@ -1116,29 +1074,91 @@ export function LiveFeed() {
         </div>
       </div>
 
-      {/* One icon-only control that walks through the three pages -------- */}
-      <div
-        className="pointer-events-none fixed inset-x-0 z-20 flex justify-center px-5"
-        style={{ bottom: "calc(1.25rem + env(safe-area-inset-bottom))" }}
+      {/* Bottom navigation: the three room pages ------------------------- */}
+      <nav
+        role="tablist"
+        aria-label="Room pages"
+        className="pointer-events-none fixed inset-x-0 bottom-0 z-40 flex justify-center px-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))]"
       >
-        <button
-          type="button"
-          onClick={cycleTab}
-          aria-label={`Show ${TAB_LABEL[nextTab]}`}
-          title={`Show ${TAB_LABEL[nextTab]}`}
-          className="pointer-events-auto flex size-12 items-center justify-center rounded-full bg-[var(--live-surface)] p-2 shadow-[var(--live-float-shadow)] transition-colors hover:bg-[var(--live-soft)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--live-accent-ring)] active:scale-95"
-        >
-          <img
-            src="/single-icon.png"
-            alt=""
-            className="size-full rounded-[9px] object-contain"
-            draggable={false}
-          />
-        </button>
-      </div>
+        <div className="pointer-events-auto grid w-full max-w-[420px] grid-cols-3 gap-1 rounded-[22px] border border-[var(--live-hairline-strong)] bg-[var(--live-surface)] p-1.5 shadow-[var(--live-float-shadow)] backdrop-blur-xl">
+          {TABS.map((item) => {
+            const Icon = item.icon;
+            const active = tab === item.id;
+            return (
+              <button
+                key={item.id}
+                id={`room-tab-${item.id}`}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                aria-controls="room-page-panel"
+                aria-label={item.label}
+                onClick={() => selectTab(item.id)}
+                className={`flex h-[52px] flex-col items-center justify-center gap-1 rounded-[16px] text-[10.5px] font-bold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--live-accent-ring)] ${
+                  active
+                    ? "bg-[var(--live-accent)] text-white shadow-[0_8px_18px_-8px_var(--live-accent-ring)]"
+                    : "text-[var(--live-subtle)] hover:bg-[var(--live-hover)] hover:text-[var(--live-ink)]"
+                }`}
+              >
+                <Icon
+                  className="size-[18px]"
+                  strokeWidth={active ? 2.2 : 1.85}
+                />
+                <span className="leading-none">{item.short}</span>
+              </button>
+            );
+          })}
+        </div>
+      </nav>
     </div>
   );
-/* White / dark notes toggle ---------------------------------------------- */
+}
+
+
+/* Live audio indicator ---------------------------------------------------- */
+
+function LiveAudioIndicator({ connected }: { connected: boolean }) {
+  const bars = [7, 12, 16, 10, 14, 8, 11, 6];
+  return (
+    <div
+      role="status"
+      aria-live="polite"
+      aria-label={
+        connected ? "Live audio connected" : "Connecting to live audio"
+      }
+      className="pointer-events-none flex h-7 items-center gap-2 rounded-full border border-[var(--live-hairline)] bg-[var(--live-surface)] px-2.5"
+    >
+      <span
+        className={`size-1.5 shrink-0 rounded-full ${
+          connected ? "bg-[var(--live-success)]" : "bg-[var(--live-warn)]"
+        }`}
+      />
+      <span className="text-[9px] font-bold uppercase tracking-[0.14em] text-[var(--live-faint)]">
+        {connected ? "Live audio" : "Connecting"}
+      </span>
+      <span aria-hidden="true" className="flex h-4 items-center gap-[2.5px]">
+        {bars.map((height, index) => (
+          <span
+            key={index}
+            className={`block w-[2.5px] rounded-full ${
+              connected
+                ? "bg-[var(--live-accent-light)]"
+                : "bg-[var(--live-faint)]"
+            }`}
+            style={{
+              height: `${height}px`,
+              opacity: connected ? 0.95 : 0.55,
+              transformOrigin: "center",
+              animation: `live-wave ${0.72 + (index % 4) * 0.14}s ease-in-out ${
+                index * 0.06
+              }s infinite`,
+            }}
+          />
+        ))}
+      </span>
+    </div>
+  );
+}
 
 function ThemeToggle({
   theme,
@@ -1166,4 +1186,3 @@ function ThemeToggle({
   );
 }
 
-}
