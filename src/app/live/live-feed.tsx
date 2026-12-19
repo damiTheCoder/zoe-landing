@@ -869,7 +869,7 @@ export function LiveFeed() {
         </header>
 
         {/* Live audio: full-width waveform directly below the app bar ------ */}
-        <div className="px-5 pb-2 pt-4">
+        <div className="px-10 pb-2 pt-4">
           <LiveAudioIndicator connected={connected} />
         </div>
 
