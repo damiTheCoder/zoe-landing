@@ -676,13 +676,13 @@ export function LiveFeed() {
         data-theme={theme}
       >
         <div className="mx-auto flex min-h-screen w-full max-w-[520px] flex-col px-5 pb-12">
-          <header className="flex h-12 shrink-0 items-center gap-2 border-b border-[var(--live-hairline)]">
+          <header className="flex h-12 shrink-0 items-center gap-2">
             <Image
-              src="/single-icon.png"
+              src="/lite-room-logo.png"
               alt="Lite Room"
-              width={30}
-              height={30}
-              className="size-[30px] shrink-0 rounded-[7px] object-cover"
+              width={32}
+              height={32}
+              className="size-8 shrink-0 object-contain"
               priority
             />
             <span className="text-[13px] font-bold tracking-[-0.01em] text-[var(--live-ink)]">
@@ -792,15 +792,15 @@ export function LiveFeed() {
     >
       <div className="mx-auto flex min-h-screen w-full max-w-[560px] flex-col">
         {/* Notion-style app bar ------------------------------------------- */}
-        <header className="sticky top-0 z-30 border-b border-[var(--live-hairline)] bg-[var(--live-bg)]">
+        <header className="sticky top-0 z-30 bg-[var(--live-bg)]">
           <div className="flex h-12 items-center justify-between gap-2 px-3">
             <div className="flex min-w-0 items-center gap-1.5">
               <Image
-                src="/single-icon.png"
+                src="/lite-room-logo.png"
                 alt="Lite Room"
-                width={30}
-                height={30}
-                className="size-[30px] shrink-0 rounded-[7px] object-cover"
+                width={32}
+                height={32}
+                className="size-8 shrink-0 object-contain"
                 priority
               />
               <ChevronRight className="size-3 shrink-0 text-[var(--live-faint)]" />
@@ -869,7 +869,7 @@ export function LiveFeed() {
         </header>
 
         {/* Live audio: full-width waveform directly below the app bar ------ */}
-        <div className="px-4 pb-1 pt-2.5">
+        <div className="px-5 pb-2 pt-4">
           <LiveAudioIndicator connected={connected} />
         </div>
 
