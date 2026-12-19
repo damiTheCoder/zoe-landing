@@ -41,7 +41,11 @@ export function KairoxNav() {
   return (
     <header
       className={`sticky top-0 z-50 transition-colors duration-300 ${
-        solid ? "bg-black/85 backdrop-blur" : "bg-transparent"
+        open
+          ? "bg-black"
+          : solid
+            ? "bg-black/85 backdrop-blur"
+            : "bg-transparent"
       }`}
     >
       <div className="mx-auto flex h-16 w-full max-w-[1200px] items-center justify-between px-5 sm:px-6">
