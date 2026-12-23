@@ -41,7 +41,7 @@ const detections = [
     reference: "JOHN 19:2",
     confidence: "90%",
     kind: "Direct reference",
-    source: "Soniox ASR",
+    source: "Deepgram ASR",
     direct: true,
     text: "And the soldiers platted a crown of thorns, and put it on his head, and they put on him a purple robe,",
     matched: "John 19:2",
@@ -312,7 +312,7 @@ export function ProductPreviewSection() {
                   <div className="mt-2.5 flex items-center justify-between gap-2 px-1 text-[9.5px] font-medium uppercase tracking-[0.13em] text-zinc-600">
                     <span className="flex min-w-0 items-center gap-1.5">
                       <span className="size-1.5 shrink-0 animate-pulse rounded-full bg-emerald-400" />
-                      <span className="truncate">Soniox live transcription</span>
+                      <span className="truncate">Deepgram live transcription</span>
                     </span>
                     <span className="shrink-0">Live input</span>
                   </div>
