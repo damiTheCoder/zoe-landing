@@ -11,7 +11,7 @@ import {
   Download,
   Hash,
   Lightbulb,
-  ListTree,
+  List,
   Lock,
   PencilLine,
   Radio,
@@ -161,7 +161,7 @@ function PageHeader({
           </span>
         </PropertyRow>
         {showOutline && structured ? (
-          <PropertyRow icon={ListTree} label="Outline">
+          <PropertyRow icon={List} label="Outline">
             {structured.stats.sections}{" "}
             {structured.stats.sections === 1 ? "section" : "sections"} ·{" "}
             {structured.stats.points}{" "}
@@ -234,7 +234,7 @@ function ViewSwitch({
           onClick={() => onViewChange("outline")}
           className={`${tabClass} ${showOutline ? activeClass : idleClass}`}
         >
-          <ListTree className="size-3.5" />
+          <List className="size-3.5" />
           Outline
           {isStale ? (
             <span
