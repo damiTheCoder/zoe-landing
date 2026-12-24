@@ -346,7 +346,7 @@ function LiveBody({
       {/* Structure & save ------------------------------------------------- */}
       <section className="mt-6 border-t border-[var(--live-hairline)] pt-5">
         {structured && isStale ? (
-          <div className="mb-3 flex items-start gap-2.5 rounded-[8px] bg-[var(--live-card)] px-3.5 py-3 ring-1 ring-[var(--live-accent)]/15">
+          <div className="mb-3 flex items-start gap-2.5 rounded-[8px] bg-[var(--live-card)] px-3.5 py-3">
             <MuseIcon className="mt-0.5 h-3.5 w-5 shrink-0 text-[var(--live-accent-light)]" />
             <p className="text-[12px] leading-relaxed text-[var(--live-card-ink)]">
               New lines or notes arrived after your outline was saved. Update it
@@ -829,7 +829,7 @@ function OutlineBody({
   return (
     <div className="pt-5">
       {isStale ? (
-        <div className="mb-4 flex items-center justify-between gap-3 rounded-[8px] bg-[var(--live-card)] px-3.5 py-2.5 ring-1 ring-[var(--live-accent)]/15">
+        <div className="mb-4 flex items-center justify-between gap-3 rounded-[8px] bg-[var(--live-card)] px-3.5 py-2.5">
           <p className="flex items-start gap-2 text-[12px] leading-snug text-[var(--live-card-ink)]">
             <MuseIcon className="mt-0.5 h-3.5 w-5 shrink-0 text-[var(--live-accent-light)]" />
             New lines or notes came in after this outline was saved.
@@ -845,7 +845,7 @@ function OutlineBody({
       ) : null}
 
       {structured.bigIdea ? (
-        <div className="flex gap-2.5 rounded-[8px] bg-[var(--live-card)] px-3.5 py-3 ring-1 ring-[var(--live-accent)]/15">
+        <div className="flex gap-2.5 rounded-[8px] bg-[var(--live-card)] px-3.5 py-3">
           <span className="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-[5px] bg-[var(--live-accent)]/20 text-[var(--live-accent-light)]">
             <Lightbulb className="size-3.5" />
           </span>
@@ -946,7 +946,7 @@ function OutlineSection({
           {section.personalNotes.map((note) => (
             <div
               key={note.id}
-              className="flex gap-2.5 rounded-[6px] bg-[var(--live-card)] px-3 py-2.5 ring-1 ring-[var(--live-accent)]/15"
+              className="flex gap-2.5 rounded-[6px] bg-[var(--live-card)] px-3 py-2.5"
             >
               <NoteMark className="mt-0.5 size-4 shrink-0 text-[var(--live-subtle)]" />
               <div className="min-w-0">
