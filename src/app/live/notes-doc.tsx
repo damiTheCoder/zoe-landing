@@ -491,7 +491,7 @@ export function MyNotesPage({
     }`;
 
   return (
-    <div className="flex flex-1 flex-col">
+    <div className="-mx-2 flex flex-1 flex-col">
       <div
         role="tablist"
         aria-label="My notes pages"
@@ -742,7 +742,7 @@ export function MyNotesPage({
                 </button>
               </div>
             ) : (
-              <div className="mx-auto mt-5 grid w-full max-w-[420px] grid-cols-2 gap-x-4 gap-y-5">
+              <div className="mt-5 grid w-full grid-cols-2 gap-x-4 gap-y-5">
                 {filtered.map((note) => {
                   const { title } = splitNotePreview(note.text);
                   return (
@@ -768,17 +768,15 @@ export function MyNotesPage({
                           aria-hidden="true"
                           className="relative block aspect-[1/0.86] w-full"
                         >
-                          {/* Folder tab with note previews peeking out */}
-                          <span className="absolute left-0 top-0 block h-[38%] w-[49%] overflow-hidden rounded-t-[16px] bg-gradient-to-b from-[#f4f5f1] to-[#e5e9e3]">
+                          {/* Grey frosted-glass tab with note previews peeking out */}
+                          <span className="absolute left-0 top-0 block h-[38%] w-[49%] overflow-hidden rounded-t-[16px] bg-[#d6dadd]/55 backdrop-blur-xl">
                             <span className="absolute left-[18%] top-[14%] block h-[22%] w-[22%] -rotate-[8deg] rounded-[30%] bg-[#b9dfc9]" />
                             <span className="absolute left-[42%] top-[20%] block h-[18%] w-[18%] rotate-[10deg] rounded-[30%] bg-[#f2d58d]" />
                             <span className="absolute left-[30%] top-[42%] block h-[14%] w-[14%] rounded-full bg-[#f0b5ad]" />
                           </span>
-                          {/* Folder front */}
-                          <span className="absolute inset-x-0 bottom-0 top-[20%] block overflow-hidden rounded-[18px] bg-gradient-to-b from-[#f5f6f3] via-[#eef1ec] to-[#e1e6df] shadow-[0_10px_18px_-10px_rgba(15,23,42,0.38)] transition-transform duration-200 group-hover:-translate-y-0.5">
-                            <span className="pointer-events-none absolute inset-x-0 top-0 block h-[42%] rounded-t-[18px] bg-gradient-to-b from-white/70 to-transparent" />
-                            <NoteMark className="absolute bottom-[12%] left-[9%] size-[15%] text-[#8b938a] opacity-50" />
-                            <NoteMark className="absolute bottom-[10%] right-[9%] size-[40%] text-[#4b5563]" />
+                          {/* Grey frosted-glass folder front */}
+                          <span className="absolute inset-x-0 bottom-0 top-[20%] block overflow-hidden rounded-[18px] bg-gradient-to-b from-[#f3f4f5]/65 via-[#d9dde0]/50 to-[#c4c9cd]/55 shadow-[0_12px_24px_-12px_rgba(15,23,42,0.35)] backdrop-blur-xl transition-transform duration-200 group-hover:-translate-y-0.5">
+                            <span className="pointer-events-none absolute inset-x-0 top-0 block h-[42%] rounded-t-[18px] bg-gradient-to-b from-white/45 to-transparent" />
                           </span>
                         </span>
                         <span className="mt-2 flex items-start justify-between gap-1.5 px-0.5">
