@@ -78,7 +78,7 @@ const TABS: {
     label: "My notes",
     short: "My Notes",
     icon: NoteMark,
-    iconClass: "h-[17px] w-[21px]",
+    iconClass: "size-[19px]",
   },
   {
     id: "verses",
@@ -724,7 +724,7 @@ export function LiveFeed() {
           </header>
 
           <div className="flex flex-1 flex-col justify-center py-10">
-            <NoteMark className="h-11 w-[54px] drop-shadow-[0_2px_3px_rgba(15,23,42,0.16)]" />
+            <NoteMark className="size-12 text-[var(--live-muted)]" />
 
             <h1 className="mt-5 text-[34px] font-bold leading-[1.12] tracking-[-0.03em] text-[var(--live-ink)]">
               Welcome to

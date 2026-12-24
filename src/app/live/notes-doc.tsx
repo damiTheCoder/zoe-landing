@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { LucideIcon } from "lucide-react";
 import {
   ArrowLeft,
@@ -496,7 +496,7 @@ export function MyNotesPage({
       <header className="pb-3 pt-5">
         <div className="flex min-w-0 items-end justify-between gap-3">
           <div className="flex min-w-0 items-center gap-3">
-            <NoteMark className="h-9 w-11 shrink-0 drop-shadow-[0_1px_2px_rgba(15,23,42,0.16)]" />
+            <NoteMark className="size-9 shrink-0 text-[var(--live-ink)]" />
             <h1 className="truncate text-[30px] font-bold leading-[1.15] tracking-[-0.03em] text-[var(--live-ink)]">
               My notes
             </h1>
@@ -528,7 +528,7 @@ export function MyNotesPage({
           onClick={() => setSubpage("write")}
           className={segmentClass(subpage === "write")}
         >
-          <NoteMark className="h-[15px] w-[18px] shrink-0" />
+          <NoteMark className="size-[17px] shrink-0" />
           Write note
         </button>
         <button
@@ -540,7 +540,7 @@ export function MyNotesPage({
           onClick={() => setSubpage("saved")}
           className={segmentClass(subpage === "saved")}
         >
-          <NoteMark className="h-[15px] w-[18px] shrink-0" />
+          <NoteMark className="size-[17px] shrink-0" />
           Saved
           <span className="min-w-[18px] rounded-full bg-[var(--live-chip)] px-1.5 py-px text-center text-[10.5px] font-semibold leading-[1.5] text-[var(--live-muted)]">
             {personalNotes.length}
@@ -727,7 +727,7 @@ export function MyNotesPage({
 
             {personalNotes.length === 0 ? (
               <div className="mt-4 flex flex-1 flex-col items-center justify-center rounded-[14px] border border-dashed border-[var(--live-dash)] px-6 py-12 text-center">
-                <NoteMark className="h-12 w-[58px] drop-shadow-[0_2px_3px_rgba(15,23,42,0.16)]" />
+                <NoteMark className="size-14 text-[var(--live-subtle)]" />
                 <h3 className="mt-4 text-[16px] font-bold text-[var(--live-ink)]">
                   No notes yet
                 </h3>
@@ -792,7 +792,7 @@ export function MyNotesPage({
                             aria-hidden="true"
                             className="flex size-10 shrink-0 items-center justify-center"
                           >
-                            <NoteMark className="h-[30px] w-9 drop-shadow-[0_1px_2px_rgba(15,23,42,0.18)]" />
+                            <NoteMark className="size-7 text-[var(--live-subtle)]" />
                           </span>
                           <span className="min-w-0 flex-1">
                             <span className="line-clamp-2 break-words text-[15px] font-semibold leading-[1.35] text-[var(--live-ink)]">
@@ -833,7 +833,7 @@ export function MyNotesPage({
                   })}
                 </ul>
                 <p className="mt-2.5 flex items-center justify-center gap-1.5 text-center text-[11px] text-[var(--live-faint)]">
-                  <NoteMark className="h-[11px] w-[13px] shrink-0 opacity-75" />
+                  <NoteMark className="size-3.5 shrink-0" />
                   Stored locally on this device
                 </p>
               </section>
@@ -993,7 +993,7 @@ function OutlineSection({
               key={note.id}
               className="flex gap-2.5 rounded-[6px] bg-[var(--live-card)] px-3 py-2.5 ring-1 ring-[var(--live-accent)]/15"
             >
-              <NoteMark className="mt-0.5 h-[14px] w-[17px] shrink-0" />
+              <NoteMark className="mt-0.5 size-4 shrink-0 text-[var(--live-subtle)]" />
               <div className="min-w-0">
                 <p className="text-[9.5px] font-bold uppercase tracking-[0.14em] text-[var(--live-accent-light)]">
                   From your notes
@@ -1031,88 +1031,22 @@ export function MuseIcon({ className }: { className?: string }) {
 }
 
 export function NoteMark({ className }: { className?: string }) {
-  const uid = useId().replace(/[^a-zA-Z0-9_-]/g, "");
   return (
     <svg
-      viewBox="0 0 68 56"
+      viewBox="0 0 24 24"
       fill="none"
       aria-hidden="true"
       className={className}
     >
-      <defs>
-        <linearGradient
-          id={`${uid}-back`}
-          x1="34"
-          y1="6"
-          x2="34"
-          y2="50"
-          gradientUnits="userSpaceOnUse"
-        >
-          <stop stopColor="#43A9F8" />
-          <stop offset="1" stopColor="#1C7FDC" />
-        </linearGradient>
-        <linearGradient
-          id={`${uid}-front`}
-          x1="34"
-          y1="15.5"
-          x2="34"
-          y2="49.8"
-          gradientUnits="userSpaceOnUse"
-        >
-          <stop stopColor="#8FE3FF" />
-          <stop offset="0.28" stopColor="#70D1FD" />
-          <stop offset="0.72" stopColor="#56C2FA" />
-          <stop offset="1" stopColor="#3DAEF5" />
-        </linearGradient>
-        <linearGradient
-          id={`${uid}-shade`}
-          x1="34"
-          y1="41"
-          x2="34"
-          y2="49.8"
-          gradientUnits="userSpaceOnUse"
-        >
-          <stop stopColor="#1E8EE4" stopOpacity="0" />
-          <stop offset="1" stopColor="#1680D6" stopOpacity="0.38" />
-        </linearGradient>
-      </defs>
-      <path
-        d="M7 13.2C7 9.24 10.24 6 14.2 6h10.1c1.92 0 3.75.76 5.1 2.12l2.56 2.58a7.2 7.2 0 0 0 5.1 2.12h12.74C53.76 12.82 57 16.06 57 20.02V42.8C57 47.07 53.53 50.5 49.3 50.5H14.7C10.47 50.5 7 47.07 7 42.8V13.2Z"
-        fill={`url(#${uid}-back)`}
-      />
-      <rect
-        x="7.6"
-        y="15.4"
-        width="49.8"
-        height="34.6"
-        rx="6.6"
-        fill={`url(#${uid}-front)`}
-      />
-      <rect
-        x="8.1"
-        y="15.9"
-        width="48.8"
-        height="33.6"
-        rx="6.1"
-        fill={`url(#${uid}-shade)`}
-      />
-      <rect
-        x="7.6"
-        y="15.4"
-        width="49.8"
-        height="34.6"
-        rx="6.6"
-        stroke="#2C9CEA"
-        strokeOpacity="0.55"
-        strokeWidth="1"
-      />
-      <path
-        d="M13.2 18.6c.9-.75 2.05-1.15 3.4-1.15h31c1.3 0 2.5.32 3.55.92"
-        stroke="#FFFFFF"
-        strokeOpacity="0.42"
-        strokeWidth="1.3"
+      <g
+        stroke="currentColor"
+        strokeWidth="1.7"
         strokeLinecap="round"
-      />
+        strokeLinejoin="round"
+      >
+        <path d="M3 6.9C3 5.35 4.25 4.1 5.8 4.1H9.1c.8 0 1.55.33 2.1.9l1.05 1.08c.55.57 1.3.9 2.1.9h3.85C19.75 6.98 21 8.23 21 9.78V17.3c0 1.55-1.25 2.8-2.8 2.8H5.8C4.25 20.1 3 18.85 3 17.3V6.9Z" />
+        <path d="M3.1 10.3c0-1.25 1-2.25 2.25-2.25h13.3c1.25 0 2.25 1 2.25 2.25" />
+      </g>
     </svg>
   );
 }
