@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import type { LucideIcon } from "lucide-react";
 import {
   ArrowLeft,
@@ -10,14 +10,10 @@ import {
   Check,
   ChevronRight,
   Download,
-  FileText,
-  Folder,
-  FolderOpen,
   Hash,
   Lightbulb,
   ListTree,
   Lock,
-  NotebookPen,
   PencilLine,
   Radio,
   Search,
@@ -498,11 +494,16 @@ export function MyNotesPage({
   return (
     <div className="flex flex-1 flex-col">
       <header className="pb-3 pt-5">
-        <div className="flex items-end justify-between gap-3">
-          <h1 className="text-[30px] font-bold leading-[1.15] tracking-[-0.03em] text-[var(--live-ink)]">
-            My notes
-          </h1>
-          <span className="pb-1 text-[11px] text-[var(--live-faint)]">
+        <div className="flex min-w-0 items-end justify-between gap-3">
+          <div className="flex min-w-0 items-center gap-3">
+            <span className="flex size-10 shrink-0 items-center justify-center rounded-[11px] bg-white text-[#4b5563] shadow-[0_1px_3px_rgba(15,23,42,0.18)] ring-1 ring-black/5">
+              <NoteMark className="size-7" />
+            </span>
+            <h1 className="truncate text-[30px] font-bold leading-[1.15] tracking-[-0.03em] text-[var(--live-ink)]">
+              My notes
+            </h1>
+          </div>
+          <span className="shrink-0 pb-1 text-[11px] text-[var(--live-faint)]">
             {personalNotes.length > 0
               ? `${personalNotes.length} ${
                   personalNotes.length === 1 ? "note" : "notes"
@@ -529,7 +530,7 @@ export function MyNotesPage({
           onClick={() => setSubpage("write")}
           className={segmentClass(subpage === "write")}
         >
-          <SquarePen className="size-[15px] shrink-0" />
+          <NoteMark className="size-[17px] shrink-0" />
           Write note
         </button>
         <button
@@ -541,7 +542,7 @@ export function MyNotesPage({
           onClick={() => setSubpage("saved")}
           className={segmentClass(subpage === "saved")}
         >
-          <Folder className="size-[15px] shrink-0" />
+          <NoteMark className="size-[17px] shrink-0" />
           Saved
           <span className="min-w-[18px] rounded-full bg-[var(--live-chip)] px-1.5 py-px text-center text-[10.5px] font-semibold leading-[1.5] text-[var(--live-muted)]">
             {personalNotes.length}
@@ -728,8 +729,8 @@ export function MyNotesPage({
 
             {personalNotes.length === 0 ? (
               <div className="mt-4 flex flex-1 flex-col items-center justify-center rounded-[14px] border border-dashed border-[var(--live-dash)] px-6 py-12 text-center">
-                <span className="flex size-16 items-center justify-center rounded-[16px] bg-[var(--live-card)] text-[var(--live-accent-light)]">
-                  <FolderOpen className="size-8" />
+                <span className="flex size-16 items-center justify-center rounded-[16px] bg-white text-[#4b5563] shadow-[0_1px_3px_rgba(15,23,42,0.18)] ring-1 ring-black/5">
+                  <NoteMark className="size-11" />
                 </span>
                 <h3 className="mt-4 text-[16px] font-bold text-[var(--live-ink)]">
                   No notes yet
@@ -793,9 +794,9 @@ export function MyNotesPage({
                         >
                           <span
                             aria-hidden="true"
-                            className="flex size-9 shrink-0 items-center justify-center rounded-[8px] bg-gradient-to-b from-[#55a4ff] to-[#1e6fe6] text-white shadow-[0_1px_2px_rgba(15,23,42,0.25)]"
+                            className="flex size-10 shrink-0 items-center justify-center rounded-[9px] bg-white text-[#4b5563] shadow-[0_1px_2px_rgba(15,23,42,0.18)] ring-1 ring-black/5"
                           >
-                            <FileText className="size-[18px]" />
+                            <NoteMark className="size-7" />
                           </span>
                           <span className="min-w-0 flex-1">
                             <span className="line-clamp-2 break-words text-[15px] font-semibold leading-[1.35] text-[var(--live-ink)]">
@@ -836,7 +837,7 @@ export function MyNotesPage({
                   })}
                 </ul>
                 <p className="mt-2.5 flex items-center justify-center gap-1.5 text-center text-[11px] text-[var(--live-faint)]">
-                  <FolderOpen className="size-3.5 shrink-0" />
+                  <NoteMark className="size-3.5 shrink-0" />
                   Stored locally on this device
                 </p>
               </section>
@@ -996,7 +997,7 @@ function OutlineSection({
               key={note.id}
               className="flex gap-2.5 rounded-[6px] bg-[var(--live-card)] px-3 py-2.5 ring-1 ring-[var(--live-accent)]/15"
             >
-              <NotebookPen className="mt-0.5 size-4 shrink-0 text-[var(--live-accent-light)]" />
+              <NoteMark className="mt-0.5 size-4 shrink-0 text-[var(--live-accent-light)]" />
               <div className="min-w-0">
                 <p className="text-[9.5px] font-bold uppercase tracking-[0.14em] text-[var(--live-accent-light)]">
                   From your notes
@@ -1029,6 +1030,102 @@ export function MuseIcon({ className }: { className?: string }) {
       className={className}
     >
       <path d="M63.043 0c9.243 0 15.854 7.218 15.854 18.542c0 11.322-1.826 21.536-4.854 43.22c-2.172 15.192-5.895 38.387-7.448 48.031c2.982-5.702 9.969-19.029 11.208-21.531c14.635-29.536 29.887-55.921 34.282-62.907c5.829-9.328 10.955-13.063 18.885-13.063c4.119 0 9.02 2.08 11.448 4.854c3.293 3.765 3.98 9.834 3.865 16.448c-.172 10.146-1.488 26.324-3.292 44.355c-.803 8.028-2.352 24.414-3.396 35.407c9.369-16.761 26.707-47.59 33.699-58.355c6.094-9.384 12.221-15.427 20.458-15.428c7.107 0 15.866 5.023 15.344 18.376c-.767 19.708-3.61 62.633-4.906 81.897c8.718-12.69 20.165-31.472 24.459-38.532c4.34-7.14 8.794-12.909 15.552-13.105c6.935-.2 11.58 4.514 11.792 11.792c.21 7.28-4.128 15.467-9.886 24.761c-6.248 10.086-13.241 20.88-21.75 30.959c-8.508 10.077-16.328 17.74-28.26 17.74c-10.688 0-18.208-7.103-18.73-20.105c-.272-6.813 1.017-21.465 1.99-32.917c1.125-13.26 2.486-26.064 3.437-34.532c-9.394 17.202-29.166 53.221-38.063 67.282c-8.706 13.757-12.947 18.603-22.136 18.605c-9.191 0-13.224-6.62-13.354-16.584c-.147-10.806 7.97-75.694 10.719-97.313c-4.456 9.535-15.41 32.944-22.282 46.865c-6.647 13.47-17.795 36.747-25.885 50.157c-5.83 9.66-12.377 16.874-22.084 16.875c-9.708 0-15.188-6.526-15.188-17.021s3.039-27.98 6.303-49.668a1998 1998 0 0 1 5.593-34.052c1.539-8.776 4.211-24.216 5.854-33.698c-7.465 11.625-20.901 32.55-24.99 38.854c-4.545 7.012-8.625 12.124-15.385 12.125C4.436 88.334 0 82.512 0 75.751s3.439-11.973 9.02-21.146c7.17-11.788 20.056-27.856 27.116-36.292C44.456 8.37 52.772 0 63.043 0" />
+    </svg>
+  );
+}
+
+/**
+ * Notes mark: a rounded hexagon containing three stacked pages. Used wherever
+ * a note is represented across Lite Room.
+ */
+export function NoteMark({
+  className,
+  strokeWidth = 2.6,
+}: {
+  className?: string;
+  strokeWidth?: number;
+}) {
+  const uid = useId().replace(/[^a-zA-Z0-9_-]/g, "");
+  const pages = [
+    { x: 32, y: 7.5 },
+    { x: 23.5, y: 16.25 },
+    { x: 15, y: 25 },
+  ];
+  const page = (index: number) => (
+    <rect
+      key={index}
+      x={0}
+      y={0}
+      width={17}
+      height={23.5}
+      rx={3.6}
+      transform={`matrix(1 0.42 0 1 ${pages[index].x} ${pages[index].y})`}
+    />
+  );
+
+  return (
+    <svg
+      viewBox="0 0 64 64"
+      fill="none"
+      aria-hidden="true"
+      className={className}
+    >
+      <defs>
+        <mask
+          id={`${uid}-back`}
+          maskUnits="userSpaceOnUse"
+          x="0"
+          y="0"
+          width="64"
+          height="64"
+        >
+          <rect width="64" height="64" fill="white" />
+          <g
+            fill="black"
+            stroke="black"
+            strokeWidth={strokeWidth}
+            strokeLinejoin="round"
+          >
+            {page(1)}
+            {page(2)}
+          </g>
+        </mask>
+        <mask
+          id={`${uid}-middle`}
+          maskUnits="userSpaceOnUse"
+          x="0"
+          y="0"
+          width="64"
+          height="64"
+        >
+          <rect width="64" height="64" fill="white" />
+          <g
+            fill="black"
+            stroke="black"
+            strokeWidth={strokeWidth}
+            strokeLinejoin="round"
+          >
+            {page(2)}
+          </g>
+        </mask>
+      </defs>
+      <path
+        d="M36.36 6.44 L47.64 12.76 Q52 15.2 52 20.2 L52 43.8 Q52 48.8 47.64 51.24 L36.36 57.56 Q32 60 27.64 57.56 L16.36 51.24 Q12 48.8 12 43.8 L12 20.2 Q12 15.2 16.36 12.76 L27.64 6.44 Q32 4 36.36 6.44 Z"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth={strokeWidth}
+        strokeLinejoin="round"
+      />
+      <g
+        fill="none"
+        stroke="currentColor"
+        strokeWidth={strokeWidth}
+        strokeLinejoin="round"
+      >
+        <g mask={`url(#${uid}-back)`}>{page(0)}</g>
+        <g mask={`url(#${uid}-middle)`}>{page(1)}</g>
+        {page(2)}
+      </g>
     </svg>
   );
 }

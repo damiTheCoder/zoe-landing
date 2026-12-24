@@ -16,7 +16,6 @@ import {
   LogOut,
   MonitorPlay,
   Moon,
-  NotebookPen,
   Settings,
   Smartphone,
   Sun,
@@ -38,7 +37,7 @@ import {
   getBrowserSupabase,
   isLiveConfigured,
 } from "@/lib/supabase-browser";
-import { MuseIcon, MyNotesPage, NotesDocument } from "./notes-doc";
+import { MuseIcon, MyNotesPage, NoteMark, NotesDocument } from "./notes-doc";
 
 type LiveMessage =
   | { type: "VERSE"; reference: string; text: string; translation?: string }
@@ -78,8 +77,8 @@ const TABS: {
     id: "mynotes",
     label: "My notes",
     short: "My Notes",
-    icon: NotebookPen,
-    iconClass: "size-[17px]",
+    icon: NoteMark,
+    iconClass: "size-[19px]",
   },
   {
     id: "verses",
@@ -725,8 +724,8 @@ export function LiveFeed() {
           </header>
 
           <div className="flex flex-1 flex-col justify-center py-10">
-            <span className="flex size-14 items-center justify-center rounded-[12px] bg-[var(--live-surface)] ring-1 ring-[var(--live-hairline)]">
-              <NotebookPen className="size-6 text-[var(--live-accent-light)]" />
+            <span className="flex size-14 items-center justify-center rounded-[12px] bg-white text-[#4b5563] shadow-[0_1px_3px_rgba(15,23,42,0.18)] ring-1 ring-black/5">
+              <NoteMark className="size-9" />
             </span>
 
             <h1 className="mt-5 text-[34px] font-bold leading-[1.12] tracking-[-0.03em] text-[var(--live-ink)]">
