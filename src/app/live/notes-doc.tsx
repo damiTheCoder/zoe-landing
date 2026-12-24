@@ -496,9 +496,7 @@ export function MyNotesPage({
       <header className="pb-3 pt-5">
         <div className="flex min-w-0 items-end justify-between gap-3">
           <div className="flex min-w-0 items-center gap-3">
-            <span className="flex size-10 shrink-0 items-center justify-center rounded-[11px] bg-white text-[#4b5563] shadow-[0_1px_3px_rgba(15,23,42,0.18)] ring-1 ring-black/5">
-              <NoteMark className="size-7" />
-            </span>
+            <NoteMark className="h-9 w-11 shrink-0 drop-shadow-[0_1px_2px_rgba(15,23,42,0.16)]" />
             <h1 className="truncate text-[30px] font-bold leading-[1.15] tracking-[-0.03em] text-[var(--live-ink)]">
               My notes
             </h1>
@@ -530,7 +528,7 @@ export function MyNotesPage({
           onClick={() => setSubpage("write")}
           className={segmentClass(subpage === "write")}
         >
-          <NoteMark className="size-[17px] shrink-0" />
+          <NoteMark className="h-[15px] w-[18px] shrink-0" />
           Write note
         </button>
         <button
@@ -542,7 +540,7 @@ export function MyNotesPage({
           onClick={() => setSubpage("saved")}
           className={segmentClass(subpage === "saved")}
         >
-          <NoteMark className="size-[17px] shrink-0" />
+          <NoteMark className="h-[15px] w-[18px] shrink-0" />
           Saved
           <span className="min-w-[18px] rounded-full bg-[var(--live-chip)] px-1.5 py-px text-center text-[10.5px] font-semibold leading-[1.5] text-[var(--live-muted)]">
             {personalNotes.length}
@@ -729,9 +727,7 @@ export function MyNotesPage({
 
             {personalNotes.length === 0 ? (
               <div className="mt-4 flex flex-1 flex-col items-center justify-center rounded-[14px] border border-dashed border-[var(--live-dash)] px-6 py-12 text-center">
-                <span className="flex size-16 items-center justify-center rounded-[16px] bg-white text-[#4b5563] shadow-[0_1px_3px_rgba(15,23,42,0.18)] ring-1 ring-black/5">
-                  <NoteMark className="size-11" />
-                </span>
+                <NoteMark className="h-12 w-[58px] drop-shadow-[0_2px_3px_rgba(15,23,42,0.16)]" />
                 <h3 className="mt-4 text-[16px] font-bold text-[var(--live-ink)]">
                   No notes yet
                 </h3>
@@ -794,9 +790,9 @@ export function MyNotesPage({
                         >
                           <span
                             aria-hidden="true"
-                            className="flex size-10 shrink-0 items-center justify-center rounded-[9px] bg-white text-[#4b5563] shadow-[0_1px_2px_rgba(15,23,42,0.18)] ring-1 ring-black/5"
+                            className="flex size-10 shrink-0 items-center justify-center"
                           >
-                            <NoteMark className="size-7" />
+                            <NoteMark className="h-[30px] w-9 drop-shadow-[0_1px_2px_rgba(15,23,42,0.18)]" />
                           </span>
                           <span className="min-w-0 flex-1">
                             <span className="line-clamp-2 break-words text-[15px] font-semibold leading-[1.35] text-[var(--live-ink)]">
@@ -837,7 +833,7 @@ export function MyNotesPage({
                   })}
                 </ul>
                 <p className="mt-2.5 flex items-center justify-center gap-1.5 text-center text-[11px] text-[var(--live-faint)]">
-                  <NoteMark className="size-3.5 shrink-0" />
+                  <NoteMark className="h-[11px] w-[13px] shrink-0 opacity-75" />
                   Stored locally on this device
                 </p>
               </section>
@@ -997,7 +993,7 @@ function OutlineSection({
               key={note.id}
               className="flex gap-2.5 rounded-[6px] bg-[var(--live-card)] px-3 py-2.5 ring-1 ring-[var(--live-accent)]/15"
             >
-              <NoteMark className="mt-0.5 size-4 shrink-0 text-[var(--live-accent-light)]" />
+              <NoteMark className="mt-0.5 h-[14px] w-[17px] shrink-0" />
               <div className="min-w-0">
                 <p className="text-[9.5px] font-bold uppercase tracking-[0.14em] text-[var(--live-accent-light)]">
                   From your notes
@@ -1034,98 +1030,89 @@ export function MuseIcon({ className }: { className?: string }) {
   );
 }
 
-/**
- * Notes mark: a rounded hexagon containing three stacked pages. Used wherever
- * a note is represented across Lite Room.
- */
-export function NoteMark({
-  className,
-  strokeWidth = 2.6,
-}: {
-  className?: string;
-  strokeWidth?: number;
-}) {
+export function NoteMark({ className }: { className?: string }) {
   const uid = useId().replace(/[^a-zA-Z0-9_-]/g, "");
-  const pages = [
-    { x: 32, y: 7.5 },
-    { x: 23.5, y: 16.25 },
-    { x: 15, y: 25 },
-  ];
-  const page = (index: number) => (
-    <rect
-      key={index}
-      x={0}
-      y={0}
-      width={17}
-      height={23.5}
-      rx={3.6}
-      transform={`matrix(1 0.42 0 1 ${pages[index].x} ${pages[index].y})`}
-    />
-  );
-
   return (
     <svg
-      viewBox="0 0 64 64"
+      viewBox="0 0 68 56"
       fill="none"
       aria-hidden="true"
       className={className}
     >
       <defs>
-        <mask
+        <linearGradient
           id={`${uid}-back`}
-          maskUnits="userSpaceOnUse"
-          x="0"
-          y="0"
-          width="64"
-          height="64"
+          x1="34"
+          y1="6"
+          x2="34"
+          y2="50"
+          gradientUnits="userSpaceOnUse"
         >
-          <rect width="64" height="64" fill="white" />
-          <g
-            fill="black"
-            stroke="black"
-            strokeWidth={strokeWidth}
-            strokeLinejoin="round"
-          >
-            {page(1)}
-            {page(2)}
-          </g>
-        </mask>
-        <mask
-          id={`${uid}-middle`}
-          maskUnits="userSpaceOnUse"
-          x="0"
-          y="0"
-          width="64"
-          height="64"
+          <stop stopColor="#43A9F8" />
+          <stop offset="1" stopColor="#1C7FDC" />
+        </linearGradient>
+        <linearGradient
+          id={`${uid}-front`}
+          x1="34"
+          y1="15.5"
+          x2="34"
+          y2="49.8"
+          gradientUnits="userSpaceOnUse"
         >
-          <rect width="64" height="64" fill="white" />
-          <g
-            fill="black"
-            stroke="black"
-            strokeWidth={strokeWidth}
-            strokeLinejoin="round"
-          >
-            {page(2)}
-          </g>
-        </mask>
+          <stop stopColor="#8FE3FF" />
+          <stop offset="0.28" stopColor="#70D1FD" />
+          <stop offset="0.72" stopColor="#56C2FA" />
+          <stop offset="1" stopColor="#3DAEF5" />
+        </linearGradient>
+        <linearGradient
+          id={`${uid}-shade`}
+          x1="34"
+          y1="41"
+          x2="34"
+          y2="49.8"
+          gradientUnits="userSpaceOnUse"
+        >
+          <stop stopColor="#1E8EE4" stopOpacity="0" />
+          <stop offset="1" stopColor="#1680D6" stopOpacity="0.38" />
+        </linearGradient>
       </defs>
       <path
-        d="M36.36 6.44 L47.64 12.76 Q52 15.2 52 20.2 L52 43.8 Q52 48.8 47.64 51.24 L36.36 57.56 Q32 60 27.64 57.56 L16.36 51.24 Q12 48.8 12 43.8 L12 20.2 Q12 15.2 16.36 12.76 L27.64 6.44 Q32 4 36.36 6.44 Z"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth={strokeWidth}
-        strokeLinejoin="round"
+        d="M7 13.2C7 9.24 10.24 6 14.2 6h10.1c1.92 0 3.75.76 5.1 2.12l2.56 2.58a7.2 7.2 0 0 0 5.1 2.12h12.74C53.76 12.82 57 16.06 57 20.02V42.8C57 47.07 53.53 50.5 49.3 50.5H14.7C10.47 50.5 7 47.07 7 42.8V13.2Z"
+        fill={`url(#${uid}-back)`}
       />
-      <g
-        fill="none"
-        stroke="currentColor"
-        strokeWidth={strokeWidth}
-        strokeLinejoin="round"
-      >
-        <g mask={`url(#${uid}-back)`}>{page(0)}</g>
-        <g mask={`url(#${uid}-middle)`}>{page(1)}</g>
-        {page(2)}
-      </g>
+      <rect
+        x="7.6"
+        y="15.4"
+        width="49.8"
+        height="34.6"
+        rx="6.6"
+        fill={`url(#${uid}-front)`}
+      />
+      <rect
+        x="8.1"
+        y="15.9"
+        width="48.8"
+        height="33.6"
+        rx="6.1"
+        fill={`url(#${uid}-shade)`}
+      />
+      <rect
+        x="7.6"
+        y="15.4"
+        width="49.8"
+        height="34.6"
+        rx="6.6"
+        stroke="#2C9CEA"
+        strokeOpacity="0.55"
+        strokeWidth="1"
+      />
+      <path
+        d="M13.2 18.6c.9-.75 2.05-1.15 3.4-1.15h31c1.3 0 2.5.32 3.55.92"
+        stroke="#FFFFFF"
+        strokeOpacity="0.42"
+        strokeWidth="1.3"
+        strokeLinecap="round"
+      />
     </svg>
   );
 }
