@@ -491,7 +491,7 @@ export function MyNotesPage({
     }`;
 
   return (
-    <div className="flex flex-1 flex-col">
+    <div className="flex flex-1 flex-col px-2">
       <div
         role="tablist"
         aria-label="My notes pages"
@@ -742,13 +742,13 @@ export function MyNotesPage({
                 </button>
               </div>
             ) : (
-              <div className="mt-5 flex w-full flex-wrap justify-center gap-x-3 gap-y-5">
+              <div className="mt-5 grid w-full grid-cols-3 gap-x-3 gap-y-5">
                 {filtered.map((note) => {
                   const { title } = splitNotePreview(note.text);
                   return (
                     <div
                       key={note.id}
-                      className="group relative flex w-[calc((100%-1.5rem)/3)] flex-col"
+                      className="group relative flex flex-col"
                     >
                       <button
                         type="button"

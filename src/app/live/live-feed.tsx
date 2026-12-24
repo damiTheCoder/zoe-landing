@@ -895,10 +895,15 @@ export function LiveFeed() {
           ) : null}
         </header>
 
-        {/* Live audio: full-width waveform directly below the app bar ------ */}
-        <div className="px-10 pb-2 pt-4">
-          <LiveAudioIndicator connected={connected} recording={recording} />
-        </div>
+        {/* Live audio: full-width waveform appears only while recording --- */}
+        {recording ? (
+          <div
+            className="px-10 pb-2 pt-4"
+            style={{ animation: "live-panel-in 180ms ease-out" }}
+          >
+            <LiveAudioIndicator connected={connected} />
+          </div>
+        ) : null}
 
         {showInstall ? (
           <div className="flex items-center gap-2 border-b border-[var(--live-hairline)] px-3 py-2">
@@ -1193,38 +1198,14 @@ const AUDIO_WAVE_BARS = Array.from({ length: AUDIO_WAVE_LENGTH }, (_, index) => 
   return Math.round(6 + 16 * Math.min(1, swell * 0.78 + detail));
 });
 
-function LiveAudioIndicator({
-  connected,
-  recording,
-}: {
-  connected: boolean;
-  recording: boolean;
-}) {
-  if (!recording) {
-    return (
-      <div
-        role="status"
-        aria-live="polite"
-        aria-label={
-          connected
-            ? "Recording is not active"
-            : "Connecting to live audio"
-        }
-        className="pointer-events-none flex h-7 w-full items-center"
-      >
-        <span
-          aria-hidden="true"
-          className="block h-[2px] w-full rounded-full bg-[var(--live-subtle)] opacity-55"
-        />
-      </div>
-    );
-  }
-
+function LiveAudioIndicator({ connected }: { connected: boolean }) {
   return (
     <div
       role="status"
       aria-live="polite"
-      aria-label="Recording live audio"
+      aria-label={
+        connected ? "Recording live audio" : "Connecting to live audio"
+      }
       className="pointer-events-none flex h-7 w-full items-center gap-[3px]"
     >
       {AUDIO_WAVE_BARS.map((height, index) => (
@@ -1234,7 +1215,7 @@ function LiveAudioIndicator({
           className="block min-w-0 flex-1 rounded-full bg-[var(--live-subtle)]"
           style={{
             height: `${height}px`,
-            opacity: 0.9,
+            opacity: connected ? 0.9 : 0.5,
             transformOrigin: "center",
             animation: `live-wave ${0.72 + (index % 4) * 0.14}s ease-in-out ${
               index * 0.045
