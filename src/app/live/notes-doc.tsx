@@ -8,7 +8,6 @@ import {
   BookOpen,
   CalendarDays,
   Check,
-  ChevronRight,
   Download,
   Hash,
   Lightbulb,
@@ -493,31 +492,10 @@ export function MyNotesPage({
 
   return (
     <div className="flex flex-1 flex-col">
-      <header className="pb-3 pt-5">
-        <div className="flex min-w-0 items-end justify-between gap-3">
-          <div className="flex min-w-0 items-center gap-3">
-            <NoteMark className="size-9 shrink-0 text-[var(--live-ink)]" />
-            <h1 className="truncate text-[30px] font-bold leading-[1.15] tracking-[-0.03em] text-[var(--live-ink)]">
-              My notes
-            </h1>
-          </div>
-          <span className="shrink-0 pb-1 text-[11px] text-[var(--live-faint)]">
-            {personalNotes.length > 0
-              ? `${personalNotes.length} ${
-                  personalNotes.length === 1 ? "note" : "notes"
-                } · saved on this device`
-              : "Private to you"}
-          </span>
-        </div>
-        <p className="mt-1.5 text-[12.5px] leading-relaxed text-[var(--live-faint)]">
-          Write a note or browse everything saved on this device.
-        </p>
-      </header>
-
       <div
         role="tablist"
         aria-label="My notes pages"
-        className="grid grid-cols-2 gap-0.5 rounded-[10px] bg-[var(--live-soft)] p-[3px]"
+        className="mt-5 grid grid-cols-2 gap-0.5 rounded-[10px] bg-[var(--live-soft)] p-[3px]"
       >
         <button
           type="button"
@@ -764,79 +742,58 @@ export function MyNotesPage({
                 </button>
               </div>
             ) : (
-              <section className="mt-4">
-                <div className="flex items-center justify-between px-1 pb-1.5">
-                  <h3 className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[var(--live-faint)]">
-                    {query ? "Search results" : "This service"}
-                  </h3>
-                  <span className="text-[11px] tabular-nums text-[var(--live-faint)]">
-                    {filtered.length}{" "}
-                    {filtered.length === 1 ? "note" : "notes"}
-                  </span>
-                </div>
-                <ul className="overflow-hidden rounded-[12px] bg-[var(--live-surface)]">
-                  {filtered.map((note) => {
-                    const { title, preview } = splitNotePreview(note.text);
-                    return (
-                      <li
-                        key={note.id}
-                        className="group relative flex items-center transition-colors hover:bg-[var(--live-hover)] active:bg-[var(--live-hover-strong)]"
+              <div className="mx-auto mt-5 grid w-full max-w-[420px] grid-cols-2 gap-x-4 gap-y-5">
+                {filtered.map((note) => {
+                  const { title } = splitNotePreview(note.text);
+                  return (
+                    <div
+                      key={note.id}
+                      className="group relative flex flex-col"
+                    >
+                      <button
+                        type="button"
+                        onClick={() => deleteNote(note.id)}
+                        aria-label={`Delete note: ${title}`}
+                        className="absolute right-0 top-0 z-20 flex size-7 items-center justify-center rounded-full text-[var(--live-faint)] opacity-70 transition-colors hover:bg-[var(--live-danger-bg)] hover:text-[var(--live-danger)] hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--live-accent-ring)]"
                       >
-                        <button
-                          type="button"
-                          onClick={() => openNote(note)}
-                          aria-label={`Edit note: ${title}`}
-                          className="flex min-w-0 flex-1 items-center gap-3 py-2.5 pl-3 pr-2 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--live-accent-ring)]"
+                        <Trash2 className="size-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => openNote(note)}
+                        aria-label={`Edit note: ${title}`}
+                        className="flex w-full flex-col text-left focus-visible:outline-none"
+                      >
+                        <span
+                          aria-hidden="true"
+                          className="relative block aspect-[1/0.86] w-full"
                         >
-                          <span
-                            aria-hidden="true"
-                            className="flex size-10 shrink-0 items-center justify-center"
-                          >
-                            <NoteMark className="size-7 text-[var(--live-subtle)]" />
+                          {/* Folder tab with note previews peeking out */}
+                          <span className="absolute left-0 top-0 block h-[38%] w-[49%] overflow-hidden rounded-t-[16px] bg-gradient-to-b from-[#f4f5f1] to-[#e5e9e3]">
+                            <span className="absolute left-[18%] top-[14%] block h-[22%] w-[22%] -rotate-[8deg] rounded-[30%] bg-[#b9dfc9]" />
+                            <span className="absolute left-[42%] top-[20%] block h-[18%] w-[18%] rotate-[10deg] rounded-[30%] bg-[#f2d58d]" />
+                            <span className="absolute left-[30%] top-[42%] block h-[14%] w-[14%] rounded-full bg-[#f0b5ad]" />
                           </span>
-                          <span className="min-w-0 flex-1">
-                            <span className="line-clamp-2 break-words text-[15px] font-semibold leading-[1.35] text-[var(--live-ink)]">
-                              {title || "Untitled note"}
-                            </span>
-                            <span className="mt-0.5 flex items-center gap-1.5 text-[12px] leading-[1.4] text-[var(--live-faint)]">
-                              {preview ? (
-                                <span className="truncate">{preview}</span>
-                              ) : null}
-                              {preview ? (
-                                <span
-                                  aria-hidden="true"
-                                  className="shrink-0 opacity-60"
-                                >
-                                  ·
-                                </span>
-                              ) : null}
-                              <span className="shrink-0 tabular-nums">
-                                {note.time}
-                              </span>
-                            </span>
+                          {/* Folder front */}
+                          <span className="absolute inset-x-0 bottom-0 top-[20%] block overflow-hidden rounded-[18px] bg-gradient-to-b from-[#f5f6f3] via-[#eef1ec] to-[#e1e6df] shadow-[0_10px_18px_-10px_rgba(15,23,42,0.38)] transition-transform duration-200 group-hover:-translate-y-0.5">
+                            <span className="pointer-events-none absolute inset-x-0 top-0 block h-[42%] rounded-t-[18px] bg-gradient-to-b from-white/70 to-transparent" />
+                            <NoteMark className="absolute bottom-[12%] left-[9%] size-[15%] text-[#8b938a] opacity-50" />
+                            <NoteMark className="absolute bottom-[10%] right-[9%] size-[40%] text-[#4b5563]" />
                           </span>
-                          <ChevronRight
-                            aria-hidden="true"
-                            className="size-4 shrink-0 text-[var(--live-faint)] opacity-50 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:opacity-80"
-                          />
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => deleteNote(note.id)}
-                          aria-label={`Delete note: ${title}`}
-                          className="mr-1.5 flex size-9 shrink-0 items-center justify-center rounded-[8px] text-[var(--live-faint)] opacity-60 transition-colors hover:bg-[var(--live-danger-bg)] hover:text-[var(--live-danger)] hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--live-accent-ring)]"
-                        >
-                          <Trash2 className="size-4" />
-                        </button>
-                      </li>
-                    );
-                  })}
-                </ul>
-                <p className="mt-2.5 flex items-center justify-center gap-1.5 text-center text-[11px] text-[var(--live-faint)]">
-                  <NoteMark className="size-3.5 shrink-0" />
-                  Stored locally on this device
-                </p>
-              </section>
+                        </span>
+                        <span className="mt-2 flex items-start justify-between gap-1.5 px-0.5">
+                          <span className="line-clamp-2 min-w-0 flex-1 break-words text-[13px] font-bold leading-[1.3] text-[var(--live-ink)]">
+                            {title || "Untitled note"}
+                          </span>
+                          <span className="mt-px shrink-0 rounded-full bg-[var(--live-chip)] px-1.5 py-[2px] text-[9.5px] font-bold leading-[1.35] tabular-nums text-[var(--live-muted)]">
+                            {note.time}
+                          </span>
+                        </span>
+                      </button>
+                    </div>
+                  );
+                })}
+              </div>
             )}
           </div>
         )}
