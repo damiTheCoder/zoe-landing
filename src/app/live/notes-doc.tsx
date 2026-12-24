@@ -742,7 +742,7 @@ export function MyNotesPage({
                 </button>
               </div>
             ) : (
-              <div className="mt-5 grid w-full grid-cols-2 gap-x-4 gap-y-5">
+              <div className="mt-5 grid w-full grid-cols-3 gap-x-3 gap-y-5">
                 {filtered.map((note) => {
                   const { title } = splitNotePreview(note.text);
                   return (
@@ -779,11 +779,11 @@ export function MyNotesPage({
                             <span className="pointer-events-none absolute inset-x-0 top-0 block h-[42%] rounded-t-[18px] bg-gradient-to-b from-white/45 to-transparent" />
                           </span>
                         </span>
-                        <span className="mt-2 flex items-start justify-between gap-1.5 px-0.5">
-                          <span className="line-clamp-2 min-w-0 flex-1 break-words text-[13px] font-bold leading-[1.3] text-[var(--live-ink)]">
+                        <span className="mt-1.5 flex items-start justify-between gap-1 px-0.5">
+                          <span className="line-clamp-2 min-w-0 flex-1 break-words text-[12px] font-bold leading-[1.3] text-[var(--live-ink)]">
                             {title || "Untitled note"}
                           </span>
-                          <span className="mt-px shrink-0 rounded-full bg-[var(--live-chip)] px-1.5 py-[2px] text-[9.5px] font-bold leading-[1.35] tabular-nums text-[var(--live-muted)]">
+                          <span className="mt-px shrink-0 rounded-full bg-[var(--live-chip)] px-1.5 py-[1.5px] text-[9px] font-bold leading-[1.35] tabular-nums text-[var(--live-muted)]">
                             {note.time}
                           </span>
                         </span>
