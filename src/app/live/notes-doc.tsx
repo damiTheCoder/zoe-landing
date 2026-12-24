@@ -768,15 +768,15 @@ export function MyNotesPage({
                           aria-hidden="true"
                           className="relative block aspect-[1/0.86] w-full"
                         >
-                          {/* Grey frosted-glass tab with note previews peeking out */}
-                          <span className="absolute left-0 top-0 block h-[38%] w-[49%] overflow-hidden rounded-t-[16px] bg-[#d6dadd]/55 backdrop-blur-xl">
+                          {/* Frosted-glass tab with note previews peeking out */}
+                          <span className="absolute left-0 top-0 block h-[38%] w-[49%] overflow-hidden rounded-t-[16px] bg-[var(--notes-glass-tab)] backdrop-blur-xl">
                             <span className="absolute left-[18%] top-[14%] block h-[22%] w-[22%] -rotate-[8deg] rounded-[30%] bg-[#b9dfc9]" />
                             <span className="absolute left-[42%] top-[20%] block h-[18%] w-[18%] rotate-[10deg] rounded-[30%] bg-[#f2d58d]" />
                             <span className="absolute left-[30%] top-[42%] block h-[14%] w-[14%] rounded-full bg-[#f0b5ad]" />
                           </span>
-                          {/* Grey frosted-glass folder front */}
-                          <span className="absolute inset-x-0 bottom-0 top-[20%] block overflow-hidden rounded-[18px] bg-gradient-to-b from-[#f3f4f5]/65 via-[#d9dde0]/50 to-[#c4c9cd]/55 shadow-[0_12px_24px_-12px_rgba(15,23,42,0.35)] backdrop-blur-xl transition-transform duration-200 group-hover:-translate-y-0.5">
-                            <span className="pointer-events-none absolute inset-x-0 top-0 block h-[42%] rounded-t-[18px] bg-gradient-to-b from-white/45 to-transparent" />
+                          {/* Frosted-glass folder front */}
+                          <span className="absolute inset-x-0 bottom-0 top-[20%] block overflow-hidden rounded-[18px] bg-gradient-to-b from-[var(--notes-glass-top)] via-[var(--notes-glass-mid)] to-[var(--notes-glass-bottom)] shadow-[var(--notes-glass-shadow)] backdrop-blur-xl transition-transform duration-200 group-hover:-translate-y-0.5">
+                            <span className="pointer-events-none absolute inset-x-0 top-0 block h-[42%] rounded-t-[18px] bg-gradient-to-b from-[var(--notes-glass-sheen)] to-transparent" />
                           </span>
                         </span>
                         <span className="mt-1.5 flex items-start justify-between gap-1 px-0.5">

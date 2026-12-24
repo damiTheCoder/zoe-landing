@@ -353,6 +353,12 @@ body:has(.live-page[data-theme="white"]) {
   --live-success: #34d399;
   --live-warn: #fbbf24;
   --live-float-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+  --notes-glass-tab: rgba(78, 85, 93, 0.58);
+  --notes-glass-top: rgba(94, 101, 110, 0.5);
+  --notes-glass-mid: rgba(58, 63, 70, 0.46);
+  --notes-glass-bottom: rgba(36, 40, 46, 0.58);
+  --notes-glass-sheen: rgba(255, 255, 255, 0.13);
+  --notes-glass-shadow: 0 12px 24px -12px rgba(0, 0, 0, 0.65);
   color-scheme: dark;
   background: var(--live-bg);
   color: var(--live-ink);
@@ -385,6 +391,12 @@ body:has(.live-page[data-theme="white"]) {
   --live-success: #0b8a5f;
   --live-warn: #b45309;
   --live-float-shadow: 0 10px 26px rgba(15, 23, 42, 0.16);
+  --notes-glass-tab: rgba(214, 218, 221, 0.55);
+  --notes-glass-top: rgba(243, 244, 245, 0.65);
+  --notes-glass-mid: rgba(217, 221, 224, 0.5);
+  --notes-glass-bottom: rgba(196, 201, 205, 0.55);
+  --notes-glass-sheen: rgba(255, 255, 255, 0.45);
+  --notes-glass-shadow: 0 12px 24px -12px rgba(15, 23, 42, 0.35);
   color-scheme: light;
 }
 .room-notes ::selection {
