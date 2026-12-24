@@ -406,6 +406,10 @@ export function LiveFeed() {
             ...list.slice(-299),
             { id: Date.now() + Math.random(), time: clockTime(), text },
           ]);
+          // New words always bring the reader back to the live room notes,
+          // even if an older structured outline was open.
+          setNotesView("live");
+          setAutoOutlineReady(false);
           return;
         }
 
