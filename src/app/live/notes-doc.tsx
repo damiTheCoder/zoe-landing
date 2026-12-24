@@ -487,7 +487,7 @@ export function MyNotesPage({
   const segmentClass = (active: boolean) =>
     `flex h-9 items-center justify-center gap-1.5 rounded-[8px] px-2 text-[13px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--live-accent-ring)] ${
       active
-        ? "bg-[var(--live-surface)] text-[var(--live-ink)] shadow-sm ring-1 ring-[var(--live-hairline)]"
+        ? "bg-[var(--live-surface)] text-[var(--live-ink)] shadow-sm"
         : "text-[var(--live-faint)] hover:text-[var(--live-muted)]"
     }`;
 
@@ -596,7 +596,7 @@ export function MyNotesPage({
               </span>
             </div>
 
-            <div className="mt-3 overflow-hidden rounded-[14px] bg-[var(--live-surface)] ring-1 ring-[var(--live-hairline)] transition-shadow focus-within:ring-2 focus-within:ring-[var(--live-accent-ring)]">
+            <div className="mt-3 overflow-hidden rounded-[14px] bg-[var(--live-surface)] transition-shadow focus-within:ring-2 focus-within:ring-[var(--live-accent-ring)]">
               <textarea
                 ref={draftRef}
                 value={draft}
@@ -615,7 +615,7 @@ export function MyNotesPage({
                 aria-label="Note text"
                 className="block max-h-[46vh] min-h-[200px] w-full resize-none bg-transparent px-4 py-4 text-[16px] leading-[1.65] text-[var(--live-ink)] outline-none placeholder:text-[var(--live-faint)]"
               />
-              <div className="flex items-center justify-between gap-3 border-t border-[var(--live-hairline)] px-4 py-2">
+              <div className="flex items-center justify-between gap-3 px-4 py-2">
                 <span className="text-[11px] tabular-nums text-[var(--live-faint)]">
                   {draft.trim().length > 0
                     ? `${draft.trim().length} ${
@@ -688,7 +688,7 @@ export function MyNotesPage({
             {flash ? (
               <div
                 role="status"
-                className="mt-3 flex items-center gap-2 rounded-[10px] bg-[var(--live-soft)] px-3 py-2 text-[12.5px] font-medium text-[var(--live-ink)] ring-1 ring-[var(--live-hairline)]"
+                className="mt-3 flex items-center gap-2 rounded-[10px] bg-[var(--live-soft)] px-3 py-2 text-[12.5px] font-medium text-[var(--live-ink)]"
                 style={{ animation: "live-panel-in 180ms ease-out" }}
               >
                 <span className="flex size-5 shrink-0 items-center justify-center rounded-full bg-[var(--live-success)]/15 text-[var(--live-success)]">
@@ -726,7 +726,7 @@ export function MyNotesPage({
             </label>
 
             {personalNotes.length === 0 ? (
-              <div className="mt-4 flex flex-1 flex-col items-center justify-center rounded-[14px] border border-dashed border-[var(--live-dash)] px-6 py-12 text-center">
+              <div className="mt-4 flex flex-1 flex-col items-center justify-center rounded-[14px] px-6 py-12 text-center">
                 <NoteMark className="size-14 text-[var(--live-subtle)]" />
                 <h3 className="mt-4 text-[16px] font-bold text-[var(--live-ink)]">
                   No notes yet
@@ -744,7 +744,7 @@ export function MyNotesPage({
                 </button>
               </div>
             ) : filtered.length === 0 ? (
-              <div className="mt-4 flex flex-col items-center justify-center rounded-[14px] bg-[var(--live-surface)] px-6 py-10 text-center ring-1 ring-[var(--live-hairline)]">
+              <div className="mt-4 flex flex-col items-center justify-center rounded-[14px] bg-[var(--live-surface)] px-6 py-10 text-center">
                 <Search
                   aria-hidden="true"
                   className="size-6 text-[var(--live-faint)]"
@@ -774,13 +774,13 @@ export function MyNotesPage({
                     {filtered.length === 1 ? "note" : "notes"}
                   </span>
                 </div>
-                <ul className="overflow-hidden rounded-[12px] bg-[var(--live-surface)] ring-1 ring-[var(--live-hairline)]">
+                <ul className="overflow-hidden rounded-[12px] bg-[var(--live-surface)]">
                   {filtered.map((note) => {
                     const { title, preview } = splitNotePreview(note.text);
                     return (
                       <li
                         key={note.id}
-                        className="group relative flex items-center transition-colors before:absolute before:left-[60px] before:right-0 before:top-0 before:h-px before:bg-[var(--live-hairline)] before:content-[''] first:before:hidden hover:bg-[var(--live-hover)] active:bg-[var(--live-hover-strong)]"
+                        className="group relative flex items-center transition-colors hover:bg-[var(--live-hover)] active:bg-[var(--live-hover-strong)]"
                       >
                         <button
                           type="button"
