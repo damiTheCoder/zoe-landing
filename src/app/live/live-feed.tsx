@@ -38,14 +38,15 @@ import {
   getBrowserSupabase,
   isLiveConfigured,
 } from "@/lib/supabase-browser";
-import { MuseIcon, NotesDocument } from "./notes-doc";
+import { MuseIcon, MyNotesPage, NotesDocument } from "./notes-doc";
 
 type LiveMessage =
   | { type: "VERSE"; reference: string; text: string; translation?: string }
   | { type: "TRANSCRIPT"; text: string }
+  | { type: "RECORDING"; active: boolean }
   | { type: "CLEAR" };
 
-type Tab = "live" | "verses" | "projector";
+type Tab = "live" | "mynotes" | "verses" | "projector";
 
 type RoomTheme = "dark" | "white";
 
@@ -72,6 +73,13 @@ const TABS: {
     short: "Notes",
     icon: MuseIcon,
     iconClass: "h-[17px] w-[25px]",
+  },
+  {
+    id: "mynotes",
+    label: "My notes",
+    short: "My Notes",
+    icon: NotebookPen,
+    iconClass: "size-[17px]",
   },
   {
     id: "verses",
@@ -168,6 +176,7 @@ export function LiveFeed() {
   const [verses, setVerses] = useState<VerseItem[]>([]);
   const [current, setCurrent] = useState<VerseItem | null>(null);
   const [connected, setConnected] = useState(false);
+  const [recording, setRecording] = useState(false);
   const [showSettings, setShowSettings] = useState(false);
   const [loadedRoom, setLoadedRoom] = useState<string | null>(null);
   const [serviceDate, setServiceDate] = useState("");
@@ -217,8 +226,13 @@ export function LiveFeed() {
       if (saved) setRoomCode(saved);
     }
     const linkedTab = params.get("tab");
-    if (linkedTab === "verses" || linkedTab === "projector") {
-      setTab(linkedTab);
+    if (
+      linkedTab === "mynotes" ||
+      linkedTab === "my-notes" ||
+      linkedTab === "verses" ||
+      linkedTab === "projector"
+    ) {
+      setTab(linkedTab === "my-notes" ? "mynotes" : linkedTab);
     }
     try {
       if (localStorage.getItem(THEME_KEY) === "white") setTheme("white");
@@ -294,6 +308,7 @@ export function LiveFeed() {
       setDocTitle("Live service");
       setNotesView("live");
       setAutoOutlineReady(false);
+      setRecording(false);
       setLoadedRoom(null);
       return;
     }
@@ -399,6 +414,11 @@ export function LiveFeed() {
           return;
         }
 
+        if (message.type === "RECORDING") {
+          setRecording(Boolean(message.active));
+          return;
+        }
+
         if (message.type === "TRANSCRIPT") {
           const text = String(message.text ?? "").trim();
           if (!text) return;
@@ -448,7 +468,11 @@ export function LiveFeed() {
           setPersonalNotes([]);
         }
       })
-      .subscribe((status) => setConnected(status === "SUBSCRIBED"));
+      .subscribe((status) => {
+        const subscribed = status === "SUBSCRIBED";
+        setConnected(subscribed);
+        if (!subscribed) setRecording(false);
+      });
 
     return () => {
       void client.removeChannel(channel);
@@ -605,6 +629,7 @@ export function LiveFeed() {
       }
       setRoomCode(code);
       setCodeInput("");
+      setRecording(false);
       setTab("live");
       setShowSettings(false);
     },
@@ -616,6 +641,7 @@ export function LiveFeed() {
     setCodeInput("");
     setJoinError("");
     setConnected(false);
+    setRecording(false);
     setNotes([]);
     setVerses([]);
     setCurrent(null);
@@ -874,7 +900,7 @@ export function LiveFeed() {
 
         {/* Live audio: full-width waveform directly below the app bar ------ */}
         <div className="px-10 pb-2 pt-4">
-          <LiveAudioIndicator connected={connected} />
+          <LiveAudioIndicator connected={connected} recording={recording} />
         </div>
 
         {showInstall ? (
@@ -941,7 +967,6 @@ export function LiveFeed() {
               title={docTitle}
               onTitleChange={setDocTitle}
               transcript={notes}
-              personalNotes={personalNotes}
               structured={structured}
               view={notesView}
               onViewChange={changeNotesView}
@@ -950,6 +975,12 @@ export function LiveFeed() {
               canStructure={canStructure}
               onStructure={handleStructure}
               onDownloadStructured={downloadStructured}
+            />
+          ) : null}
+
+          {tab === "mynotes" ? (
+            <MyNotesPage
+              personalNotes={personalNotes}
               onAddNote={addPersonalNote}
               onUpdateNote={updatePersonalNote}
               onDeleteNote={deletePersonalNote}
@@ -1107,7 +1138,7 @@ export function LiveFeed() {
         </div>
       </div>
 
-      {/* Bottom navigation: the three room pages ------------------------- */}
+      {/* Bottom navigation: the four room pages ------------------------- */}
       <div
         aria-hidden="true"
         className="pointer-events-none fixed inset-x-0 bottom-0 z-30 h-32"
@@ -1121,7 +1152,7 @@ export function LiveFeed() {
         aria-label="Room pages"
         className="pointer-events-none fixed inset-x-0 bottom-0 z-40 flex justify-center px-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))]"
       >
-        <div className="pointer-events-auto grid w-full max-w-[420px] grid-cols-3 gap-1">
+        <div className="pointer-events-auto grid w-full max-w-[480px] grid-cols-4 gap-1">
           {TABS.map((item) => {
             const Icon = item.icon;
             const active = tab === item.id;
@@ -1165,14 +1196,38 @@ const AUDIO_WAVE_BARS = Array.from({ length: AUDIO_WAVE_LENGTH }, (_, index) => 
   return Math.round(6 + 16 * Math.min(1, swell * 0.78 + detail));
 });
 
-function LiveAudioIndicator({ connected }: { connected: boolean }) {
+function LiveAudioIndicator({
+  connected,
+  recording,
+}: {
+  connected: boolean;
+  recording: boolean;
+}) {
+  if (!recording) {
+    return (
+      <div
+        role="status"
+        aria-live="polite"
+        aria-label={
+          connected
+            ? "Recording is not active"
+            : "Connecting to live audio"
+        }
+        className="pointer-events-none flex h-7 w-full items-center"
+      >
+        <span
+          aria-hidden="true"
+          className="block h-[2px] w-full rounded-full bg-[var(--live-subtle)] opacity-55"
+        />
+      </div>
+    );
+  }
+
   return (
     <div
       role="status"
       aria-live="polite"
-      aria-label={
-        connected ? "Live audio connected" : "Connecting to live audio"
-      }
+      aria-label="Recording live audio"
       className="pointer-events-none flex h-7 w-full items-center gap-[3px]"
     >
       {AUDIO_WAVE_BARS.map((height, index) => (
@@ -1182,7 +1237,7 @@ function LiveAudioIndicator({ connected }: { connected: boolean }) {
           className="block min-w-0 flex-1 rounded-full bg-[var(--live-subtle)]"
           style={{
             height: `${height}px`,
-            opacity: connected ? 0.9 : 0.5,
+            opacity: 0.9,
             transformOrigin: "center",
             animation: `live-wave ${0.72 + (index % 4) * 0.14}s ease-in-out ${
               index * 0.045

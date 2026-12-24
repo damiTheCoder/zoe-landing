@@ -8,7 +8,6 @@ import {
   BookOpen,
   CalendarDays,
   Check,
-  ChevronRight,
   Download,
   GripVertical,
   Hash,
@@ -35,7 +34,6 @@ type Props = {
   title: string;
   onTitleChange: (value: string) => void;
   transcript: TranscriptLine[];
-  personalNotes: PersonalNote[];
   structured: StructuredNotes | null;
   view: "live" | "outline";
   onViewChange: (view: "live" | "outline") => void;
@@ -44,9 +42,6 @@ type Props = {
   canStructure: boolean;
   onStructure: () => void;
   onDownloadStructured: () => void;
-  onAddNote: (text: string) => void;
-  onUpdateNote: (id: number, text: string) => void;
-  onDeleteNote: (id: number) => void;
 };
 
 export function NotesDocument({
@@ -56,7 +51,6 @@ export function NotesDocument({
   title,
   onTitleChange,
   transcript,
-  personalNotes,
   structured,
   view,
   onViewChange,
@@ -65,9 +59,6 @@ export function NotesDocument({
   canStructure,
   onStructure,
   onDownloadStructured,
-  onAddNote,
-  onUpdateNote,
-  onDeleteNote,
 }: Props) {
   const showOutline = view === "outline" && structured !== null;
 
@@ -102,10 +93,6 @@ export function NotesDocument({
       ) : (
         <LiveBody
           transcript={transcript}
-          personalNotes={personalNotes}
-          onAddNote={onAddNote}
-          onUpdateNote={onUpdateNote}
-          onDeleteNote={onDeleteNote}
           structured={structured}
           isStale={isStale}
           autoOutlineReady={autoOutlineReady}
@@ -272,10 +259,6 @@ function ViewSwitch({
 
 function LiveBody({
   transcript,
-  personalNotes,
-  onAddNote,
-  onUpdateNote,
-  onDeleteNote,
   structured,
   isStale,
   autoOutlineReady,
@@ -283,26 +266,18 @@ function LiveBody({
   onStructure,
 }: {
   transcript: TranscriptLine[];
-  personalNotes: PersonalNote[];
-  onAddNote: (text: string) => void;
-  onUpdateNote: (id: number, text: string) => void;
-  onDeleteNote: (id: number) => void;
   structured: StructuredNotes | null;
   isStale: boolean;
   autoOutlineReady: boolean;
   canStructure: boolean;
   onStructure: () => void;
 }) {
-  const [showAllTranscript, setShowAllTranscript] = useState(false);
-  const collapsedCount = 5;
-  const hiddenTranscriptLines = Math.max(
-    0,
-    transcript.length - collapsedCount,
-  );
-  const visibleTranscript =
-    showAllTranscript || hiddenTranscriptLines === 0
-      ? transcript
-      : transcript.slice(-collapsedCount);
+  const transcriptRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    const node = transcriptRef.current;
+    if (node) node.scrollTop = node.scrollHeight;
+  }, [transcript.length]);
 
   const structureLabel = structured
     ? isStale
@@ -326,36 +301,22 @@ function LiveBody({
         </div>
 
         {transcript.length === 0 ? (
-          <div className="mt-2.5 flex items-center gap-2.5 rounded-[6px] border border-dashed border-[var(--live-dash)] px-3 py-3">
+          <div className="mt-2.5 flex h-[184px] items-center gap-2.5 rounded-[6px] border border-dashed border-[var(--live-dash)] px-3">
             <AudioLines className="size-4 shrink-0 text-[var(--live-faint)]" />
             <p className="text-[13px] leading-relaxed text-[var(--live-faint)]">
               The pastor&apos;s words will appear here as they speak.
             </p>
           </div>
         ) : (
-          <div className="mt-1.5">
-            {hiddenTranscriptLines > 0 ? (
-              <button
-                type="button"
-                onClick={() => setShowAllTranscript((value) => !value)}
-                aria-expanded={showAllTranscript}
-                className="flex items-center gap-1 rounded-[5px] px-2 py-1 text-[11.5px] font-medium text-[var(--live-faint)] transition-colors hover:bg-[var(--live-hover)] hover:text-[var(--live-muted)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--live-accent-ring)]"
-              >
-                <ChevronRight
-                  className={`size-3.5 transition-transform duration-150 ${
-                    showAllTranscript ? "rotate-90" : ""
-                  }`}
-                />
-                {showAllTranscript
-                  ? "Hide earlier lines"
-                  : `Show ${hiddenTranscriptLines} earlier ${
-                      hiddenTranscriptLines === 1 ? "line" : "lines"
-                    }`}
-              </button>
-            ) : null}
-            <ol className="space-y-0.5 py-1">
-              {visibleTranscript.map((line, index) => {
-                const latest = index === visibleTranscript.length - 1;
+          <div
+            ref={transcriptRef}
+            tabIndex={0}
+            aria-label="Live transcript, scrollable"
+            className="mt-2.5 h-[184px] overflow-y-auto overscroll-contain rounded-[6px] border border-[var(--live-hairline)] bg-[var(--live-soft)]/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--live-accent-ring)]"
+          >
+            <ol className="space-y-0.5 p-1">
+              {transcript.map((line, index) => {
+                const latest = index === transcript.length - 1;
                 return (
                   <li
                     key={line.id}
@@ -365,7 +326,7 @@ function LiveBody({
                       {line.time}
                     </span>
                     <p
-                      className={`text-[14px] leading-[1.65] ${
+                      className={`min-w-0 flex-1 break-words text-[14px] leading-[1.65] ${
                         latest
                           ? "text-[var(--live-ink)]"
                           : "text-[var(--live-muted)]"
@@ -379,42 +340,6 @@ function LiveBody({
             </ol>
           </div>
         )}
-      </section>
-
-      {/* Personal notes --------------------------------------------------- */}
-      <section className="mt-6">
-        <div className="flex items-center justify-between gap-3">
-          <h2 className="text-[17px] font-bold tracking-[-0.015em] text-[var(--live-ink)]">
-            My notes
-          </h2>
-          <span className="text-[11px] text-[var(--live-faint)]">
-            {personalNotes.length > 0
-              ? `${personalNotes.length} ${personalNotes.length === 1 ? "note" : "notes"} · saved on this device`
-              : "Private to you"}
-          </span>
-        </div>
-
-        {personalNotes.length === 0 ? (
-          <p className="mt-2 text-[12.5px] leading-relaxed text-[var(--live-faint)]">
-            Capture what stands out as you listen. Notes stay on this device.
-          </p>
-        ) : (
-          <ul className="mt-1 space-y-0.5">
-            {personalNotes.map((note) => (
-              <NoteBlock
-                key={note.id}
-                note={note}
-                onUpdate={onUpdateNote}
-                onDelete={onDeleteNote}
-              />
-            ))}
-          </ul>
-        )}
-
-        <NoteComposer onAdd={onAddNote} />
-        <p className="mt-1.5 px-2 text-[10.5px] text-[var(--live-faint)]">
-          Enter to save · Shift + Enter for a new line
-        </p>
       </section>
 
       {/* Structure & save ------------------------------------------------- */}
@@ -440,8 +365,8 @@ function LiveBody({
             {structureLabel}
           </button>
           <p className="min-w-[170px] flex-1 text-[11.5px] leading-[1.5] text-[var(--live-faint)]">
-            Turns the transcript{personalNotes.length > 0 ? " and your notes" : ""}{" "}
-            into a saved outline with headings, key points and scriptures.
+            Turns the transcript into a saved outline with headings, key
+            points and scriptures.
           </p>
         </div>
 
@@ -454,6 +379,71 @@ function LiveBody({
         ) : null}
       </section>
     </>
+  );
+}
+
+/* My notes page ----------------------------------------------------------- */
+
+export function MyNotesPage({
+  personalNotes,
+  onAddNote,
+  onUpdateNote,
+  onDeleteNote,
+}: {
+  personalNotes: PersonalNote[];
+  onAddNote: (text: string) => void;
+  onUpdateNote: (id: number, text: string) => void;
+  onDeleteNote: (id: number) => void;
+}) {
+  return (
+    <div className="flex flex-1 flex-col">
+      <header className="pb-4 pt-5">
+        <div className="flex items-end justify-between gap-3">
+          <h1 className="text-[30px] font-bold leading-[1.15] tracking-[-0.03em] text-[var(--live-ink)]">
+            My notes
+          </h1>
+          <span className="pb-1 text-[11px] text-[var(--live-faint)]">
+            {personalNotes.length > 0
+              ? `${personalNotes.length} ${
+                  personalNotes.length === 1 ? "note" : "notes"
+                } · saved on this device`
+              : "Private to you"}
+          </span>
+        </div>
+        <p className="mt-1.5 text-[12.5px] leading-relaxed text-[var(--live-faint)]">
+          Capture what stands out as you listen. Notes stay on this device.
+        </p>
+      </header>
+
+      <div className="border-t border-[var(--live-hairline)] pt-3">
+        {personalNotes.length === 0 ? (
+          <div className="flex min-h-[180px] flex-col items-center justify-center px-5 py-10 text-center">
+            <span className="flex size-10 items-center justify-center rounded-[8px] bg-[var(--live-surface)] text-[var(--live-faint)]">
+              <NotebookPen className="size-5" />
+            </span>
+            <p className="mt-3 max-w-[240px] text-[13px] leading-relaxed text-[var(--live-faint)]">
+              Your personal notes from this service will appear here.
+            </p>
+          </div>
+        ) : (
+          <ul className="space-y-0.5">
+            {personalNotes.map((note) => (
+              <NoteBlock
+                key={note.id}
+                note={note}
+                onUpdate={onUpdateNote}
+                onDelete={onDeleteNote}
+              />
+            ))}
+          </ul>
+        )}
+
+        <NoteComposer onAdd={onAddNote} />
+        <p className="mt-1.5 px-2 text-[10.5px] text-[var(--live-faint)]">
+          Enter to save · Shift + Enter for a new line
+        </p>
+      </div>
+    </div>
   );
 }
 
