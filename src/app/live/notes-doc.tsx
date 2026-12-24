@@ -3,21 +3,27 @@
 import { useEffect, useRef, useState } from "react";
 import type { LucideIcon } from "lucide-react";
 import {
-  ArrowUp,
+  ArrowLeft,
   AudioLines,
   BookOpen,
   CalendarDays,
   Check,
+  ChevronRight,
   Download,
-  GripVertical,
+  FileText,
+  Folder,
+  FolderOpen,
   Hash,
   Lightbulb,
   ListTree,
+  Lock,
   NotebookPen,
   PencilLine,
-  Plus,
   Radio,
+  Search,
+  SquarePen,
   Trash2,
+  X,
 } from "lucide-react";
 
 import type {
@@ -382,7 +388,17 @@ function LiveBody({
   );
 }
 
-/* My notes page ----------------------------------------------------------- */
+/* My notes: two subpages — Writing and Saved (iPhone Files style) -------- */
+
+type NotesSubpage = "write" | "saved";
+
+function splitNotePreview(text: string) {
+  const lines = text
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter(Boolean);
+  return { title: lines[0] ?? "", preview: lines.slice(1).join(" ") };
+}
 
 export function MyNotesPage({
   personalNotes,
@@ -395,9 +411,93 @@ export function MyNotesPage({
   onUpdateNote: (id: number, text: string) => void;
   onDeleteNote: (id: number) => void;
 }) {
+  const [subpage, setSubpage] = useState<NotesSubpage>("saved");
+  const [draft, setDraft] = useState("");
+  const [editingId, setEditingId] = useState<number | null>(null);
+  const [search, setSearch] = useState("");
+  const [flash, setFlash] = useState<string | null>(null);
+  const draftRef = useAutoResize(draft);
+
+  const editingNote =
+    editingId === null
+      ? null
+      : personalNotes.find((note) => note.id === editingId) ?? null;
+  const savedNotes = [...personalNotes].reverse();
+  const query = search.trim().toLowerCase();
+  const filtered = query
+    ? savedNotes.filter((note) =>
+        `${note.text} ${note.time}`.toLowerCase().includes(query),
+      )
+    : savedNotes;
+  const ready =
+    draft.trim().length > 0 &&
+    (!editingNote || draft.trim() !== editingNote.text.trim());
+
+  // If the note being edited disappears (for example the room is cleared),
+  // drop back to a fresh draft so it can't be saved back as a new note.
+  useEffect(() => {
+    if (editingId === null) return;
+    if (personalNotes.some((note) => note.id === editingId)) return;
+    setEditingId(null);
+    setDraft("");
+  }, [editingId, personalNotes]);
+
+  useEffect(() => {
+    if (!flash) return;
+    const timer = window.setTimeout(() => setFlash(null), 2600);
+    return () => window.clearTimeout(timer);
+  }, [flash]);
+
+  const startNewNote = () => {
+    setEditingId(null);
+    setDraft("");
+    setFlash(null);
+    setSubpage("write");
+  };
+
+  const openNote = (note: PersonalNote) => {
+    setEditingId(note.id);
+    setDraft(note.text);
+    setSearch("");
+    setFlash(null);
+    setSubpage("write");
+  };
+
+  const saveNote = () => {
+    const text = draft.trim();
+    if (!text) return;
+    if (editingNote) {
+      if (text === editingNote.text.trim()) return;
+      onUpdateNote(editingNote.id, text);
+      setFlash("Note updated");
+    } else {
+      onAddNote(text);
+      setFlash("Note saved");
+    }
+    setDraft("");
+    setEditingId(null);
+    setSearch("");
+    setSubpage("saved");
+  };
+
+  const deleteNote = (id: number) => {
+    onDeleteNote(id);
+    if (editingId === id) {
+      setEditingId(null);
+      setDraft("");
+    }
+  };
+
+  const segmentClass = (active: boolean) =>
+    `flex h-9 items-center justify-center gap-1.5 rounded-[8px] px-2 text-[13px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--live-accent-ring)] ${
+      active
+        ? "bg-[var(--live-surface)] text-[var(--live-ink)] shadow-sm ring-1 ring-[var(--live-hairline)]"
+        : "text-[var(--live-faint)] hover:text-[var(--live-muted)]"
+    }`;
+
   return (
     <div className="flex flex-1 flex-col">
-      <header className="pb-4 pt-5">
+      <header className="pb-3 pt-5">
         <div className="flex items-end justify-between gap-3">
           <h1 className="text-[30px] font-bold leading-[1.15] tracking-[-0.03em] text-[var(--live-ink)]">
             My notes
@@ -411,43 +511,344 @@ export function MyNotesPage({
           </span>
         </div>
         <p className="mt-1.5 text-[12.5px] leading-relaxed text-[var(--live-faint)]">
-          Capture what stands out as you listen. Notes stay on this device.
+          Write a note or browse everything saved on this device.
         </p>
       </header>
 
-      <div className="border-t border-[var(--live-hairline)] pt-3">
-        {personalNotes.length === 0 ? (
-          <div className="flex min-h-[180px] flex-col items-center justify-center px-5 py-10 text-center">
-            <span className="flex size-10 items-center justify-center rounded-[8px] bg-[var(--live-surface)] text-[var(--live-faint)]">
-              <NotebookPen className="size-5" />
-            </span>
-            <p className="mt-3 max-w-[240px] text-[13px] leading-relaxed text-[var(--live-faint)]">
-              Your personal notes from this service will appear here.
-            </p>
-          </div>
-        ) : (
-          <ul className="space-y-0.5">
-            {personalNotes.map((note) => (
-              <NoteBlock
-                key={note.id}
-                note={note}
-                onUpdate={onUpdateNote}
-                onDelete={onDeleteNote}
-              />
-            ))}
-          </ul>
-        )}
+      <div
+        role="tablist"
+        aria-label="My notes pages"
+        className="grid grid-cols-2 gap-0.5 rounded-[10px] bg-[var(--live-soft)] p-[3px]"
+      >
+        <button
+          type="button"
+          role="tab"
+          id="mynotes-tab-write"
+          aria-selected={subpage === "write"}
+          aria-controls="mynotes-panel"
+          onClick={() => setSubpage("write")}
+          className={segmentClass(subpage === "write")}
+        >
+          <SquarePen className="size-[15px] shrink-0" />
+          Write note
+        </button>
+        <button
+          type="button"
+          role="tab"
+          id="mynotes-tab-saved"
+          aria-selected={subpage === "saved"}
+          aria-controls="mynotes-panel"
+          onClick={() => setSubpage("saved")}
+          className={segmentClass(subpage === "saved")}
+        >
+          <Folder className="size-[15px] shrink-0" />
+          Saved
+          <span className="min-w-[18px] rounded-full bg-[var(--live-chip)] px-1.5 py-px text-center text-[10.5px] font-semibold leading-[1.5] text-[var(--live-muted)]">
+            {personalNotes.length}
+          </span>
+        </button>
+      </div>
 
-        <NoteComposer onAdd={onAddNote} />
-        <p className="mt-1.5 px-2 text-[10.5px] text-[var(--live-faint)]">
-          Enter to save · Shift + Enter for a new line
-        </p>
+      <div
+        key={subpage}
+        id="mynotes-panel"
+        role="tabpanel"
+        aria-labelledby={`mynotes-tab-${subpage}`}
+        className="flex flex-1 flex-col"
+        style={{ animation: "live-panel-in 200ms ease-out" }}
+      >
+        {subpage === "write" ? (
+          <form
+            onSubmit={(event) => {
+              event.preventDefault();
+              saveNote();
+            }}
+            className="flex flex-1 flex-col pt-4"
+          >
+            <div className="flex items-center justify-between gap-3">
+              <div className="flex min-w-0 items-center gap-2">
+                {editingNote ? (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setEditingId(null);
+                      setDraft("");
+                      setSubpage("saved");
+                    }}
+                    aria-label="Back to saved notes"
+                    className="flex size-8 shrink-0 items-center justify-center rounded-[7px] text-[var(--live-accent-light)] transition-colors hover:bg-[var(--live-hover-strong)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--live-accent-ring)]"
+                  >
+                    <ArrowLeft className="size-4" />
+                  </button>
+                ) : null}
+                <div className="min-w-0">
+                  <h2 className="truncate text-[17px] font-bold tracking-[-0.015em] text-[var(--live-ink)]">
+                    {editingNote ? "Edit note" : "Write a note"}
+                  </h2>
+                  <p className="mt-0.5 truncate text-[11.5px] text-[var(--live-faint)]">
+                    {editingNote
+                      ? `Saved at ${editingNote.time}`
+                      : "Stays on this device for this room"}
+                  </p>
+                </div>
+              </div>
+              <span className="flex shrink-0 items-center gap-1 rounded-full bg-[var(--live-soft)] px-2 py-1 text-[10.5px] font-medium text-[var(--live-faint)]">
+                <Lock className="size-3" /> Private
+              </span>
+            </div>
+
+            <div className="mt-3 overflow-hidden rounded-[14px] bg-[var(--live-surface)] ring-1 ring-[var(--live-hairline)] transition-shadow focus-within:ring-2 focus-within:ring-[var(--live-accent-ring)]">
+              <textarea
+                ref={draftRef}
+                value={draft}
+                onChange={(event) => setDraft(event.target.value)}
+                onKeyDown={(event) => {
+                  if (
+                    event.key === "Enter" &&
+                    (event.metaKey || event.ctrlKey)
+                  ) {
+                    event.preventDefault();
+                    saveNote();
+                  }
+                }}
+                rows={7}
+                placeholder="What stands out to you?"
+                aria-label="Note text"
+                className="block max-h-[46vh] min-h-[200px] w-full resize-none bg-transparent px-4 py-4 text-[16px] leading-[1.65] text-[var(--live-ink)] outline-none placeholder:text-[var(--live-faint)]"
+              />
+              <div className="flex items-center justify-between gap-3 border-t border-[var(--live-hairline)] px-4 py-2">
+                <span className="text-[11px] tabular-nums text-[var(--live-faint)]">
+                  {draft.trim().length > 0
+                    ? `${draft.trim().length} ${
+                        draft.trim().length === 1 ? "character" : "characters"
+                      }`
+                    : "Empty note"}
+                </span>
+                <span className="text-[11px] text-[var(--live-faint)]">
+                  ⌘/Ctrl + Enter to save
+                </span>
+              </div>
+            </div>
+
+            <div className="mt-3 flex items-center gap-2">
+              {editingNote ? (
+                <button
+                  type="button"
+                  onClick={() => deleteNote(editingNote.id)}
+                  className="flex h-11 shrink-0 items-center gap-1.5 rounded-[10px] px-3.5 text-[13px] font-semibold text-[var(--live-danger)] transition-colors hover:bg-[var(--live-danger-bg)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--live-accent-ring)]"
+                >
+                  <Trash2 className="size-4" />
+                  Delete
+                </button>
+              ) : null}
+              <button
+                type="submit"
+                disabled={!ready}
+                className={`flex h-11 flex-1 items-center justify-center gap-2 rounded-[10px] text-[14px] font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--live-accent-ring)] ${
+                  ready
+                    ? "bg-[var(--live-accent)] text-white shadow-[var(--live-float-shadow)] hover:bg-[var(--live-accent-strong)]"
+                    : "cursor-not-allowed bg-[var(--live-soft)] text-[var(--live-faint)]"
+                }`}
+              >
+                <Check className="size-4" />
+                {editingNote ? "Save changes" : "Save note"}
+              </button>
+            </div>
+
+            <p className="mt-2.5 text-center text-[11px] leading-relaxed text-[var(--live-faint)]">
+              Notes stay on this device and are included when you structure
+              this service.
+            </p>
+          </form>
+        ) : (
+          <div className="flex flex-1 flex-col pt-4">
+            <div className="flex items-center justify-between gap-3">
+              <div className="min-w-0">
+                <h2 className="text-[20px] font-bold tracking-[-0.02em] text-[var(--live-ink)]">
+                  Saved
+                </h2>
+                <p className="mt-0.5 flex items-center gap-1.5 text-[11.5px] text-[var(--live-faint)]">
+                  <Lock className="size-3 shrink-0" />
+                  On this device ·{" "}
+                  {personalNotes.length === 1
+                    ? "1 note"
+                    : `${personalNotes.length} notes`}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={startNewNote}
+                aria-label="Write a new note"
+                className="flex h-9 shrink-0 items-center gap-1.5 rounded-full bg-[var(--live-accent)] px-3.5 text-[12.5px] font-bold text-white transition-colors hover:bg-[var(--live-accent-strong)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--live-accent-ring)]"
+              >
+                <SquarePen className="size-3.5" />
+                New
+              </button>
+            </div>
+
+            {flash ? (
+              <div
+                role="status"
+                className="mt-3 flex items-center gap-2 rounded-[10px] bg-[var(--live-soft)] px-3 py-2 text-[12.5px] font-medium text-[var(--live-ink)] ring-1 ring-[var(--live-hairline)]"
+                style={{ animation: "live-panel-in 180ms ease-out" }}
+              >
+                <span className="flex size-5 shrink-0 items-center justify-center rounded-full bg-[var(--live-success)]/15 text-[var(--live-success)]">
+                  <Check className="size-3.5" />
+                </span>
+                {flash}
+              </div>
+            ) : null}
+
+            <label className="relative mt-3 block">
+              <span className="sr-only">Search saved notes</span>
+              <Search
+                aria-hidden="true"
+                className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-[var(--live-faint)]"
+              />
+              <input
+                type="text"
+                inputMode="search"
+                enterKeyHint="search"
+                value={search}
+                onChange={(event) => setSearch(event.target.value)}
+                placeholder="Search"
+                className="h-10 w-full rounded-[10px] bg-[var(--live-soft)] pl-9 pr-9 text-[16px] text-[var(--live-ink)] outline-none placeholder:text-[var(--live-faint)] focus:ring-2 focus:ring-[var(--live-accent-ring)]"
+              />
+              {search ? (
+                <button
+                  type="button"
+                  onClick={() => setSearch("")}
+                  aria-label="Clear search"
+                  className="absolute right-2 top-1/2 flex size-6 -translate-y-1/2 items-center justify-center rounded-full text-[var(--live-faint)] transition-colors hover:bg-[var(--live-hover-strong)] hover:text-[var(--live-ink)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--live-accent-ring)]"
+                >
+                  <X className="size-3.5" />
+                </button>
+              ) : null}
+            </label>
+
+            {personalNotes.length === 0 ? (
+              <div className="mt-4 flex flex-1 flex-col items-center justify-center rounded-[14px] border border-dashed border-[var(--live-dash)] px-6 py-12 text-center">
+                <span className="flex size-16 items-center justify-center rounded-[16px] bg-[var(--live-card)] text-[var(--live-accent-light)]">
+                  <FolderOpen className="size-8" />
+                </span>
+                <h3 className="mt-4 text-[16px] font-bold text-[var(--live-ink)]">
+                  No notes yet
+                </h3>
+                <p className="mt-1 max-w-[230px] text-[12.5px] leading-relaxed text-[var(--live-faint)]">
+                  Tap below to write your first note for this service.
+                </p>
+                <button
+                  type="button"
+                  onClick={startNewNote}
+                  className="mt-4 flex h-10 items-center gap-2 rounded-full bg-[var(--live-accent)] px-4 text-[13px] font-bold text-white transition-colors hover:bg-[var(--live-accent-strong)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--live-accent-ring)]"
+                >
+                  <SquarePen className="size-4" />
+                  Write a note
+                </button>
+              </div>
+            ) : filtered.length === 0 ? (
+              <div className="mt-4 flex flex-col items-center justify-center rounded-[14px] bg-[var(--live-surface)] px-6 py-10 text-center ring-1 ring-[var(--live-hairline)]">
+                <Search
+                  aria-hidden="true"
+                  className="size-6 text-[var(--live-faint)]"
+                />
+                <h3 className="mt-2 max-w-full break-words text-[14px] font-semibold text-[var(--live-ink)]">
+                  No results for “{search.trim()}”
+                </h3>
+                <p className="mt-1 max-w-[230px] text-[12px] leading-relaxed text-[var(--live-faint)]">
+                  Try a different word or clear the search.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => setSearch("")}
+                  className="mt-3 rounded-full bg-[var(--live-soft)] px-3.5 py-1.5 text-[12px] font-semibold text-[var(--live-ink)] transition-colors hover:bg-[var(--live-hover-strong)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--live-accent-ring)]"
+                >
+                  Clear search
+                </button>
+              </div>
+            ) : (
+              <section className="mt-4">
+                <div className="flex items-center justify-between px-1 pb-1.5">
+                  <h3 className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[var(--live-faint)]">
+                    {query ? "Search results" : "This service"}
+                  </h3>
+                  <span className="text-[11px] tabular-nums text-[var(--live-faint)]">
+                    {filtered.length}{" "}
+                    {filtered.length === 1 ? "note" : "notes"}
+                  </span>
+                </div>
+                <ul className="overflow-hidden rounded-[12px] bg-[var(--live-surface)] ring-1 ring-[var(--live-hairline)]">
+                  {filtered.map((note) => {
+                    const { title, preview } = splitNotePreview(note.text);
+                    return (
+                      <li
+                        key={note.id}
+                        className="group relative flex items-center transition-colors before:absolute before:left-[60px] before:right-0 before:top-0 before:h-px before:bg-[var(--live-hairline)] before:content-[''] first:before:hidden hover:bg-[var(--live-hover)] active:bg-[var(--live-hover-strong)]"
+                      >
+                        <button
+                          type="button"
+                          onClick={() => openNote(note)}
+                          aria-label={`Edit note: ${title}`}
+                          className="flex min-w-0 flex-1 items-center gap-3 py-2.5 pl-3 pr-2 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--live-accent-ring)]"
+                        >
+                          <span
+                            aria-hidden="true"
+                            className="flex size-9 shrink-0 items-center justify-center rounded-[8px] bg-gradient-to-b from-[#55a4ff] to-[#1e6fe6] text-white shadow-[0_1px_2px_rgba(15,23,42,0.25)]"
+                          >
+                            <FileText className="size-[18px]" />
+                          </span>
+                          <span className="min-w-0 flex-1">
+                            <span className="line-clamp-2 break-words text-[15px] font-semibold leading-[1.35] text-[var(--live-ink)]">
+                              {title || "Untitled note"}
+                            </span>
+                            <span className="mt-0.5 flex items-center gap-1.5 text-[12px] leading-[1.4] text-[var(--live-faint)]">
+                              {preview ? (
+                                <span className="truncate">{preview}</span>
+                              ) : null}
+                              {preview ? (
+                                <span
+                                  aria-hidden="true"
+                                  className="shrink-0 opacity-60"
+                                >
+                                  ·
+                                </span>
+                              ) : null}
+                              <span className="shrink-0 tabular-nums">
+                                {note.time}
+                              </span>
+                            </span>
+                          </span>
+                          <ChevronRight
+                            aria-hidden="true"
+                            className="size-4 shrink-0 text-[var(--live-faint)] opacity-50 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:opacity-80"
+                          />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => deleteNote(note.id)}
+                          aria-label={`Delete note: ${title}`}
+                          className="mr-1.5 flex size-9 shrink-0 items-center justify-center rounded-[8px] text-[var(--live-faint)] opacity-60 transition-colors hover:bg-[var(--live-danger-bg)] hover:text-[var(--live-danger)] hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--live-accent-ring)]"
+                        >
+                          <Trash2 className="size-4" />
+                        </button>
+                      </li>
+                    );
+                  })}
+                </ul>
+                <p className="mt-2.5 flex items-center justify-center gap-1.5 text-center text-[11px] text-[var(--live-faint)]">
+                  <FolderOpen className="size-3.5 shrink-0" />
+                  Stored locally on this device
+                </p>
+              </section>
+            )}
+          </div>
+        )}
       </div>
     </div>
   );
 }
 
-/* Note composer & editable block ----------------------------------------- */
+/* Auto-growing textarea --------------------------------------------------- */
 
 function useAutoResize(value: string) {
   const ref = useRef<HTMLTextAreaElement | null>(null);
@@ -458,123 +859,6 @@ function useAutoResize(value: string) {
     element.style.height = `${element.scrollHeight}px`;
   }, [value]);
   return ref;
-}
-
-function NoteComposer({ onAdd }: { onAdd: (text: string) => void }) {
-  const [draft, setDraft] = useState("");
-  const ref = useAutoResize(draft);
-  const ready = draft.trim().length > 0;
-
-  const submit = () => {
-    const text = draft.trim();
-    if (!text) return;
-    onAdd(text);
-    setDraft("");
-    ref.current?.focus();
-  };
-
-  return (
-    <form
-      onSubmit={(event) => {
-        event.preventDefault();
-        submit();
-      }}
-      className="mt-2 flex items-start gap-1 rounded-[6px] bg-[var(--live-soft)]/70 px-2 py-1.5 ring-1 ring-transparent transition-shadow focus-within:bg-[var(--live-soft)] focus-within:ring-[var(--live-accent)]/45"
-    >
-      <span className="mt-[10px] flex size-4 shrink-0 items-center justify-center text-[var(--live-faint)]">
-        <Plus className="size-4" />
-      </span>
-      <textarea
-        ref={ref}
-        rows={1}
-        value={draft}
-        onChange={(event) => setDraft(event.target.value)}
-        onKeyDown={(event) => {
-          if (
-            event.key === "Enter" &&
-            !event.shiftKey &&
-            !event.nativeEvent.isComposing
-          ) {
-            event.preventDefault();
-            submit();
-          }
-        }}
-        placeholder="Write a personal note…"
-        aria-label="Write a personal note"
-        className="max-h-32 min-h-[38px] flex-1 resize-none bg-transparent px-1 py-[7px] text-[16px] leading-[1.5] text-[var(--live-ink)] outline-none placeholder:text-[var(--live-faint)]"
-      />
-      <button
-        type="submit"
-        disabled={!ready}
-        aria-label="Add note"
-        className={`mt-[3px] flex size-8 shrink-0 items-center justify-center rounded-[5px] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--live-accent-ring)] ${
-          ready
-            ? "bg-[var(--live-accent)] text-white hover:bg-[var(--live-accent-strong)]"
-            : "cursor-default text-[var(--live-faint)]"
-        }`}
-      >
-        <ArrowUp className="size-4" />
-      </button>
-    </form>
-  );
-}
-
-function NoteBlock({
-  note,
-  onUpdate,
-  onDelete,
-}: {
-  note: PersonalNote;
-  onUpdate: (id: number, text: string) => void;
-  onDelete: (id: number) => void;
-}) {
-  const ref = useAutoResize(note.text);
-
-  return (
-    <li className="group relative flex items-start gap-1 rounded-[6px] px-1 py-1 transition-colors hover:bg-[var(--live-hover)] focus-within:bg-[var(--live-hover)]">
-      <span
-        aria-hidden="true"
-        className="mt-[8px] flex size-4 shrink-0 items-center justify-center text-[var(--live-faint)] opacity-30 transition-opacity group-hover:opacity-70 group-focus-within:opacity-70"
-      >
-        <GripVertical className="size-3.5" />
-      </span>
-      <div className="min-w-0 flex-1">
-        <textarea
-          ref={ref}
-          rows={1}
-          value={note.text}
-          aria-label="Personal note"
-          onChange={(event) => onUpdate(note.id, event.target.value)}
-          onBlur={(event) => {
-            if (!event.target.value.trim()) onDelete(note.id);
-          }}
-          onKeyDown={(event) => {
-            if (
-              event.key === "Enter" &&
-              !event.shiftKey &&
-              !event.nativeEvent.isComposing
-            ) {
-              event.preventDefault();
-              event.currentTarget.blur();
-            }
-            if (event.key === "Escape") event.currentTarget.blur();
-          }}
-          className="block w-full resize-none overflow-hidden bg-transparent px-1 py-1 text-[16px] leading-[1.5] text-[var(--live-ink)] outline-none"
-        />
-        <span className="mt-0.5 block px-1 text-[10.5px] tracking-[0.02em] text-[var(--live-faint)]">
-          {note.time}
-        </span>
-      </div>
-      <button
-        type="button"
-        onClick={() => onDelete(note.id)}
-        aria-label="Delete note"
-        className="-mr-0.5 mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-[5px] text-[var(--live-faint)] opacity-55 transition hover:bg-[var(--live-hover-strong)] hover:text-[var(--live-ink)] hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--live-accent-ring)]"
-      >
-        <Trash2 className="size-3.5" />
-      </button>
-    </li>
-  );
 }
 
 /* Structured outline ------------------------------------------------------ */
